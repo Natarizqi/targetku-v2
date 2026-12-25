@@ -143,6 +143,40 @@ const initEnhancedSelect = (el) => {
         });
     }
 
+    // Auto flip-up dropdown positioning so selects near the bottom of modals/viewport are never clipped
+    const repositionDropdown = () => {
+        if (!ts.isOpen || !ts.dropdown) return;
+        const rect = ts.control.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom - 12;
+        const spaceAbove = rect.top - 12;
+        const inputWrap = ts.dropdown.querySelector('.dropdown-input-wrap');
+        const inputH = inputWrap ? inputWrap.offsetHeight : 0;
+        const contentEl = ts.dropdown_content;
+
+        const openUp = spaceBelow < 230 && spaceAbove > spaceBelow;
+        const available = Math.max(100, (openUp ? spaceAbove : spaceBelow) - inputH - 8);
+        if (contentEl) {
+            contentEl.style.maxHeight = `${Math.min(240, available)}px`;
+        }
+
+        ts.dropdown.style.width = `${rect.width}px`;
+        ts.dropdown.style.left = `${rect.left + window.scrollX}px`;
+        ts.dropdown.classList.toggle('ts-dropup', openUp);
+
+        const ddHeight = ts.dropdown.offsetHeight || Math.min(280, inputH + available);
+        const top = openUp
+            ? Math.max(window.scrollY + 8, window.scrollY + rect.top - ddHeight - 4)
+            : window.scrollY + rect.bottom + 4;
+        ts.dropdown.style.top = `${top}px`;
+    };
+
+    ts.positionDropdown = repositionDropdown;
+    ts.on('dropdown_open', () => {
+        repositionDropdown();
+        requestAnimationFrame(repositionDropdown);
+    });
+    ts.on('type', () => requestAnimationFrame(repositionDropdown));
+
     // Observe dynamic AJAX option changes (e.g. select.innerHTML = ... / appendChild)
     let pendingRebuild = false;
     const observer = new MutationObserver((mutations) => {
@@ -164,6 +198,28 @@ const initEnhancedSelect = (el) => {
     return ts;
 };
 
+const getValidDomOptions = (el) =>
+    Array.from(el.options).filter((o) => !(o.value === '' && o.textContent.trim() === ''));
+
+const rebuildSelectOptionsIfStale = (el) => {
+    if (!el || !el.tomselect) return;
+    const ts = el.tomselect;
+    const domOpts = getValidDomOptions(el);
+    const tsKeys = Object.keys(ts.options);
+    const isStale =
+        domOpts.length !== tsKeys.length ||
+        domOpts.some((o) => !ts.options[o.value] || ts.options[o.value].text !== o.textContent.trim());
+
+    if (!isStale) return;
+
+    ts.clear(true);
+    ts.clearOptions();
+    domOpts.forEach((o) => {
+        ts.addOption({ value: o.value, text: o.textContent.trim(), disabled: o.disabled });
+    });
+    ts.refreshOptions(false);
+};
+
 const setSelectValue = (el, val) => {
     if (typeof el === 'string') {
         el = document.querySelector(el);
@@ -172,6 +228,7 @@ const setSelectValue = (el, val) => {
     if (el.tomselect) {
         el.__tsSyncing = true;
         try {
+            rebuildSelectOptionsIfStale(el);
             const vals = Array.isArray(val) ? val.map(String) : (val === null || val === undefined ? '' : String(val));
             if (Array.isArray(vals) && vals.length === 0) {
                 el.tomselect.clear(true);
@@ -204,7 +261,7 @@ const syncSelect = (el, rebuildOptions = false) => {
 
     try {
         if (rebuildOptions) {
-            const nativeOpts = Array.from(el.options).map((o) => ({
+            const nativeOpts = getValidDomOptions(el).map((o) => ({
                 value: o.value,
                 text: o.textContent.trim(),
                 disabled: o.disabled,

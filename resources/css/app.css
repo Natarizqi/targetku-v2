@@ -175,6 +175,14 @@
     font-variant-numeric: tabular-nums;
 }
 
+.ts-dropdown.ts-dropup {
+    box-shadow: 0 -10px 25px -5px rgba(15, 23, 42, 0.14);
+}
+
+.dark .ts-dropdown.ts-dropup {
+    box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.45);
+}
+
 /* Form validation feedback */
 .is-invalid,
 .kt-input.is-invalid,

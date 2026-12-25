@@ -7,19 +7,23 @@ const toggleMenuSectionFields = () => {
     }
 };
 
-const loadParentMenuOptions = async (selectedId = 0) => {
+const loadParentMenuOptions = async (selectedId = 0, excludeId = null) => {
     const select = document.getElementById('parentMenu');
     select.innerHTML = '<option value="0">— Menu Utama (Root) —</option>';
     try {
         const res = await fetch('{{ route('menu.select-parent') }}', { headers: { Accept: 'application/json' } });
         const data = await res.json();
         (data.response || []).forEach((item) => {
+            if (excludeId !== null && Number(item.id) === Number(excludeId)) return;
             const opt = document.createElement('option');
             opt.value = item.id;
             opt.textContent = item.nama_menu;
             if (Number(selectedId) === Number(item.id)) opt.selected = true;
             select.appendChild(opt);
         });
+        if (window.App?.syncSelect) {
+            App.syncSelect(select, true);
+        }
         if (window.App?.setSelectValue) {
             App.setSelectValue(select, String(selectedId || 0));
         }
@@ -84,7 +88,7 @@ window.editMenu = async (id) => {
     }
 
     const m = data.response;
-    await loadParentMenuOptions(m.parent_menu || 0);
+    await loadParentMenuOptions(m.parent_menu || 0, m.id);
     document.getElementById('menu_id').value = m.id;
     document.getElementById('namaMenu').value = m.nama_menu || '';
     App.setSelectValue?.('#menuSection', String(m.section_menu ?? 0));
