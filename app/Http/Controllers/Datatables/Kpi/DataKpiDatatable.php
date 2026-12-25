@@ -3,71 +3,49 @@
 namespace App\Http\Controllers\Datatables\Kpi;
 
 use App\Http\Controllers\Controller;
+use App\Models\DataKpi;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\DB;
-
-use App\Models\DataKpi;
 
 class DataKpiDatatable extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct() {}
-
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request)
     {
         $instansiId = $request->get('instansiId');
         $tahun = $request->get('tahun');
+        $areaKinerja = $request->get('areaKinerja');
 
         $dataKpi = DataKpi::query()
-            ->with('instansi')
+            ->with(['instansi', 'areaKinerjaUtama', 'namaKpi'])
             ->withCount('programKerja as totalProgramKerja')
-            ->with(['programKerja', 'areaKinerjaUtama', 'namaKpi'])
-            ->when($instansiId, function ($query) use ($instansiId) {
-                $query->where('instansi_id', $instansiId);
-            })
-            ->when($tahun, function ($query) use ($tahun) {
-                $query->where('tahun', $tahun);
-            });
+            ->when($instansiId, fn ($q) => $q->where('instansi_id', $instansiId))
+            ->when($tahun, fn ($q) => $q->where('tahun', $tahun))
+            ->when($areaKinerja, fn ($q) => $q->where('area_kinerja', $areaKinerja));
 
         return DataTables::of($dataKpi)
             ->addColumn('namaKpi', function ($dataKpi) {
-                return $dataKpi->namaKpi ? $dataKpi->namaKpi->nama : $dataKpi->nama;
+                $judul = e($dataKpi->namaKpi ? $dataKpi->namaKpi->nama : $dataKpi->nama);
+                $area = $dataKpi->areaKinerjaUtama?->nama;
+                $url = route('data-kpi.detail.index', $dataKpi->id);
+
+                $html = '<div class="flex flex-col gap-0.5">'
+                    . '<a href="' . $url . '" class="font-medium text-foreground hover:text-primary transition-colors">' . $judul . '</a>';
+                if ($area) {
+                    $html .= '<span class="text-xs text-muted-foreground">' . e($area) . '</span>';
+                }
+                $html .= '</div>';
+
+                return $html;
             })
-            ->addColumn('targetKpi', function ($dataKpi) {
-                return view('contents.kpi.dataKpi.customColumn.target', \compact('dataKpi'));
-            })
-            ->addColumn('skorKpi', function ($dataKpi) {
-                return $dataKpi->skor == null ? '-' : $dataKpi->skor;
-            })
-            ->addColumn('skorAkhirKpi', function ($dataKpi) {
-                return $dataKpi->skor_akhir == null ? '-' : $dataKpi->skor_akhir;
-            })
-            ->addColumn('tahunKpi', function ($dataKpi) {
-                return $dataKpi->tahun;
-            })
-            ->addColumn('bobotKpi', function ($dataKpi) {
-                return view('contents.kpi.dataKpi.customColumn.bobot', \compact('dataKpi'));
-            })
-            ->addColumn('namaInstansi', function ($dataKpi) {
-                return $dataKpi->instansi ? $dataKpi->instansi->nama_instansi : '';
-            })
-            ->addColumn('action', function ($dataKpi) {
-                return view('contents.kpi.dataKpi.customColumn.action', \compact('dataKpi'));
-            })
-            ->addColumn('detailKpi', function ($dataKpi) {
-                return view('contents.kpi.dataKpi.customColumn.detailKpi', \compact('dataKpi'));
-            })
+            ->addColumn('targetKpi', fn ($dataKpi) => view('contents.kpi.dataKpi.customColumn.target', compact('dataKpi')))
+            ->addColumn('skorKpi', fn ($dataKpi) => $dataKpi->skor === null ? '-' : $dataKpi->skor)
+            ->addColumn('skorAkhirKpi', fn ($dataKpi) => $dataKpi->skor_akhir === null ? '-' : $dataKpi->skor_akhir)
+            ->addColumn('tahunKpi', fn ($dataKpi) => $dataKpi->tahun)
+            ->addColumn('bobotKpi', fn ($dataKpi) => view('contents.kpi.dataKpi.customColumn.bobot', compact('dataKpi')))
+            ->addColumn('namaInstansi', fn ($dataKpi) => $dataKpi->instansi ? $dataKpi->instansi->nama_instansi : '-')
+            ->addColumn('detailKpi', fn ($dataKpi) => view('contents.kpi.dataKpi.customColumn.detailKpi', compact('dataKpi')))
+            ->addColumn('action', fn ($dataKpi) => view('contents.kpi.dataKpi.customColumn.action', compact('dataKpi')))
+            ->rawColumns(['namaKpi', 'targetKpi', 'bobotKpi', 'detailKpi', 'action'])
             ->toJson();
     }
 }

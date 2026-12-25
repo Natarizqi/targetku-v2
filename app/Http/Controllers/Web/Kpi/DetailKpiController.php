@@ -2,140 +2,81 @@
 
 namespace App\Http\Controllers\Web\Kpi;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Validator;
-
 use App\Http\Requests\Kpi\DaftarProgramKerjaRequest;
 use App\Http\Requests\Kpi\HasilKpiRequest;
-
-use App\Helpers\Helpers;
-
 use App\Models\DataKpi;
+use App\Models\ProgramKerjaData;
+use App\Services\Kpi\DataKpiService;
 
 class DetailKpiController extends Controller
 {
-    public $helpers;
-    public $dataKpi;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function __construct(private readonly DataKpiService $kpiService)
     {
         $this->helpers = new Helpers;
-        $this->dataKpi = new DataKpi;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($kpiId)
     {
-        $data['kpi'] = DataKpi::where('id', $kpiId)
-            ->with(['areaKinerjaUtama', 'namaKpi'])
-            ->first();
+        $kpi = DataKpi::with(['areaKinerjaUtama', 'namaKpi'])->find($kpiId);
+        $data['kpi'] = $kpi;
+        $data['availableProgramKerja'] = ProgramKerjaData::query()
+            ->when($kpi?->instansi_id, fn ($q) => $q->where('instansi_id', $kpi->instansi_id))
+            ->orderBy('nama_program_kerja')
+            ->get(['id', 'nama_program_kerja', 'mulai_program_kerja']);
 
         return view('contents.kpi.detailKpi.index', $data);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function editHasil($id)
     {
-        $dataKpi = DataKpi::where('id', $id)->first();
+        $dataKpi = DataKpi::find($id);
 
-        if ($dataKpi == null) {
+        if (! $dataKpi) {
             return $this->helpers->retunJson(404, 'Data KPI tidak ditemukan');
         }
 
-        $returnKpi = [
+        return $this->helpers->retunJson(200, 'Data KPI ditemukan', [
             'realisasiKpi' => $dataKpi->realisasi,
-            'skorKpi' => $dataKpi->skor
-        ];
-
-        return $this->helpers->retunJson(200, 'Data KPI ditemukan', $returnKpi);
+            'skorKpi' => $dataKpi->skor,
+            'targetKpi' => $dataKpi->target,
+            'pembandingId' => $dataKpi->pembanding_id,
+            'pembandingCode' => $dataKpi->pembanding_kpi,
+            'pengukuranCode' => $dataKpi->pengukuran_kpi,
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function updateHasil(HasilKpiRequest $request, $id)
     {
-        $dataKpi = DataKpi::where('id', $id)->first();
+        $updated = $this->kpiService->updateHasil(
+            (int) $id,
+            (float) $request->get('realisasiKpi'),
+            (float) $request->get('skorKpi')
+        );
 
-        // Hitung Skor Akhir
-        $skorAkhir = $this->dataKpi->hitungSkorAkhir($dataKpi->bobot, $request->get('skorKpi'));
-
-        // Update Data
-        $saveData = DataKpi::where('id', $id)
-            ->update([
-                'realisasi' => $request->get('realisasiKpi'),
-                'skor' => $request->get('skorKpi'),
-                'skor_akhir' => $skorAkhir
-            ]);
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data KPI Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Data KPI Gagal diupdate');
-
-        return $response;
+        return $updated
+            ? $this->helpers->retunJson(200, 'Realisasi & skor KPI berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Data KPI gagal diupdate');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function storeProgramKerja(DaftarProgramKerjaRequest $request, $id)
     {
-        $kpi = DataKpi::where('id', $id)->first();
+        $attached = $this->kpiService->attachProgramKerja((int) $id, (int) $request->get('programKerja'));
 
-        if (empty($kpi)) {
-            return $this->helpers->retunJson(400, 'KPI tidak ditemukan');
-        }
-
-        $saveData = $kpi->programKerja()->syncWithoutDetaching($request->get('programKerja'));
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Program Kerja Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Program Kerja Gagal ditambahkan');
-
-        return $response;
+        return $attached
+            ? $this->helpers->retunJson(200, 'Program Kerja berhasil dihubungkan ke KPI')
+            : $this->helpers->retunJson(400, 'KPI tidak ditemukan');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroyProgramKerja($id, $programKerja)
     {
-        $kpi = DataKpi::where('id', $id)->first();
+        $detached = $this->kpiService->detachProgramKerja((int) $id, (int) $programKerja);
 
-        if ($kpi) {
-            $kpi->programKerja()->detach($programKerja);
-
-            $response = $this->helpers->retunJson(200, 'Program Kerja Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Program Kerja Gagal dihapus');
-        }
-
-        return $response;
+        return $detached
+            ? $this->helpers->retunJson(200, 'Program Kerja berhasil dilepas dari KPI')
+            : $this->helpers->retunJson(400, 'Program Kerja gagal dilepas');
     }
 }
