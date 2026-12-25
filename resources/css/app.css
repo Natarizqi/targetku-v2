@@ -451,12 +451,49 @@ select.is-invalid + .ts-wrapper .ts-control,
     text-overflow: ellipsis;
 }
 
-.ts-wrapper.single.has-items:not(.input-active) .ts-control > input {
+/* Hide inline control input when dropdown_input plugin handles searching inside the dropdown */
+.ts-wrapper.plugin-dropdown_input .ts-control > input {
     width: 0 !important;
     min-width: 0 !important;
     flex: 0 0 0 !important;
-    opacity: 0;
+    opacity: 0 !important;
     pointer-events: none;
+}
+
+.ts-wrapper.plugin-dropdown_input.multi:not(.has-items) .ts-control::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+}
+
+/* Dedicated Select2-style search input inside dropdown */
+.ts-dropdown .dropdown-input-wrap {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--popover);
+}
+
+.ts-dropdown .dropdown-input {
+    display: block;
+    width: 100%;
+    height: 2.125rem;
+    padding: 0 0.75rem;
+    border-radius: 0.4375rem;
+    border: 1px solid var(--input);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ts-dropdown .dropdown-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.ts-dropdown .dropdown-input::placeholder {
+    color: var(--muted-foreground);
 }
 
 /* Multi-select tag chips */

@@ -92,9 +92,15 @@ const initEnhancedSelect = (el) => {
         sortField: [{ field: '$order' }],
         maxOptions: 500,
         placeholder,
-        plugins: isMultiple ? ['remove_button'] : [],
+        plugins: isMultiple ? ['dropdown_input', 'remove_button'] : ['dropdown_input'],
         render: {
             no_results: () => '<div class="no-results">Tidak ditemukan</div>',
+        },
+        onInitialize() {
+            const searchInput = this.dropdown?.querySelector('.dropdown-input');
+            if (searchInput) {
+                searchInput.setAttribute('placeholder', 'Cari...');
+            }
         },
         onChange: () => {
             if (el.__tsSyncing) return;
