@@ -82,7 +82,8 @@
                 serverSide: true,
                 language: {
                     processing: 'Memuat data...',
-                    search: 'Cari:',
+                    search: '',
+                    searchPlaceholder: 'Cari data...',
                     lengthMenu: 'Tampilkan _MENU_ data',
                     info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
                     infoEmpty: 'Tidak ada data',

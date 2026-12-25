@@ -235,7 +235,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.875rem 1.25rem;
+    padding: 0.75rem 1.25rem;
+    margin: 0 !important;
 }
 
 .dt-container .dt-layout-row:first-child {
@@ -252,21 +253,80 @@
     overflow-x: auto;
 }
 
-.dt-container .dt-search input,
-.dt-container .dt-length select {
-    height: 2.25rem;
-    padding: 0 0.75rem;
+.dt-container .dt-layout-cell {
+    display: flex;
+    align-items: center;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.dt-container .dt-length,
+.dt-container .dt-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.dt-container .dt-search {
+    position: relative;
+}
+
+.dt-container .dt-search label:empty {
+    display: none;
+}
+
+.dt-container .dt-search::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    width: 0.875rem;
+    height: 0.875rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+    background-color: var(--muted-foreground);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.05 6.05a7.5 7.5 0 0 0 10.6 10.6Z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6.05 6.05a7.5 7.5 0 0 0 10.6 10.6Z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.dt-container .dt-search input {
+    height: 2.125rem;
+    width: 16rem;
+    max-width: 100%;
+    padding: 0 0.75rem 0 2.125rem;
     border-radius: 0.5rem;
     border: 1px solid var(--input);
-    background-color: var(--background);
+    background-color: var(--card);
     color: var(--foreground);
     font-size: 0.8125rem;
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dt-container .dt-length select {
+    height: 2.125rem;
+    min-width: 4.25rem;
+    padding: 0 1.75rem 0 0.625rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--input);
+    background-color: var(--card);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dt-container .dt-search input::placeholder {
+    color: var(--muted-foreground);
 }
 
 .dt-container .dt-search input:focus,
 .dt-container .dt-length select:focus {
     border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
 .dt-container .dt-search label,
@@ -275,8 +335,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    margin: 0;
     font-size: 0.8125rem;
     color: var(--secondary-foreground);
+    white-space: nowrap;
 }
 
 .dt-container .dt-paging {
