@@ -41,7 +41,7 @@ class MenuStoreRequest extends FormRequest
         return [
             'namaMenu' => 'required|string',
             'menuSection' => 'required',
-            'permissionList' => 'required',
+            'permissionList' => 'required_if:menuSection,0',
             'urutanMenu' => 'numeric|nullable'
         ];
     }

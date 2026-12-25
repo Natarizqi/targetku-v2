@@ -2,118 +2,111 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Http\Controllers\Controller;
-
-use App\Http\Requests\User\RoutePermissionRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\User\RoutePermissionRequest;
 use App\Models\RoutePermission;
+use Illuminate\Support\Facades\Route;
 
 class RoutePermissionController extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        return view('contents.user.rolePermissions.routePermissions.index');
+        $data['unregisteredRoutes'] = $this->unregisteredRoutes();
+
+        return view('contents.user.rolePermissions.routePermissions.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(RoutePermissionRequest $request)
     {
-        // Save Data
         $saveData = RoutePermission::create([
             'name' => $request->get('permissionRoute'),
             'keterangan' => $request->get('keterangan'),
         ]);
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Route Permission Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Route Permission Gagal ditambahkan');
+        cache()->flush();
 
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Route Permission berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Route Permission gagal ditambahkan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $routePermission = RoutePermission::where('id', $id)
-            ->first();
+        $routePermission = RoutePermission::find($id);
 
-        $routePermission ?
-            $response = $this->helpers->retunJson(200, 'Route Permission ditemukan', $routePermission) :
-            $response = $this->helpers->retunJson(404, 'Route Permission tidak ditemukan');
-
-        return $response;
+        return $routePermission
+            ? $this->helpers->retunJson(200, 'Route Permission ditemukan', $routePermission)
+            : $this->helpers->retunJson(404, 'Route Permission tidak ditemukan');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(RoutePermissionRequest $request, $id)
     {
-        // Update Data
-        $saveData = RoutePermission::where('id', $id)
-            ->update([
-                'name' => $request->get('permissionRoute'),
-                'keterangan' => $request->get('keterangan'),
-            ]);
+        $saveData = RoutePermission::where('id', $id)->update([
+            'name' => $request->get('permissionRoute'),
+            'keterangan' => $request->get('keterangan'),
+        ]);
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Route Permission Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Route Permission Gagal diupdate');
+        cache()->flush();
 
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Route Permission berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Route Permission gagal diupdate');
+    }
+
+    public function destroy($id)
+    {
+        $routePermission = RoutePermission::find($id);
+
+        if ($routePermission) {
+            $routePermission->delete();
+            cache()->flush();
+
+            return $this->helpers->retunJson(200, 'Route Permission berhasil dihapus');
+        }
+
+        return $this->helpers->retunJson(400, 'Route Permission gagal dihapus');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Deteksi route aplikasi yang dilindungi checkpermission namun belum terdaftar di route_permission.
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return array<int, array{name: string, method: string, uri: string}>
      */
-    public function destroy($id)
+    private function unregisteredRoutes(): array
     {
-        $routePermission = RoutePermission::where('id', $id)->first();
+        $registered = array_flip(RoutePermission::pluck('name')->all());
+        $unregistered = [];
 
-        if ($routePermission) {
-            $routePermission->destroy($id);
+        foreach (Route::getRoutes() as $route) {
+            $name = $route->getName();
+            if (! $name || isset($registered[$name])) {
+                continue;
+            }
 
-            $response = $this->helpers->retunJson(200, 'Route Permission Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Route Permission Gagal dihapus');
+            $middlewares = $route->gatherMiddleware();
+            if (! in_array('checkpermission', $middlewares, true)) {
+                continue;
+            }
+
+            $methods = array_values(array_diff($route->methods(), ['HEAD']));
+
+            $unregistered[$name] = [
+                'name' => $name,
+                'method' => implode('|', $methods),
+                'uri' => '/' . ltrim($route->uri(), '/'),
+            ];
         }
 
-        return $response;
+        ksort($unregistered);
+
+        return array_values($unregistered);
     }
 }

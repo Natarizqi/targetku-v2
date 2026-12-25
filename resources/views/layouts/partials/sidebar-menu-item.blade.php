@@ -18,6 +18,9 @@
     $checkActive = function ($menuNode) use (&$checkActive, $normalizeUrl): bool {
         $rawUrl = trim((string) ($menuNode->url ?? ''));
         if ($rawUrl !== '' && $rawUrl !== '#') {
+            if ($rawUrl === 'role.index' && request()->routeIs('role.*', 'permission.*', 'grup-permission.*', 'route-permission.*')) {
+                return true;
+            }
             if (\Illuminate\Support\Facades\Route::has($rawUrl) && request()->routeIs($rawUrl)) {
                 return true;
             }

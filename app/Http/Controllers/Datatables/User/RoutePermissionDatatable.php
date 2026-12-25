@@ -3,43 +3,29 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\RoutePermission;
+use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\DB;
 
 class RoutePermissionDatatable extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-
-    }
-
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request)
     {
-        $routePermission = RoutePermission::query();
+        $routePermission = RoutePermission::query()->withCount('permissions');
 
         return DataTables::of($routePermission)
             ->addColumn('url', function ($routePermission) {
-                return $routePermission->name;
+                return '<code class="text-xs font-mono px-1.5 py-0.5 rounded bg-accent/60 text-foreground">' . e($routePermission->name) . '</code>';
             })
-            ->addColumn('keteranganUrl', function ($routePermission) {
-                return $routePermission->keterangan;
+            ->addColumn('keteranganUrl', fn ($routePermission) => $routePermission->keterangan ?: '-')
+            ->addColumn('jumlahPermission', function ($routePermission) {
+                $count = (int) ($routePermission->permissions_count ?? 0);
+                $badgeClass = $count > 0 ? 'kt-badge-light kt-badge-primary' : 'kt-badge-light kt-badge-warning';
+
+                return '<span class="kt-badge kt-badge-sm ' . $badgeClass . '">' . $count . ' Permission</span>';
             })
-            ->addColumn('action', function ($routePermission) {
-                return view('contents.user.rolePermissions.routePermissions.customColumn.action', \compact('routePermission'));
-            })
+            ->addColumn('action', fn ($routePermission) => view('contents.user.rolePermissions.routePermissions.customColumn.action', compact('routePermission')))
+            ->rawColumns(['url', 'jumlahPermission', 'action'])
             ->toJson();
     }
 }

@@ -1,9 +1,14 @@
 <div class="grid sm:grid-cols-2 gap-4">
     @forelse($listPermission as $grup)
-        <div class="rounded-lg border border-border p-4 flex flex-col gap-3">
+        <div class="rounded-lg border border-border p-4 flex flex-col gap-3"
+             data-group-card
+             data-group-name="{{ $grup->name }}">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-border">
-                <span class="text-sm font-medium text-mono">{{ $grup->name }}</span>
-                <div class="flex items-center gap-1.5 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm font-medium text-mono truncate">{{ $grup->name }}</span>
+                    <span class="kt-badge kt-badge-xs kt-badge-light kt-badge-secondary shrink-0">{{ $grup->permissions->count() }}</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs shrink-0">
                     <button type="button" class="text-primary hover:underline" onclick="toggleGroupPermissions({{ $grup->id }}, true)">Semua</button>
                     <span class="text-muted-foreground">/</span>
                     <button type="button" class="text-muted-foreground hover:text-foreground" onclick="toggleGroupPermissions({{ $grup->id }}, false)">Batal</button>
@@ -11,7 +16,9 @@
             </div>
             <div class="flex flex-col gap-2">
                 @forelse($grup->permissions as $perm)
-                    <label class="kt-label gap-2 cursor-pointer">
+                    <label class="kt-label gap-2 cursor-pointer"
+                           data-perm-item
+                           data-perm-name="{{ $perm->name }}">
                         <input type="checkbox"
                                class="kt-checkbox kt-checkbox-sm"
                                name="permission[]"

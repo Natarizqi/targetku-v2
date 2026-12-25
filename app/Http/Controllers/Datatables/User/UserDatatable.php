@@ -3,49 +3,29 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\DB;
 
 class UserDatatable extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-
-    }
-
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request)
     {
-        $user = User::with('roles');
+        $user = User::with('roles')
+            ->when($request->filled('roleId'), function ($query) use ($request) {
+                $query->whereHas('roles', fn ($q) => $q->where('roles.id', $request->input('roleId')));
+            })
+            ->when($request->filled('status'), function ($query) use ($request) {
+                $query->where('is_aktif', $request->input('status'));
+            });
 
         return DataTables::of($user)
-            ->addColumn('username', function ($user) {
-                return $user->username;
-            })
-            ->addColumn('nama', function ($user) {
-                return $user->name;
-            })
-            ->addColumn('status', function ($user) {
-                return view('contents.user.users.customColumn.isAktif', \compact('user'));
-            })
-            ->addColumn('role', function ($user) {
-                return view('contents.user.users.customColumn.role', \compact('user'));
-            })
-            ->addColumn('action', function ($user) {
-                return view('contents.user.users.customColumn.action', \compact('user'));
-            })
+            ->addColumn('username', fn ($user) => $user->username)
+            ->addColumn('nama', fn ($user) => $user->name)
+            ->addColumn('status', fn ($user) => view('contents.user.users.customColumn.isAktif', compact('user')))
+            ->addColumn('role', fn ($user) => view('contents.user.users.customColumn.role', compact('user')))
+            ->addColumn('action', fn ($user) => view('contents.user.users.customColumn.action', compact('user')))
+            ->rawColumns(['status', 'role', 'action'])
             ->toJson();
     }
 }

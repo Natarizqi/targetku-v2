@@ -2,58 +2,49 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-
-use App\Http\Requests\User\GantiPasswordRequest;
-
 use App\Helpers\Helpers;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\User\GantiPasswordRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class GantiPasswordController extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.user.gantiPassword.index');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function gantiPassword(GantiPasswordRequest $request)
     {
-        $userId = Auth::user()->id;
+        $user = Auth::user();
 
-        // Save User
-        $saveData = User::where('id', $userId)->update([
-            'password' => \Hash::make($request->get('password'))
+        if (! $request->filled('current_password')) {
+            return $this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', [
+                'current_password' => ['Password saat ini tidak boleh kosong'],
+            ]);
+        }
+
+        if (! Hash::check((string) $request->input('current_password'), (string) $user->password)) {
+            return $this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', [
+                'current_password' => ['Password saat ini tidak sesuai'],
+            ]);
+        }
+
+        $saveData = User::where('id', $user->id)->update([
+            'password' => Hash::make((string) $request->get('password')),
         ]);
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Password berhasil diubah') :
-            $response = $this->helpers->retunJson(400, 'Password gagal diubah');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Password berhasil diubah')
+            : $this->helpers->retunJson(400, 'Password gagal diubah');
     }
 }

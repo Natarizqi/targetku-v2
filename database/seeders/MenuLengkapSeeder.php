@@ -80,13 +80,10 @@ class MenuLengkapSeeder extends Seeder
                 'urutan' => 11,
                 'children' => [
                     ['nama' => 'Data User', 'url' => 'user.index'],
-                    ['nama' => 'Role', 'url' => 'role.index'],
-                    ['nama' => 'Permission', 'url' => 'permission.index'],
-                    ['nama' => 'Grup Permission', 'url' => 'grup-permission.index'],
-                    ['nama' => 'Route Permission', 'url' => 'route-permission.index'],
+                    ['nama' => 'Role & Permission', 'url' => 'role.index'],
                     ['nama' => 'Menu', 'url' => 'menu.index'],
-                    ['nama' => 'Ganti Password', 'url' => 'ganti-password.index'],
                 ],
+                'prune_other_children' => true,
             ],
 
             ['nama' => 'Pengaturan', 'section' => 1, 'urutan' => 12],
@@ -126,6 +123,8 @@ class MenuLengkapSeeder extends Seeder
             );
 
             if (! empty($item['children'])) {
+                $keptChildIds = [];
+
                 foreach ($item['children'] as $idx => $child) {
                     $childMenu = Menu::updateOrCreate(
                         [
@@ -141,12 +140,24 @@ class MenuLengkapSeeder extends Seeder
                         ]
                     );
 
+                    $keptChildIds[] = $childMenu->id;
+
                     $permIds = $routePermMap[$child['url']] ?? [];
                     if (! empty($permIds)) {
                         $childMenu->permissions()->sync($permIds);
                     } elseif (! empty($allPermissionIds)) {
                         $childMenu->permissions()->sync([$allPermissionIds[0]]);
                     }
+                }
+
+                if (! empty($item['prune_other_children'])) {
+                    Menu::where('parent_menu', $menu->id)
+                        ->whereNotIn('id', $keptChildIds)
+                        ->get()
+                        ->each(function (Menu $stale) {
+                            $stale->permissions()->detach();
+                            $stale->delete();
+                        });
                 }
 
                 $menuModel->syncParentPermissions($menu->id);

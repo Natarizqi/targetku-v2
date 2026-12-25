@@ -1,9 +1,10 @@
 @php
     $roleIds = $user->roles->pluck('id')->values()->all();
+    $isSelf = (int) auth()->id() === (int) $user->id;
 @endphp
 <x-action-buttons
     :editOnClick="'editUser(' . $user->id . ')'"
-    :deleteUrl="route('user.destroy', $user->id)"
+    :deleteUrl="$isSelf ? null : route('user.destroy', $user->id)"
     deleteTable="#table_users">
     <button type="button"
             onclick="openUserRoleModal({{ $user->id }}, {{ json_encode($roleIds) }})"

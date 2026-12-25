@@ -51,22 +51,24 @@ class Menu extends Model
         return $query;
     }
 
-    public function menuTree($parent = null, $user_tree_array = '') 
+    public function menuTree($parent = null, $user_tree_array = '', int $depth = 0)
     {
-        if (!is_array($user_tree_array))
-        $user_tree_array = array();
-     
-        $sql = $this::where('parent_menu', $parent)
-                    ->with(['permissions', 'parent'])
-                    ->orderByRaw('CAST(urutan AS UNSIGNED) ASC')
-                    ->orderBy('updated_at', 'asc')
-                    ->get();
+        if (! is_array($user_tree_array)) {
+            $user_tree_array = [];
+        }
 
-        if (!empty($sql)) {
+        $sql = $this::where('parent_menu', $parent)
+            ->with(['permissions', 'parent'])
+            ->orderByRaw('CAST(urutan AS UNSIGNED) ASC')
+            ->orderBy('updated_at', 'asc')
+            ->get();
+
+        if (! empty($sql)) {
             foreach ($sql as $v) {
+                $v->setAttribute('tree_depth', $depth);
                 $user_tree_array[] = $v;
-                $user_tree_array = $this->menuTree($v->id, $user_tree_array);
-            }                
+                $user_tree_array = $this->menuTree($v->id, $user_tree_array, $depth + 1);
+            }
         }
 
         return $user_tree_array;

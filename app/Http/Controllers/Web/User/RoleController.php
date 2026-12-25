@@ -2,179 +2,91 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Validator;
-
-use App\Http\Requests\User\RoleRequest;
-
 use App\Helpers\Helpers;
-
-use App\Models\Role;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\User\RoleRequest;
 use App\Models\GrupPermission;
+use App\Models\Role;
+use App\Services\User\RoleService;
+use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function __construct(private readonly RoleService $roleService)
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $data['listPermission'] = GrupPermission::with('permissions')->get();
+        $data['listPermission'] = GrupPermission::with(['permissions' => fn ($q) => $q->orderBy('name')])
+            ->orderBy('name')
+            ->get();
 
         return view('contents.user.rolePermissions.roles.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(RoleRequest $request)
     {
-        // Save Data
-        $saveRole = new Role;
+        $role = $this->roleService->createRole($request->only([
+            'namaRole',
+            'ubahDataUserLain',
+            'lihatDataUserLain',
+        ]));
 
-        $saveRole->name = $request->get('namaRole');
-        $saveRole->ubah_data_user_lain = $request->get('ubahDataUserLain');
-        $saveRole->lihat_data_user_lain = $request->get('lihatDataUserLain');
-
-        $saveData = $saveRole->save();
-
-        // Reset Cache
-        cache()->flush();
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Role Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Role Gagal ditambahkan');
-
-        return $response;
+        return $role
+            ? $this->helpers->retunJson(200, 'Role berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Role gagal ditambahkan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $role = Role::where('id', $id)
-            ->first();
+        $role = Role::find($id);
 
-        $role ?
-            $response = $this->helpers->retunJson(200, 'Role ditemukan', $role) :
-            $response = $this->helpers->retunJson(404, 'Role tidak ditemukan');
-
-        return $response;
+        return $role
+            ? $this->helpers->retunJson(200, 'Role ditemukan', $role)
+            : $this->helpers->retunJson(404, 'Role tidak ditemukan');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(RoleRequest $request, $id)
     {
-        // Save Data
-        $saveRole = Role::where('id', $id)->first();
+        $role = $this->roleService->updateRole((int) $id, $request->only([
+            'namaRole',
+            'ubahDataUserLain',
+            'lihatDataUserLain',
+        ]));
 
-        $saveRole->name = $request->get('namaRole');
-        $saveRole->ubah_data_user_lain = $request->get('ubahDataUserLain');
-        $saveRole->lihat_data_user_lain = $request->get('lihatDataUserLain');
-
-        $saveData = $saveRole->update();
-
-        // Reset Cache
-        cache()->flush();
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Role Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Role Gagal diupdate');
-
-        return $response;
+        return $role
+            ? $this->helpers->retunJson(200, 'Role berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Role gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        $role = Role::where('id', $id)->first();
+        $deleted = $this->roleService->deleteRole((int) $id);
 
-        if ($role) {
-            $role->destroy($id);
-
-            // Reset Cache
-            cache()->flush();
-
-            $response = $this->helpers->retunJson(200, 'Role Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Role Gagal dihapus');
-        }
-
-        return $response;
+        return $deleted
+            ? $this->helpers->retunJson(200, 'Role berhasil dihapus')
+            : $this->helpers->retunJson(400, 'Role gagal dihapus');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function storeRolePermission(Request $request, $id)
     {
-        $role = Role::where('id', $id)->first();
+        $synced = $this->roleService->syncPermissions((int) $id, $request->input('permission'));
 
-        if (empty($role)) {
-            return $this->helpers->retunJson(400, 'Role tidak ditemukan');
-        }
-
-        $saveData = $role->syncPermissions($request->get('permission') ? $request->get('permission') : null);
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Role Permission Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Role Permission Gagal ditambahkan');
-
-        return $response;
+        return $synced
+            ? $this->helpers->retunJson(200, 'Permission role berhasil diperbarui')
+            : $this->helpers->retunJson(400, 'Role tidak ditemukan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function listPermission($id)
     {
-        $role = Role::where('id', $id)
-            ->with('permissions')
-            ->first();
+        $role = Role::with('permissions')->find($id);
 
-        $role ?
-            $response = $this->helpers->retunJson(200, 'List Permission ditemukan', $role->permissions) :
-            $response = $this->helpers->retunJson(404, 'List Permission tidak ditemukan');
-
-        return $response;
+        return $role
+            ? $this->helpers->retunJson(200, 'List Permission ditemukan', $role->permissions)
+            : $this->helpers->retunJson(404, 'List Permission tidak ditemukan');
     }
 }
