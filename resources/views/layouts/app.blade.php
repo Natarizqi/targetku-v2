@@ -63,6 +63,16 @@
     <script src="{{ asset('assets/metronic/vendors/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('assets/metronic/vendors/datatables-net/dataTables.min.js') }}"></script>
     <script src="{{ asset('assets/metronic/js/core.bundle.js') }}"></script>
+    <script>
+        if (window.KTMenu && !window.KTMenu.__handlersBound) {
+            const _origSetupHandlers = window.KTMenu.setupHandlers.bind(window.KTMenu);
+            window.KTMenu.setupHandlers = function () {
+                if (window.KTMenu.__handlersBound) return;
+                window.KTMenu.__handlersBound = true;
+                return _origSetupHandlers();
+            };
+        }
+    </script>
     <script src="{{ asset('assets/metronic/vendors/ktui/ktui.min.js') }}"></script>
     <script src="{{ asset('assets/metronic/vendors/apexcharts/apexcharts.min.js') }}"></script>
     <script src="{{ asset('assets/metronic/js/layouts/demo1.js') }}"></script>

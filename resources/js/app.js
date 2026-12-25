@@ -319,15 +319,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Re-initialize Metronic KTUI components after Livewire DOM morph
-document.addEventListener('livewire:navigated', () => {
-    if (window.KTComponents) window.KTComponents.init();
-});
-
+// Re-initialize non-singleton Metronic instances after Livewire DOM morph
+// Note: Do NOT re-call KTComponents.init() / KTMenu.init(), as KTMenu registers
+// global document click listeners on every call (causing double-toggle on click).
 document.addEventListener('livewire:initialized', () => {
     if (window.Livewire?.hook) {
         window.Livewire.hook('morph.updated', () => {
-            if (window.KTComponents) window.KTComponents.init();
+            if (window.KTModal?.createInstances) window.KTModal.createInstances();
+            if (window.KTTooltip?.createInstances) window.KTTooltip.createInstances();
         });
     }
 });

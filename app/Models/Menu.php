@@ -11,6 +11,17 @@ class Menu extends Model
 {
     protected $table = 'menu';
 
+    protected $fillable = [
+        'nama_menu',
+        'url',
+        'url_param',
+        'icon',
+        'parent_menu',
+        'section_menu',
+        'permission',
+        'urutan',
+    ];
+
     public function children()
     {
         return $this->hasMany($this, 'parent_menu');
@@ -29,12 +40,15 @@ class Menu extends Model
     public function scopeCheckPermission($query, $permissions = null)
     {
         if ($permissions) {
-            return $query->whereHas('permissions', function($query) use ($permissions) {
-                                $query->whereIn('permissions.id', $permissions);
-                            })
-                            ->orWhere('section_menu', 1)
-                            ->orderBy('section_menu', 'desc');    
+            return $query->where(function ($subQuery) use ($permissions) {
+                $subQuery->whereHas('permissions', function ($query) use ($permissions) {
+                    $query->whereIn('permissions.id', $permissions);
+                })
+                ->orWhere('section_menu', 1);
+            });
         }
+
+        return $query;
     }
 
     public function menuTree($parent = null, $user_tree_array = '') 
@@ -44,8 +58,7 @@ class Menu extends Model
      
         $sql = $this::where('parent_menu', $parent)
                     ->with(['permissions', 'parent'])
-                    ->orderBy('section_menu', 'desc')
-                    ->orderBy('urutan', 'asc')
+                    ->orderByRaw('CAST(urutan AS UNSIGNED) ASC')
                     ->orderBy('updated_at', 'asc')
                     ->get();
 

@@ -63,13 +63,13 @@ class AppServiceProvider extends ServiceProvider
                 if ($permissions) {
                     $dataMenu = cache()->remember('menu-web_' . $user->id, 1000, function () use ($permissions) {
                         return Menu::whereNull('parent_menu')
-                            ->orderBy('urutan', 'asc')
+                            ->orderByRaw('CAST(urutan AS UNSIGNED) ASC')
                             ->checkPermission($permissions)
                             ->with(['children' => function ($query) use ($permissions) {
-                                $query->orderBy('urutan', 'asc')
+                                $query->orderByRaw('CAST(urutan AS UNSIGNED) ASC')
                                     ->checkPermission($permissions)
                                     ->with(['children' => function ($query) use ($permissions) {
-                                        $query->orderBy('urutan', 'asc')
+                                        $query->orderByRaw('CAST(urutan AS UNSIGNED) ASC')
                                             ->checkPermission($permissions);
                                     }]);
                             }])
