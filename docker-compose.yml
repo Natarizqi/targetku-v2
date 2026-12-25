@@ -1,0 +1,32 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: targetku-v2-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - webproxy
+      - targetku-v2-internal
+
+  web:
+    image: nginx:alpine
+    container_name: targetku-v2-web
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    environment:
+      - VIRTUAL_HOST=targetku-v2.test
+    networks:
+      - webproxy
+      - targetku-v2-internal
+
+networks:
+  webproxy:
+    external: true
+  targetku-v2-internal:
+    driver: bridge

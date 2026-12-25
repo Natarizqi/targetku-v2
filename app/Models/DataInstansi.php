@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class DataInstansi extends Model
+{
+    public $pathLogo = 'public/instansi/logo/';
+
+    use HasFactory;
+    protected $table = "data_instansi";
+    protected $fillable = [
+        'instansi_id',
+        'nama_instansi',
+        'kode_instansi',
+        'alamat',
+        'email',
+        'telepon',
+        'status',
+        'status_reg',
+        'surat_pernyataan',
+        'logo_instansi',
+        'subscribe_id'
+    ];
+
+    protected static function booted()
+    {
+        static::addGlobalScope('statusAktif', function ($builder) {
+            $builder->where('status', 'Y');
+        });
+    }
+
+    public function user()
+    {
+        return $this->morphOne(User::class, 'user');
+    }
+
+    public function manajemen()
+    {
+        return $this->hasMany(DataManajemen::class, 'instansi_id', 'id');
+    }
+
+    public function programKerja()
+    {
+        return $this->hasMany(ProgramKerjaData::class, 'instansi_id', 'id');
+    }
+
+    public function getGambarBase64AvaAttribute()
+    {
+        if (!Storage::exists($this->pathLogo . $this->logo_instansi)) {
+            return null;
+        }
+
+        $file = Storage::get($this->pathLogo . $this->logo_instansi);
+
+        if ($file) {
+            $gambarbase64 = base64_encode($file);
+
+            return $gambarbase64;
+        } else {
+            return null;
+        }
+    }
+
+    public function semuaInstansi()
+    {
+        return collect([
+            'daftarInstansi' => $this->take(6)->pluck('nama_instansi'),
+            'jumlahInstansi' => $this->count()
+        ]);
+    }
+
+    public function paketSubscribe()
+    {
+        return $this->belongsTo(MasterSubscribe::class, 'subscribe_id', 'id');
+    }
+}
