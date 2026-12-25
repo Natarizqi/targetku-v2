@@ -11,6 +11,164 @@
 
 :root {
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    /* TargetKu.id Brand Palette — Light Mode (Sovereign Navy + Archer Gold) */
+    --brand-navy: #283860;
+    --brand-navy-hover: #1E2B4B;
+    --brand-gold: #F5B818;
+    --brand-gold-hover: #D99D08;
+    --brand-gold-text: #A67400;
+    --brand-gold-ink: #17223B;
+
+    --background: #F8F9FB;
+    --foreground: #17223B;
+    --card: #FFFFFF;
+    --card-foreground: #17223B;
+    --popover: #FFFFFF;
+    --popover-foreground: #17223B;
+
+    --primary: #283860;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F1F4F9;
+    --secondary-foreground: #47556F;
+    --muted: #F1F4F9;
+    --muted-foreground: #6B7894;
+    --accent: #EBF0F7;
+    --accent-foreground: #17223B;
+
+    --destructive: #C83232;
+    --destructive-foreground: #FFFFFF;
+    --mono: #17223B;
+    --mono-foreground: #FFFFFF;
+
+    --border: #E2E7F0;
+    --input: #D3DBE8;
+    --ring: #283860;
+}
+
+.dark {
+    /* TargetKu.id Brand Palette — Dark Mode (Midnight Navy + Archer Gold) */
+    --brand-navy: #283860;
+    --brand-navy-hover: #34497C;
+    --brand-gold: #F5B818;
+    --brand-gold-hover: #FFCA3A;
+    --brand-gold-text: #F5B818;
+    --brand-gold-ink: #141B2D;
+
+    --background: #0E131F;
+    --foreground: #F3F6FB;
+    --card: #141B2D;
+    --card-foreground: #F3F6FB;
+    --popover: #141B2D;
+    --popover-foreground: #F3F6FB;
+
+    --primary: #F5B818;
+    --primary-foreground: #141B2D;
+    --secondary: #1C263D;
+    --secondary-foreground: #B4C0D8;
+    --muted: #1C263D;
+    --muted-foreground: #7F8FAD;
+    --accent: #1C263D;
+    --accent-foreground: #F3F6FB;
+
+    --destructive: #E05252;
+    --destructive-foreground: #FFFFFF;
+    --mono: #F3F6FB;
+    --mono-foreground: #0E131F;
+
+    --border: #24314E;
+    --input: #2D3C5E;
+    --ring: #F5B818;
+}
+
+/* Chrome surfaces (sidebar & header sit cleanly on elevated card surface) */
+.kt-sidebar,
+.kt-header {
+    background-color: var(--card) !important;
+}
+
+/* Primary buttons hover & focus polish */
+.kt-btn-primary {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+}
+
+.kt-btn-primary:hover,
+.kt-btn-primary:focus-visible {
+    background-color: var(--brand-navy-hover);
+    border-color: var(--brand-navy-hover);
+    color: var(--primary-foreground);
+}
+
+.dark .kt-btn-primary:hover,
+.dark .kt-btn-primary:focus-visible {
+    background-color: var(--brand-gold-hover);
+    border-color: var(--brand-gold-hover);
+    color: var(--brand-gold-ink);
+}
+
+/* TargetKu signature detail: subtle Archer Gold bar on active sidebar link */
+#sidebar_menu .kt-menu-item.active > .kt-menu-link {
+    position: relative;
+    background-color: var(--accent);
+}
+
+#sidebar_menu .kt-menu-item.active > .kt-menu-link::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    border-radius: 9999px;
+    background-color: var(--brand-gold);
+}
+
+/* Harmonized semantic badges (Navy, Green, Archer Gold, Crimson) */
+.kt-badge-light.kt-badge-primary {
+    background-color: #EEF2F8;
+    color: #283860;
+}
+
+.dark .kt-badge-light.kt-badge-primary {
+    background-color: rgba(245, 184, 24, 0.14);
+    color: #F5B818;
+}
+
+.kt-badge-light.kt-badge-warning {
+    background-color: #FEF9E7;
+    color: #A67400;
+}
+
+.dark .kt-badge-light.kt-badge-warning {
+    background-color: rgba(245, 184, 24, 0.16);
+    color: #FBD35C;
+}
+
+.kt-badge-light.kt-badge-success {
+    background-color: #ECFDF3;
+    color: #15803D;
+}
+
+.dark .kt-badge-light.kt-badge-success {
+    background-color: rgba(52, 211, 153, 0.14);
+    color: #34D399;
+}
+
+.kt-badge-light.kt-badge-destructive {
+    background-color: #FEF2F2;
+    color: #C83232;
+}
+
+.dark .kt-badge-light.kt-badge-destructive {
+    background-color: rgba(248, 113, 113, 0.15);
+    color: #F87171;
+}
+
+/* TargetKu brand accent utility */
+.brand-gold-bar {
+    background-color: var(--brand-gold);
 }
 
 .tabular-nums {

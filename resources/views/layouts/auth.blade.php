@@ -59,28 +59,28 @@
             </div>
         </div>
 
-        <div class="hidden lg:flex flex-col justify-between p-12 xl:p-16 m-5 rounded-xl border border-border bg-muted/40 order-1 lg:order-2">
+        <div class="hidden lg:flex flex-col justify-between p-12 xl:p-16 m-5 rounded-xl bg-[#283860] text-white border border-[#1E2B4B] order-1 lg:order-2">
             <div>
-                <div class="inline-flex items-center gap-3 mb-8">
-                    <img src="{{ $logoUrl }}" alt="{{ config('app.name', 'TargetKu') }}" class="h-11 w-auto object-contain" />
-                    <span class="text-lg font-semibold tracking-tight text-mono">{{ config('app.name', 'TargetKu') }}</span>
+                <div class="w-10 h-1 rounded-full bg-[#F5B818] mb-8"></div>
+                <div class="inline-flex items-center gap-3 mb-8 px-3.5 py-2 rounded-lg bg-white/95">
+                    <img src="{{ $logoUrl }}" alt="{{ config('app.name', 'TargetKu') }}" class="h-9 w-auto object-contain" />
                 </div>
-                <h2 class="text-2xl font-medium text-mono leading-snug max-w-md">
+                <h2 class="text-2xl font-medium text-white leading-snug max-w-md">
                     @yield('auth_aside_title', 'Pantau program kerja, KPI, dan realisasi anggaran dalam satu ruang kerja terstruktur')
                 </h2>
-                <p class="mt-3 text-sm text-secondary-foreground leading-relaxed max-w-md">
+                <p class="mt-3 text-sm text-white/75 leading-relaxed max-w-md">
                     @yield('auth_aside_description', 'Dirancang untuk instansi dan tim manajemen agar target kinerja, progres pekerjaan, dan dokumen pendukung selalu terukur.')
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 pt-8 border-t border-border">
-                <div class="p-4 rounded-lg bg-background border border-border">
-                    <div class="text-xs text-muted-foreground">Modul Terintegrasi</div>
-                    <div class="mt-1 text-base font-medium text-mono">Program Kerja &amp; KPI</div>
+            <div class="grid grid-cols-2 gap-4 pt-8 border-t border-white/15">
+                <div class="p-4 rounded-lg bg-white/8 border border-white/12">
+                    <div class="text-xs text-[#F5B818] font-medium">Modul Terintegrasi</div>
+                    <div class="mt-1 text-base font-medium text-white">Program Kerja &amp; KPI</div>
                 </div>
-                <div class="p-4 rounded-lg bg-background border border-border">
-                    <div class="text-xs text-muted-foreground">Pelaporan</div>
-                    <div class="mt-1 text-base font-medium text-mono">Monev, Excel &amp; PDF</div>
+                <div class="p-4 rounded-lg bg-white/8 border border-white/12">
+                    <div class="text-xs text-[#F5B818] font-medium">Pelaporan</div>
+                    <div class="mt-1 text-base font-medium text-white">Monev, Excel &amp; PDF</div>
                 </div>
             </div>
         </div>

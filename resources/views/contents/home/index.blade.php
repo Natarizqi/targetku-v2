@@ -259,6 +259,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const chartEl = document.getElementById('dashboard_proker_chart');
     if (!chartEl || typeof ApexCharts === 'undefined') return;
 
+    const isDark = document.documentElement.classList.contains('dark');
+    const labelColor = isDark ? '#7F8FAD' : '#6B7894';
+    const gridColor = isDark ? 'rgba(36, 49, 78, 0.7)' : 'rgba(226, 231, 240, 0.9)';
+
     const options = {
         chart: {
             type: 'bar',
@@ -275,12 +279,12 @@ document.addEventListener('DOMContentLoaded', () => {
             axisBorder: { show: false },
             axisTicks: { show: false },
             labels: {
-                style: { fontSize: '12px', colors: '#78829D' },
+                style: { fontSize: '12px', colors: labelColor },
             },
         },
         yaxis: {
             labels: {
-                style: { fontSize: '12px', colors: '#78829D' },
+                style: { fontSize: '12px', colors: labelColor },
                 formatter: (val) => Math.round(val),
             },
         },
@@ -291,11 +295,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 distributed: true,
             },
         },
-        colors: ['#1B84FF', '#17C653', '#F6B100', '#99A1B7'],
+        colors: isDark
+            ? ['#5E81D6', '#34D399', '#F5B818', '#64748B']
+            : ['#283860', '#15803D', '#F5B818', '#94A3B8'],
         legend: { show: false },
         dataLabels: { enabled: false },
         grid: {
-            borderColor: 'rgba(153, 161, 183, 0.2)',
+            borderColor: gridColor,
             strokeDashArray: 4,
         },
     };
