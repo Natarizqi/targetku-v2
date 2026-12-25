@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
 
-use App\Models\CheckInstansi;
+use App\Models\Scopes\CheckAksesProker;
+use App\Models\Scopes\CheckInstansi;
+use App\Models\Scopes\CheckInstansiNullScope;
 
 class ProgramKerjaData extends Model
 {
@@ -74,10 +76,10 @@ class ProgramKerjaData extends Model
         $now = date('Y-m-d');
 
         if ((strtotime($this->batas_waktu) < strtotime($now)) && $this->status_pengerjaan != 'selesai') {
-            return '<span class="badge badge-danger badge-lg">Terlambat</span>';
-        } else {
-            return null;
+            return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Terlambat</span>';
         }
+
+        return null;
     }
 
     public function getStatusPengerjaanFormAttribute()
@@ -99,19 +101,12 @@ class ProgramKerjaData extends Model
 
     public function getStatusPengerjaanHumanAttribute()
     {
-        switch ($this->status_pengerjaan) {
-            case 'berjalan':
-                return '<span class="badge badge-primary badge-lg">Berjalan</span>';
-                break;
-            case 'pending':
-                return '<span class="badge badge-warning badge-lg">Pending</span>';
-                break;
-            case 'selesai':
-                return '<span class="badge badge-success badge-lg">Selesai</span>';
-                break;
-            default:
-                return '<span class="badge badge-primary badge-lg">Berjalan</span>';
-        }
+        return match ($this->status_pengerjaan) {
+            'berjalan' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Berjalan</span>',
+            'pending' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-warning">Pending</span>',
+            'selesai' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Selesai</span>',
+            default => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Berjalan</span>',
+        };
     }
 
     public function dataHeaderProgramKerja($programKerjaId)
@@ -222,10 +217,10 @@ class ProgramKerjaData extends Model
 
     public function kontribusiManajemen($programKerjaId, $now, $userLogin)
     {
-        return $this::where('id', $programKerjaId)
+        $result = $this::where('id', $programKerjaId)
             ->withCount(['user as totalManajemen'])
             ->with(['user' => function ($query) use ($now, $programKerjaId) {
-                return $query->take(3)
+                return $query
                     ->withCount([
                         'pekerjaanSaya as totalPekerjaan' => function ($query) use ($now, $programKerjaId) {
                             return $query->where('program_kerja_id', $programKerjaId);
@@ -248,10 +243,19 @@ class ProgramKerjaData extends Model
                     ->orderBy('totalPekerjaan', 'desc');
             }])
             ->first();
+
+        if ($result && $result->relationLoaded('user')) {
+            $result->setRelation('user', $result->user->take(3));
+        }
+
+        return $result;
     }
 
-    public function rangkumanSemuaProgramKerja($filterTanggal)
+    public function rangkumanSemuaProgramKerja($filterTanggal = null)
     {
+        if ($filterTanggal === null) {
+            $filterTanggal = (new Helpers)->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));
+        }
         $mulai = $filterTanggal['mulai'];
         $selesai = $filterTanggal['selesai'];
 
@@ -293,8 +297,11 @@ class ProgramKerjaData extends Model
         ]);
     }
 
-    public function totalBiayaSemuaProgramKerja($filterTanggal)
+    public function totalBiayaSemuaProgramKerja($filterTanggal = null)
     {
+        if ($filterTanggal === null) {
+            $filterTanggal = (new Helpers)->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));
+        }
         $mulai = $filterTanggal['mulai'];
         $selesai = $filterTanggal['selesai'];
 
@@ -344,9 +351,9 @@ class ProgramKerjaData extends Model
             ->first();
 
         return collect([
-            'terlama' => $data->terlama,
-            'palingCepat' => $data->palingCepat,
-            'rataWaktu' => round($data->rataWaktu, 0)
+            'terlama' => $data->terlama ?? 0,
+            'palingCepat' => $data->palingCepat ?? 0,
+            'rataWaktu' => round((float) ($data->rataWaktu ?? 0), 0),
         ]);
     }
 

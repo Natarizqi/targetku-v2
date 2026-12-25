@@ -15,7 +15,7 @@ class Helpers
 
     public function formatRupiah($angka)
     {
-        return "Rp " . number_format($angka, 2, ',', '.');
+        return 'Rp ' . number_format((float) ($angka ?? 0), 2, ',', '.');
     }
 
     function formatBytes($bytes, $precision = 2)
@@ -241,24 +241,23 @@ class Helpers
 
     public function statusRegistrasi()
     {
-        $data = [
+        return [
             [
                 'value' => 'Menunggu',
                 'text' => 'Menunggu Verifikasi',
-                'label' => '<label class="badge badge-info py-2">Menunggu Verifikasi</label>'
+                'label' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-info">Menunggu Verifikasi</span>',
             ],
             [
                 'value' => 'Setuju',
                 'text' => 'Setujui Registrasi',
-                'label' => '<label class="badge badge-success py-2">Telah disetujui </label>'
+                'label' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Telah Disetujui</span>',
             ],
             [
                 'value' => 'Ditolak',
                 'text' => 'Tolak',
-                'label' => '<label class="badge badge-danger py-2">Tolak</label>'
-            ]
+                'label' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Ditolak</span>',
+            ],
         ];
-        return $data;
     }
 
     public function randomClassColor()
@@ -271,11 +270,22 @@ class Helpers
 
     public function filterTanggal($tanggal)
     {
-        $batasWaktu = explode(' - ', $tanggal);
+        $tanggal = trim((string) $tanggal);
+        if ($tanggal === '' || ! str_contains($tanggal, ' - ')) {
+            $tahun = date('Y');
 
-        $mulai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[0])));
-        $selesai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[1])));
-        $tahun = date('Y', strtotime(str_replace('/', '-', $batasWaktu[0])));
+            return [
+                'mulai' => "{$tahun}-01-01",
+                'selesai' => "{$tahun}-12-31",
+                'tahun' => $tahun,
+            ];
+        }
+
+        $batasWaktu = explode(' - ', $tanggal, 2);
+
+        $mulai = date('Y-m-d', strtotime(str_replace('/', '-', trim($batasWaktu[0]))));
+        $selesai = date('Y-m-d', strtotime(str_replace('/', '-', trim($batasWaktu[1]))));
+        $tahun = date('Y', strtotime(str_replace('/', '-', trim($batasWaktu[0]))));
 
         return [
             'mulai' => $mulai,
@@ -286,17 +296,20 @@ class Helpers
 
     public function hitungAnggaranAktifitas($itemAktifitas)
     {
-        if ($itemAktifitas->totalBiaya->total_biaya != 0) {
-            $biayaDigunakan = round(($itemAktifitas->total_biaya_pekerjaan / $itemAktifitas->totalBiaya->total_biaya) * 100, 1);
+        $totalBiaya = (float) ($itemAktifitas->totalBiaya?->total_biaya ?? 0);
+        $totalBiayaPekerjaan = (float) ($itemAktifitas->total_biaya_pekerjaan ?? 0);
+
+        if ($totalBiaya != 0) {
+            $biayaDigunakan = round(($totalBiayaPekerjaan / $totalBiaya) * 100, 1);
         } else {
             $biayaDigunakan = 0;
         }
 
-        $biayaPekerjaan = $this->formatRupiah($itemAktifitas->total_biaya_pekerjaan);
+        $biayaPekerjaan = $this->formatRupiah($totalBiayaPekerjaan);
 
         return [
             'biayaDigunakan' => $biayaDigunakan,
-            'biayaPekerjaan' => $biayaPekerjaan
+            'biayaPekerjaan' => $biayaPekerjaan,
         ];
     }
 
@@ -313,6 +326,12 @@ class Helpers
 
     public function hitungPenggunaanAnggaranPekerjaan($itemPekerjaan)
     {
-        return round(($itemPekerjaan->biaya / $itemPekerjaan->anggaran) * 100, 1);
+        $anggaran = (float) ($itemPekerjaan->anggaran ?? 0);
+
+        if ($anggaran == 0) {
+            return 0;
+        }
+
+        return round(((float) ($itemPekerjaan->biaya ?? 0) / $anggaran) * 100, 1);
     }
 }

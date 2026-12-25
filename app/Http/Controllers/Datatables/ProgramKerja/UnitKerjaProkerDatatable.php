@@ -27,7 +27,7 @@ class UnitKerjaProkerDatatable extends Controller
     public function __invoke(Request $request, $programKerjaId)
     {
         $programKerja = ProgramKerjaData::where('id', $programKerjaId)->first();
-        $instansiId = $programKerja->instansi_id;
+        $instansiId = $programKerja?->instansi_id;
 
         $unitKerja = MasterUnitKerja::query()
             ->when($instansiId, function ($query) use ($instansiId) {

@@ -131,6 +131,17 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        stdClass::class,
+        Illuminate\Support\Collection::class,
+        Illuminate\Database\Eloquent\Collection::class,
+        App\Models\User::class,
+        App\Models\Admin::class,
+        App\Models\DataInstansi::class,
+        App\Models\DataManajemen::class,
+        App\Models\Menu::class,
+        App\Models\Permission::class,
+        App\Models\Role::class,
+    ],
 
 ];

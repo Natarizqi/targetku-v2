@@ -90,8 +90,8 @@ class SettingProfilController extends Controller
             ];
 
             if ($request->get('foto')) {
-                if (!(Storage::exists($this->pathFotoPeserta . $request->get('foto')))) {
-                    Storage::copy($this->pathFotoPesertaTemp . $request->get('foto'), $this->pathFotoPeserta . $request->get('foto'));
+                if (!(Storage::exists($this->pathFotoSdm . $request->get('foto')))) {
+                    Storage::copy($this->pathFotoSdmTemp . $request->get('foto'), $this->pathFotoSdm . $request->get('foto'));
                     $this->hapusLogoFotoTemp($request->get('foto'));
 
                     $dataUpdate['foto'] = $request->get('foto');
@@ -125,7 +125,7 @@ class SettingProfilController extends Controller
         }
 
         if (Auth::user()->user_type == 'App\Models\DataManajemen') {
-            $path = $request->file('file')->storeAs($this->pathFotoPesertaTemp, $filename);
+            $path = $request->file('file')->storeAs($this->pathFotoSdmTemp, $filename);
         }
 
         return $this->helpers->retunJson(200, 'Foto Profil berhasil diupload', ['filename' => $filename]);

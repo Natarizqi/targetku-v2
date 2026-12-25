@@ -134,7 +134,7 @@ class MenuController extends Controller
     public function edit($id)
     {
         // Data Menu
-        $menu = Menu::where('id', $id)->first();
+        $menu = Menu::with('permissions')->where('id', $id)->first();
 
         $menu ?
             $response = $this->helpers->retunJson(200, 'Sukses', $menu) :

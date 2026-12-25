@@ -71,9 +71,9 @@ class HomeController extends Controller
 
         // if(Auth::user()->user_type == 'App\Models\Admin')
         // {
-        $dateMulai = Carbon::now()->subDays('2');
-        $dateStart = Carbon::now()->subDays('2')->isoFormat('YYYY-MM-DD');
-        $dateEnd = Carbon::now()->addDays('3')->isoFormat('YYYY-MM-DD');
+        $dateMulai = Carbon::now()->subDays(2);
+        $dateStart = Carbon::now()->subDays(2)->isoFormat('YYYY-MM-DD');
+        $dateEnd = Carbon::now()->addDays(3)->isoFormat('YYYY-MM-DD');
         $data['user'] = Auth::user();
 
         $filterTanggal = $this->helpers->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));

@@ -39,7 +39,7 @@ class PekerjaanDatatable extends Controller
                 return view('contents.programKerja.pekerjaan.customColumn.batasWaktu', \compact('pekerjaan'));
             })
             ->addColumn('leaderPekerjaan', function ($pekerjaan) {
-                return $pekerjaan->leader->nama_lengkap;
+                return $pekerjaan->leader?->nama_lengkap ?? '-';
             })
             ->addColumn('biaya', function ($pekerjaan) {
                 return view('contents.programKerja.pekerjaan.customColumn.biaya', \compact('pekerjaan'));

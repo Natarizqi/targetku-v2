@@ -5,8 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\CheckInstansi;
 use App\Helpers\Helpers;
+use App\Models\Scopes\CheckInstansi;
+use App\Models\Scopes\CheckInstansiNullScope;
 
 class DataKpi extends Model
 {
@@ -139,7 +140,7 @@ class DataKpi extends Model
         $digunakan = $dataProgramKerja->sum('total_biaya_pekerjaan');
 
         $biayaTotal = $dataProgramKerja->sum(function ($biaya) {
-            return $biaya->totalBiaya->total_biaya;
+            return $biaya->totalBiaya?->total_biaya ?? 0;
         });
 
         if ($biayaTotal != 0) {

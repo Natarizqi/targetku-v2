@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
+use App\Models\Scopes\CheckInstansi;
 
 class EDokumen extends Model
 {

@@ -29,38 +29,50 @@ class ProkerPekerjaan extends Seeder
 
         DB::table('route_permission')->upsert([
             [
-                'name' => 'project.pekerjaan.index',
+                'name' => 'program-kerja.pekerjaan.index',
                 'keterangan' => 'Halaman Pekerjaan',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
             [
-                'name' => 'project.pekerjaan.store',
+                'name' => 'program-kerja.pekerjaan.store',
                 'keterangan' => 'Simpan Pekerjaan',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
             [
-                'name' => 'project.pekerjaan.edit',
+                'name' => 'program-kerja.pekerjaan.edit',
                 'keterangan' => 'Edit Pekerjaan',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
             [
-                'name' => 'project.pekerjaan.update',
+                'name' => 'program-kerja.pekerjaan.update',
                 'keterangan' => 'Update Pekerjaan',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
             [
-                'name' => 'project.pekerjaan.destroy',
+                'name' => 'program-kerja.pekerjaan.destroy',
                 'keterangan' => 'Hapus Pekerjaan',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
             [
-                'name' => 'project.pekerjaan.datatable',
+                'name' => 'program-kerja.pekerjaan.datatable',
                 'keterangan' => 'Datatable Pekerjaan',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
+            [
+                'name' => 'program-kerja.pekerjaan.export-excel',
+                'keterangan' => 'Export Excel Pekerjaan',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
+            [
+                'name' => 'program-kerja.pekerjaan.export-pdf',
+                'keterangan' => 'Export PDF Pekerjaan',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
@@ -139,7 +151,7 @@ class ProkerPekerjaan extends Seeder
 
         // Permission 1
         $permission1 = Permission::where('name', 'Halaman Pekerjaan')->first();
-        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Pekerjaan', 'Datatable Pekerjaan'])->get()->pluck('id');
+        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Pekerjaan', 'Datatable Pekerjaan', 'Export Excel Pekerjaan', 'Export PDF Pekerjaan'])->get()->pluck('id');
         $permission1->routePermissions()->syncWithoutDetaching($routePermission1);
 
         // Permission 2

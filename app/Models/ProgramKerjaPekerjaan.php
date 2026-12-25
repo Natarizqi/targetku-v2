@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Scopes\CheckAksesPekerjaan;
 use Carbon\Carbon;
 
 class ProgramKerjaPekerjaan extends Model
@@ -52,23 +53,21 @@ class ProgramKerjaPekerjaan extends Model
 
     public function getCheckPekerjaanTerlambatAttribute()
     {
-        $now = date('Y-m-d');
-
         if ((strtotime($this->batas_waktu) < strtotime(date('Y-m-d'))) && $this->status_pekerjaan != 'done') {
-            return '<span class="badge badge-danger">Terlambat</span>';
-        } else {
-            return null;
+            return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Terlambat</span>';
         }
+
+        return null;
     }
 
     public function getBiayaFormatHumanAttribute()
     {
-        return "Rp " . number_format($this->biaya, 2, ',', '.');
+        return 'Rp ' . number_format((float) ($this->biaya ?? 0), 2, ',', '.');
     }
 
     public function getAnggaranFormatHumanAttribute()
     {
-        return "Rp " . number_format($this->anggaran, 2, ',', '.');
+        return 'Rp ' . number_format((float) ($this->anggaran ?? 0), 2, ',', '.');
     }
 
     public function getStatusPekerjaanFormAttribute()
@@ -95,25 +94,14 @@ class ProgramKerjaPekerjaan extends Model
     }
     public function getStatusPekerjaanHumanAttribute()
     {
-        switch ($this->status_pekerjaan) {
-            case 'list':
-                return '<span class="badge badge-secondary badge-lg">Daftar Tunggu</span>';
-                break;
-            case 'open':
-                return '<span class="badge badge-dark badge-lg">Pekerjaan Bisa Dimulai</span>';
-                break;
-            case 'on progress':
-                return '<span class="badge badge-primary badge-lg">Sedang Dikerjakan</span>';
-                break;
-            case 'done':
-                return '<span class="badge badge-success badge-lg">Selesai</span>';
-                break;
-            case 'hold':
-                return '<span class="badge badge-warning badge-lg">Ditunda</span>';
-                break;
-            default:
-                return '<span class="badge badge-secondary badge-lg">Daftar Tunggu</span>';
-        }
+        return match ($this->status_pekerjaan) {
+            'list' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary">Daftar Tunggu</span>',
+            'open' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-mono">Pekerjaan Bisa Dimulai</span>',
+            'on progress' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Sedang Dikerjakan</span>',
+            'done' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Selesai</span>',
+            'hold' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-warning">Ditunda</span>',
+            default => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary">Daftar Tunggu</span>',
+        };
     }
 
     public function getTotalBiayaPekerjaan($programKerjaId)

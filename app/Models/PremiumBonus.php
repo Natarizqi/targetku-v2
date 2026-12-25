@@ -67,10 +67,10 @@ class PremiumBonus extends Model
     public function getBonusUnggulanShowAttribute()
     {
         if ($this->unggulan == 'ya') {
-            return '<span class="badge badge-primary">Ya</span>';
-        } else {
-            return '<span class="badge badge-danger">Tidak</span>';
+            return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Ya</span>';
         }
+
+        return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Tidak</span>';
     }
 
     public function getTanggalBonusAttribute()

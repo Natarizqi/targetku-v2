@@ -28,14 +28,18 @@ class KpiProkerDatatable extends Controller
     {
         $programKerja = ProgramKerjaData::where('id', $programKerjaId)->first();
 
-        $instansiId = $programKerja->instansi_id;
+        $instansiId = $programKerja?->instansi_id;
         $tahun = $request->get('tahun');
 
         $dataKpi = DataKpi::query()
             ->with(['namaKpi'])
             ->withCount('kpiPekerjaan as jumlahPekerjaan')
-            ->where('instansi_id', $instansiId)
-            ->where('tahun', $tahun)
+            ->when($instansiId, function ($query) use ($instansiId) {
+                $query->where('instansi_id', $instansiId);
+            })
+            ->when($tahun, function ($query) use ($tahun) {
+                $query->where('tahun', $tahun);
+            })
             ->whereHas('programKerja', function ($query) use ($programKerjaId) {
                 $query->where('program_kerja_data.id', $programKerjaId);
             });

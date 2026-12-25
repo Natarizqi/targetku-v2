@@ -39,7 +39,7 @@ class LihatProgramKerjaController extends Controller
     public function index($programKerjaId)
     {
         $now = date('Y-m-d');
-        $userLogin = Auth::user()->user->noreg;
+        $userLogin = Auth::user()->user?->noreg ?? Auth::user()->username;
 
         // Hitung Pekerjaan
         $data['programKerja'] = $this->programKerjaData->ringkasanProgramKerja($programKerjaId, $now, $userLogin);

@@ -34,11 +34,9 @@ class LaporanSemuaProgramKerjaDatatable extends Controller
     {
         // Filter
         $now = date('Y-m-d');
-
-        $batasWaktu = explode(' - ', $request->get('filterBatasWaktu'));
-
-        $batasWaktuMulai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[0])));
-        $batasWaktuSelesai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[1])));
+        $filterTanggal = $this->helpers->filterTanggal($request->get('filterBatasWaktu'));
+        $batasWaktuMulai = $filterTanggal['mulai'];
+        $batasWaktuSelesai = $filterTanggal['selesai'];
 
         // Query
         $programKerja = ProgramKerjaData::query()
@@ -48,9 +46,12 @@ class LaporanSemuaProgramKerjaDatatable extends Controller
                 }, 'totalBiaya', 'instansi', 'leader'
             ])
             ->withSum('pekerjaan as total_biaya_pekerjaan', 'biaya')
-            ->when(strtotime($batasWaktuMulai) == strtotime($batasWaktuSelesai), function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
-                return $query->whereDate('mulai_program_kerja', $batasWaktuMulai)->orWhereDate('batas_waktu', $batasWaktuMulai);
-            }, function ($query)  use ($batasWaktuMulai, $batasWaktuSelesai) {
+            ->when(strtotime($batasWaktuMulai) == strtotime($batasWaktuSelesai), function ($query) use ($batasWaktuMulai) {
+                return $query->where(function ($subQuery) use ($batasWaktuMulai) {
+                    $subQuery->whereDate('mulai_program_kerja', $batasWaktuMulai)
+                        ->orWhereDate('batas_waktu', $batasWaktuMulai);
+                });
+            }, function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
                 return $query->whereDate('batas_waktu', '>=', $batasWaktuMulai)
                     ->whereDate('mulai_program_kerja', '<=', $batasWaktuSelesai);
             })

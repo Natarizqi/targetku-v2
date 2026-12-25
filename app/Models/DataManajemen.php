@@ -5,8 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\CheckInstansi;
-use App\Models\CheckInstansiManajemen;
+use App\Models\Concerns\CheckInstansiManajemen;
 
 class DataManajemen extends Model
 {
@@ -50,11 +49,11 @@ class DataManajemen extends Model
 
     public function getStatusBadgeAttribute()
     {
-        if ($this->status == 'N')
-            return '<label class="badge badge-danger">Tidak Aktif</label>';
-        else {
-            return '<label class="badge badge-success">Aktif</label>';
+        if ($this->status == 'N') {
+            return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Tidak Aktif</span>';
         }
+
+        return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Aktif</span>';
     }
 
     public function getNamaGelarAttribute()

@@ -38,10 +38,15 @@ class SemuaProgramKerjaDatatable extends Controller
         $statusProgramKerja = $request->get('filterStatusProgramKerja');
         $statusPengerjaan = $this->helpers->mappingStatusPengerjaan($request->get('filterStatusPengerjaan'));
 
-        $batasWaktu = explode(' - ', $request->get('filterBatasWaktu'));
+        $filterBatasWaktu = trim((string) $request->get('filterBatasWaktu', ''));
+        $batasWaktuMulai = null;
+        $batasWaktuSelesai = null;
 
-        $batasWaktuMulai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[0])));
-        $batasWaktuSelesai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[1])));
+        if ($filterBatasWaktu !== '' && str_contains($filterBatasWaktu, ' - ')) {
+            $batasWaktu = explode(' - ', $filterBatasWaktu, 2);
+            $batasWaktuMulai = date('Y-m-d', strtotime(str_replace('/', '-', trim($batasWaktu[0]))));
+            $batasWaktuSelesai = date('Y-m-d', strtotime(str_replace('/', '-', trim($batasWaktu[1]))));
+        }
 
         // Query
         $programKerja = ProgramKerjaData::with(['totalBiaya', 'kategori', 'leader'])
@@ -62,9 +67,14 @@ class SemuaProgramKerjaDatatable extends Controller
             ->when($statusPengerjaan, function ($query) use ($statusPengerjaan) {
                 $query->where('status_pengerjaan', $statusPengerjaan);
             })
-            ->when(strtotime($batasWaktuMulai) == strtotime($batasWaktuSelesai), function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
-                return $query->whereDate('mulai_program_kerja', $batasWaktuMulai)->orWhereDate('batas_waktu', $batasWaktuMulai);
-            }, function ($query)  use ($batasWaktuMulai, $batasWaktuSelesai) {
+            ->when($batasWaktuMulai && $batasWaktuSelesai, function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
+                if (strtotime($batasWaktuMulai) === strtotime($batasWaktuSelesai)) {
+                    return $query->where(function ($subQuery) use ($batasWaktuMulai) {
+                        $subQuery->whereDate('mulai_program_kerja', $batasWaktuMulai)
+                            ->orWhereDate('batas_waktu', $batasWaktuMulai);
+                    });
+                }
+
                 return $query->whereDate('batas_waktu', '>=', $batasWaktuMulai)
                     ->whereDate('mulai_program_kerja', '<=', $batasWaktuSelesai);
             });
@@ -77,13 +87,13 @@ class SemuaProgramKerjaDatatable extends Controller
                 return view('contents.programKerja.semuaProgramKerja.customColumn.waktuPengerjaan', \compact('programKerja'));
             })
             ->addColumn('biaya', function ($programKerja) {
-                return $programKerja->totalBiaya->totalBiayaFormatHuman;
+                return $programKerja->totalBiaya?->totalBiayaFormatHuman ?? 'Rp 0';
             })
             ->addColumn('kategoriProker', function ($programKerja) {
                 return $programKerja->kategori ? $programKerja->kategori->nama : '-';
             })
             ->addColumn('leaderProker', function ($programKerja) {
-                return $programKerja->leader->nama_lengkap;
+                return $programKerja->leader?->nama_lengkap ?? '-';
             })
             ->addColumn('progressProgramKerja', function ($programKerja) {
                 if ($programKerja->totalPekerjaan != 0) {
@@ -95,7 +105,7 @@ class SemuaProgramKerjaDatatable extends Controller
                 return view('contents.programKerja.semuaProgramKerja.customColumn.progress', \compact('programKerja', 'dataProgress'));
             })
             ->addColumn('namaInstansi', function ($programKerja) {
-                return $programKerja->instansi->nama_instansi;
+                return $programKerja->instansi?->nama_instansi ?? '-';
             })
             ->addColumn('statusPengerjaan', function ($programKerja) {
                 return view('contents.programKerja.semuaProgramKerja.customColumn.statusPengerjaan', \compact('programKerja'));

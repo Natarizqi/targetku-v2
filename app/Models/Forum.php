@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+use App\Models\Scopes\CheckInstansi;
 use Carbon\Carbon;
 
 class Forum extends Model

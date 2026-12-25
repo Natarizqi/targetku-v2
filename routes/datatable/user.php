@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Datatables\User\UserDatatable;
-use App\Http\Controllers\Datatables\User\LogUserDatatable;
 use App\Http\Controllers\Datatables\User\RoutePermissionDatatable;
 use App\Http\Controllers\Datatables\User\PermissionDatatable;
 use App\Http\Controllers\Datatables\User\RoleDatatable;

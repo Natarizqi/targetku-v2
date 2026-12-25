@@ -4,9 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Web\User\UserController;
-// use App\Http\Controllers\Web\User\LogUserController;
 use App\Http\Controllers\Web\User\GantiPasswordController;
-use App\Http\Controllers\Web\User\GantiProfilController;
 use App\Http\Controllers\Web\User\RoutePermissionController;
 use App\Http\Controllers\Web\User\PermissionController;
 use App\Http\Controllers\Web\User\MenuController;
@@ -46,19 +44,6 @@ Route::middleware(['auth', 'checkpermission'])->group(function () {
 
         Route::post('/', [GantiPasswordController::class, 'gantiPassword'])->name('ganti-password.store');
     });
-
-    // Ganti Profil
-    // Route::group(['prefix' => 'ganti-profil'], function () {
-    //     Route::get('/', [GantiProfilController::class, 'index'])->name('ganti-profil.index');
-
-    //     Route::post('/', [GantiProfilController::class, 'gantiProfil'])->name('ganti-profil.store');
-
-    //     Route::post('upload-foto', [GantiProfilController::class, 'uploadFoto'])->name('ganti-profil.foto.store');
-    //     Route::delete('hapus-foto', [GantiProfilController::class, 'destroyFoto'])->name('ganti-profil.foto.destroy');
-
-    //     Route::post('logo-diklat/upload', [GantiProfilController::class, 'uploadLogoDiklat'])->name('ganti-profil.logo-diklat.upload');
-    //     Route::delete('logo-diklat/delete', [GantiProfilController::class, 'deleteLogoDiklat'])->name('ganti-profil.logo-diklat.delete');
-    // });
 
     // Route Route Permission
     Route::group(['prefix' => 'route-permission'], function () {
@@ -112,9 +97,4 @@ Route::middleware(['auth', 'checkpermission'])->group(function () {
         Route::post('{id}/permission/store', [RoleController::class, 'storeRolePermission'])->name('role.permission.store');
         Route::get('{id}/list-permission', [RoleController::class, 'listPermission'])->name('role.list-permission.show');
     });
-
-    //Route Log
-    // Route::group(['prefix' => 'log-user'], function () {
-    //     Route::get('/', [LogUserController::class, 'index'])->name('log-user.index');
-    // });
 });

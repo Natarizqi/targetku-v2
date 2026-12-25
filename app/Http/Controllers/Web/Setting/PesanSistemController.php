@@ -125,7 +125,7 @@ class PesanSistemController extends Controller
         $saveData = SistemParameter::where('id', $id)
             ->update([
                 'nama_parameter' => $request->namaParameter,
-                'kategori_parameter' => $pesanSistem->kategoriParameter,
+                'kategori_parameter' => $pesanSistem?->kategori_parameter ?? 'pesan_sistem',
                 'isi' => $request->isi
             ]);
 

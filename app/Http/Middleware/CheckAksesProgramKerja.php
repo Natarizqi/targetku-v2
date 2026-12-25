@@ -24,7 +24,7 @@ class CheckAksesProgramKerja
      */
     public function handle(Request $request, Closure $next)
     {
-        $action = Route::currentRouteName();
+        $action = Route::currentRouteName() ?? '';
         $explodeAction = explode('.', $action);
 
         $programKerjaId = Route::current()->parameter('programKerjaId');

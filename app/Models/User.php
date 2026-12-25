@@ -66,58 +66,51 @@ class User extends Authenticatable
      *
      * @return \Illuminate\Http\Response
      */
-    public function checkPermissionUser($user)
+    public function checkPermissionUser($userId)
     {
-        if (Cache::has('check-user-permission_' . $user)) {
-            // Check Permission
-            $dataCache = Cache::get('check-user-permission_' . $user);
-
-            if ($dataCache) {
-                return $dataCache->pluck('id');
-            } else {
+        if (! Cache::has('check-user-permission_' . $userId)) {
+            $authUser = Auth::user();
+            if (! $authUser) {
                 return collect([]);
             }
-        } else {
-            // Recache Data
-            $user = Auth::user();
-            cacheGlobalData($user);
 
-            // Check Permission
-            $dataCache = Cache::get('check-user-permission_' . $user);
-
-            if ($dataCache) {
-                return $dataCache->pluck('id');
-            } else {
-                return collect([]);
-            }
+            cacheGlobalData($authUser);
         }
+
+        $dataCache = Cache::get('check-user-permission_' . $userId);
+
+        return $dataCache ? $dataCache->pluck('id') : collect([]);
     }
 
     public function checkPermissionUserCheckPermission($userId, $permission)
     {
-        if (Cache::has('check-user-permission_' . $userId)) {
-            // Check Permission
-            return Cache::get('check-user-permission_' . $userId)->whereIn('nama_permission', $permission);
-        } else {
-            // Recache Data
-            $user = Auth::user();
-            cacheGlobalData($user);
+        if (! Cache::has('check-user-permission_' . $userId)) {
+            $authUser = Auth::user();
+            if (! $authUser) {
+                return collect([]);
+            }
 
-            return Cache::get('check-user-permission_' . $userId)->whereIn('nama_permission', $permission);
+            cacheGlobalData($authUser);
         }
+
+        $dataCache = Cache::get('check-user-permission_' . $userId);
+
+        return $dataCache ? $dataCache->whereIn('nama_permission', $permission) : collect([]);
     }
 
     public function checkRoutePermission($userId, $routePermission)
     {
-        if (Cache::has('check-route-permission_' . $userId)) {
-            // Check Permission
-            return Cache::get('check-route-permission_' . $userId)->whereIn('route_permission', $routePermission);
-        } else {
-            // Recache Data
-            $user = Auth::user();
-            cacheGlobalData($user);
+        if (! Cache::has('check-route-permission_' . $userId)) {
+            $authUser = Auth::user();
+            if (! $authUser) {
+                return collect([]);
+            }
 
-            return Cache::get('check-route-permission_' . $userId)->whereIn('route_permission', $routePermission);
+            cacheGlobalData($authUser);
         }
+
+        $dataCache = Cache::get('check-route-permission_' . $userId);
+
+        return $dataCache ? $dataCache->whereIn('route_permission', $routePermission) : collect([]);
     }
 }

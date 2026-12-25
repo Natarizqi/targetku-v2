@@ -24,13 +24,15 @@ class PengaturanTampilanController extends Controller
     public function index()
     {
         $tampilan = SistemParameter::where('kategori_parameter', 'tampilan')->get();
+        $dataTampilan = [];
         foreach ($tampilan as $tampil) {
+            $filebase64 = '';
             $dataTampilan[$tampil['nama_parameter']]['isi'] = $tampil['isi'];
-            if (Storage::exists($this->pathSetting . $tampil['isi'])) {
+            if (! empty($tampil['isi']) && Storage::exists($this->pathSetting . $tampil['isi'])) {
                 $file = Storage::get($this->pathSetting . $tampil['isi']);
                 $filebase64 = base64_encode($file);
             }
-            $dataTampilan[$tampil['nama_parameter']]['base64_image'] = $filebase64 ?? '';
+            $dataTampilan[$tampil['nama_parameter']]['base64_image'] = $filebase64;
         }
 
         $data = [

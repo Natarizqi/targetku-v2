@@ -52,7 +52,7 @@ class PekerjaanController extends Controller
         $data['instansi'] = DataInstansi::get();
         $data['programKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
         $data['prioritas'] = MasterPrioritasPekerjaan::where('instansi_id', $data['programKerja']->instansi_id)->get();
-        $data['biayaTotal'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first()->total_biaya;
+        $data['biayaTotal'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first()?->total_biaya ?? 0;
         $data['totalBiayaPekerjaan'] = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->sum('biaya');
         $data['statusPekerjaan'] = $this->helpers->listStatusPekerjaan();
         $data['listKpi'] = DataKpi::query()

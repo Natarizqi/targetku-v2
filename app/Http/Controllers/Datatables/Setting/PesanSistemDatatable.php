@@ -11,6 +11,8 @@ use App\Models\SistemParameter;
 
 class PesanSistemDatatable extends Controller
 {
+    public $helpers;
+
     /**
      * Create a new controller instance.
      *
