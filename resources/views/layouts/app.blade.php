@@ -61,7 +61,51 @@
 
     @routes
     <script src="{{ asset('assets/metronic/vendors/jquery/jquery.min.js') }}"></script>
+    <script>
+        if (window.jQuery) {
+            const _csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            window.jQuery.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': _csrfToken,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+        }
+    </script>
     <script src="{{ asset('assets/metronic/vendors/datatables-net/dataTables.min.js') }}"></script>
+    <script>
+        if (window.DataTable && window.jQuery) {
+            const _dtCsrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            Object.assign(window.DataTable.defaults, {
+                processing: true,
+                serverSide: true,
+                language: {
+                    processing: 'Memuat data...',
+                    search: 'Cari:',
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+                    infoEmpty: 'Tidak ada data',
+                    infoFiltered: '(disaring dari _MAX_ total data)',
+                    zeroRecords: 'Data tidak ditemukan',
+                    emptyTable: 'Belum ada data tersedia',
+                    paginate: { first: 'Awal', last: 'Akhir', next: '›', previous: '‹' }
+                }
+            });
+            const _origDT = window.jQuery.fn.DataTable;
+            window.jQuery.fn.DataTable = function (opts) {
+                if (opts && typeof opts === 'object') {
+                    if (typeof opts.ajax === 'string') {
+                        opts.ajax = { url: opts.ajax, headers: { 'X-CSRF-TOKEN': _dtCsrf } };
+                    } else if (opts.ajax && typeof opts.ajax === 'object') {
+                        opts.ajax.headers = Object.assign({ 'X-CSRF-TOKEN': _dtCsrf }, opts.ajax.headers || {});
+                    }
+                }
+                return _origDT.apply(this, arguments);
+            };
+            Object.assign(window.jQuery.fn.DataTable, _origDT);
+        }
+    </script>
     <script src="{{ asset('assets/metronic/js/core.bundle.js') }}"></script>
     <script>
         if (window.KTMenu && !window.KTMenu.__handlersBound) {
