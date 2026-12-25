@@ -1,9 +1,194 @@
-@import 'tailwindcss';
+/* Targetku v2 — Tailwind v4 utilities (without Preflight reset) + custom overrides on top of Metronic 9 styles.css */
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../views/**/*.blade.php';
+@source '../../app/Models/**/*.php';
+@source '../../app/Helpers/**/*.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+:root {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Form validation feedback */
+.is-invalid,
+.kt-input.is-invalid,
+.kt-select.is-invalid,
+.kt-textarea.is-invalid {
+    border-color: var(--destructive) !important;
+}
+
+.invalid-feedback {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--destructive);
+}
+
+/* Toast notification stack */
+#app-toast-container {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    max-width: 24rem;
+    width: calc(100% - 2.5rem);
+    pointer-events: none;
+}
+
+#app-toast-container .app-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#app-toast-container .app-toast[data-leaving="true"] {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+/* Yajra DataTables integration with Metronic kt-table */
+.dt-container {
+    width: 100%;
+}
+
+.dt-container .dt-layout-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+}
+
+.dt-container .dt-layout-row:first-child {
+    border-bottom: 1px solid var(--border);
+}
+
+.dt-container .dt-layout-row:last-child {
+    border-top: 1px solid var(--border);
+}
+
+.dt-container .dt-layout-row.dt-layout-table {
+    padding: 0;
+    border: 0;
+    overflow-x: auto;
+}
+
+.dt-container .dt-search input,
+.dt-container .dt-length select {
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--input);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    outline: none;
+}
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+    border-color: var(--primary);
+}
+
+.dt-container .dt-search label,
+.dt-container .dt-length label,
+.dt-container .dt-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--secondary-foreground);
+}
+
+.dt-container .dt-paging {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.dt-container .dt-paging .dt-paging-button {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--secondary-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dt-container .dt-paging .dt-paging-button:hover:not(.disabled):not(.current) {
+    background-color: var(--accent);
+    color: var(--foreground);
+}
+
+.dt-container .dt-paging .dt-paging-button.current {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.dt-container .dt-paging .dt-paging-button.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.dt-container table.dataTable {
+    width: 100% !important;
+    border-collapse: collapse;
+}
+
+.dt-container table.dataTable thead th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--secondary-foreground);
+    background-color: color-mix(in srgb, var(--muted) 45%, transparent);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.dt-container table.dataTable tbody td {
+    font-size: 0.8125rem;
+    color: var(--foreground);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+}
+
+.dt-container table.dataTable tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.dt-container table.dataTable tbody tr:hover td {
+    background-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.dt-processing {
+    font-size: 0.8125rem;
+    color: var(--secondary-foreground);
 }
