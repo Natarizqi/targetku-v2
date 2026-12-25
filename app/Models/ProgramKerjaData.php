@@ -68,7 +68,7 @@ class ProgramKerjaData extends Model
         $mulai = Carbon::parse($this->mulai_program_kerja);
         $selesai = Carbon::parse($this->batas_waktu);
 
-        return $mulai->diffInDays($selesai) . ' Hari';
+        return (int) round($mulai->diffInDays($selesai)) . ' Hari';
     }
 
     public function getStatusTerlambatAttribute()

@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         columns: [
             { data: 'namaProgramKerja', name: 'nama_program_kerja' },
-            { data: 'waktuPengerjaan', name: 'mulai_program_kerja', orderable: false, searchable: false },
+            { data: 'batasWaktu', name: 'mulai_program_kerja', orderable: false, searchable: false },
             { data: 'biaya', name: 'biaya', orderable: false, searchable: false },
             { data: 'leaderProker', name: 'leaderProker', orderable: false, searchable: false },
             { data: 'progressProgramKerja', name: 'progressProgramKerja', orderable: false, searchable: false },

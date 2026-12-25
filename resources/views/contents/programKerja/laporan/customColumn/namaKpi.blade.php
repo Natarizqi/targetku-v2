@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-0.5 min-w-[180px]">
-    <a href="{{ route('detail-kpi.index', $kpi->id) }}"
+    <a href="{{ route('data-kpi.detail.index', $kpi->id) }}"
        class="font-medium text-foreground hover:text-primary transition-colors">
         {{ $kpi->namaKpi?->nama ?? $kpi->nama }}
     </a>
