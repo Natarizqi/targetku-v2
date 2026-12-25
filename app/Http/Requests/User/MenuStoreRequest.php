@@ -57,6 +57,7 @@ class MenuStoreRequest extends FormRequest
             'namaMenu.required' => 'Nama Menu tidak boleh kosong',
             'menuSection.required' => 'Section Menu tidak boleh kosong',
             'permissionList.required' => 'Permission tidak boleh kosong',
+            'permissionList.required_if' => 'Permission tidak boleh kosong',
             'namaMenu.string' => 'Nama Menu harus berupa string',
             'urutanMenu.numeric' => 'Urutan Menu harus berupa angka'
         ];

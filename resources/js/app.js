@@ -104,6 +104,7 @@ const initEnhancedSelect = (el) => {
         },
         onChange: () => {
             if (el.__tsSyncing) return;
+            clearFieldError(el);
             if (window.jQuery) {
                 window.jQuery(el).trigger('change');
             }
@@ -343,6 +344,19 @@ const closeModal = (modalId) => {
     }
 };
 
+const clearFieldError = (input) => {
+    if (!input) return;
+    input.classList.remove('is-invalid');
+    const tsWrapper = input.nextElementSibling?.classList.contains('ts-wrapper') ? input.nextElementSibling : null;
+    const ktWrapper = input.closest('.kt-input');
+    const wrapper = tsWrapper || ktWrapper || input;
+    wrapper.classList.remove('is-invalid');
+    const next = wrapper.nextElementSibling;
+    if (next && next.classList.contains('invalid-feedback') && next.getAttribute('data-ajax-error') === 'true') {
+        next.remove();
+    }
+};
+
 const clearFormErrors = (form) => {
     if (!form) return;
     form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
@@ -351,27 +365,49 @@ const clearFormErrors = (form) => {
 
 const showFormErrors = (form, errors) => {
     if (!form || !errors || typeof errors !== 'object') return;
+    let firstInvalidWrapper = null;
+
     Object.entries(errors).forEach(([field, messages]) => {
-        const firstMsg = Array.isArray(messages) ? messages[0] : String(messages);
+        const msgList = Array.isArray(messages) ? messages : [String(messages)];
+        const baseField = field.replace(/\.\d+$/, '');
         const input =
-            form.querySelector(`[name="${field}"]`) ||
-            form.querySelector(`[name="${field}[]"]`) ||
-            form.querySelector(`#${field}`);
+            form.querySelector(`[name="${CSS.escape(field)}"]`) ||
+            form.querySelector(`[name="${CSS.escape(field)}[]"]`) ||
+            form.querySelector(`[name="${CSS.escape(baseField)}"]`) ||
+            form.querySelector(`[name="${CSS.escape(baseField)}[]"]`) ||
+            form.querySelector(`#${CSS.escape(field)}`) ||
+            form.querySelector(`#${CSS.escape(baseField)}`);
 
         if (input) {
+            const tsWrapper = input.nextElementSibling?.classList.contains('ts-wrapper') ? input.nextElementSibling : null;
+            const ktWrapper = input.closest('.kt-input');
+            const wrapper = tsWrapper || ktWrapper || input;
+
             input.classList.add('is-invalid');
+            wrapper.classList.add('is-invalid');
+
+            // Avoid duplicate error element for the same wrapper
+            const existing = wrapper.nextElementSibling;
+            if (existing && existing.classList.contains('invalid-feedback') && existing.getAttribute('data-ajax-error') === 'true') {
+                existing.remove();
+            }
+
             const errEl = document.createElement('div');
             errEl.className = 'invalid-feedback';
             errEl.setAttribute('data-ajax-error', 'true');
-            errEl.textContent = firstMsg;
+            errEl.textContent = msgList[0] || 'Isian tidak valid';
 
-            const wrapper =
-                (input.nextElementSibling?.classList.contains('ts-wrapper') ? input.nextElementSibling : null) ||
-                input.closest('.kt-input') ||
-                input;
             wrapper.insertAdjacentElement('afterend', errEl);
+
+            if (!firstInvalidWrapper) {
+                firstInvalidWrapper = wrapper;
+            }
         }
     });
+
+    if (firstInvalidWrapper && typeof firstInvalidWrapper.scrollIntoView === 'function') {
+        firstInvalidWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 };
 
 const submitAjaxForm = async (form, options = {}) => {
@@ -582,6 +618,25 @@ document.addEventListener('DOMContentLoaded', () => {
     initAjaxCsrf();
     initDataTableDefaults();
     initAllSelects(document);
+
+    // Let Laravel server validation handle AJAX forms so per-field server errors render cleanly
+    document.querySelectorAll('.kt-modal form, #content form[id^="form_"]').forEach((form) => {
+        if (!form.hasAttribute('data-native-validate')) {
+            form.setAttribute('novalidate', 'novalidate');
+        }
+    });
+
+    // Clear per-field validation error as soon as the user edits that field
+    document.addEventListener('input', (e) => {
+        if (e.target && e.target.matches('input, textarea, select')) {
+            clearFieldError(e.target);
+        }
+    });
+    document.addEventListener('change', (e) => {
+        if (e.target && e.target.matches('input, textarea, select')) {
+            clearFieldError(e.target);
+        }
+    });
 
     // Sync Tom Select whenever any form is reset
     document.addEventListener(
