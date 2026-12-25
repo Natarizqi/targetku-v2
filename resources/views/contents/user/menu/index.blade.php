@@ -181,10 +181,7 @@ window.editMenu = async (id) => {
     document.getElementById('urutanMenu').value = m.urutan ?? 1;
 
     const permIds = (m.permissions || []).map((p) => Number(p.id));
-    const permSelect = document.getElementById('permissionList');
-    Array.from(permSelect.options).forEach((opt) => {
-        opt.selected = permIds.includes(Number(opt.value));
-    });
+    App.setSelectValue(document.getElementById('permissionList'), permIds);
 
     document.querySelector('#modal_menu [data-modal-title]').textContent = 'Ubah Menu';
     App.openModal('modal_menu');

@@ -231,10 +231,7 @@ window.openUserRoleModal = (id, roleIds = []) => {
     const form = document.getElementById('form_user_role');
     App.clearFormErrors(form);
     document.getElementById('role_user_id').value = id;
-    const select = document.getElementById('user_role_select');
-    Array.from(select.options).forEach((opt) => {
-        opt.selected = roleIds.includes(Number(opt.value));
-    });
+    App.setSelectValue(document.getElementById('user_role_select'), roleIds);
     App.openModal('modal_user_role');
 };
 </script>

@@ -1,7 +1,9 @@
 /**
  * Targetku v2 — Global Frontend Utilities
- * Works alongside Metronic 9 KTUI, jQuery, Yajra DataTables, and Livewire 4.
+ * Works alongside Metronic 9 KTUI, jQuery, Yajra DataTables, Tom Select, and Livewire 4.
  */
+
+import TomSelect from 'tom-select';
 
 const csrfToken = () =>
     document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -62,9 +64,201 @@ const escapeHtml = (value) => {
     return div.innerHTML;
 };
 
+const nativeSelectValueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+
+const initEnhancedSelect = (el) => {
+    if (!el || el.tagName !== 'SELECT') return null;
+    if (el.tomselect) return el.tomselect;
+    if (el.hasAttribute('data-no-enhance')) return null;
+    if (el.closest('.dt-container, .dt-length')) return null;
+
+    const isMultiple = el.multiple;
+    const firstEmpty = Array.from(el.options).find((o) => o.value === '');
+    const placeholder =
+        el.getAttribute('data-placeholder') ||
+        firstEmpty?.textContent?.trim() ||
+        (isMultiple ? 'Pilih satu atau lebih...' : 'Pilih opsi...');
+
+    // Save initial default value(s) for clean form.reset() restoration
+    el.__tsDefaultValue = isMultiple
+        ? Array.from(el.options).filter((o) => o.selected).map((o) => o.value)
+        : (nativeSelectValueDesc.get.call(el) ?? '');
+
+    const ts = new TomSelect(el, {
+        dropdownParent: 'body',
+        allowEmptyOption: !isMultiple,
+        hidePlaceholder: true,
+        create: false,
+        sortField: [{ field: '$order' }],
+        maxOptions: 500,
+        placeholder,
+        plugins: isMultiple ? ['remove_button'] : [],
+        render: {
+            no_results: () => '<div class="no-results">Tidak ditemukan</div>',
+        },
+        onChange: () => {
+            if (el.__tsSyncing) return;
+            if (window.jQuery) {
+                window.jQuery(el).trigger('change');
+            }
+        },
+    });
+
+    // Bridge programmatic el.value = '...' / el.value so existing modal & filter scripts stay 100% synced
+    if (!isMultiple) {
+        Object.defineProperty(el, 'value', {
+            configurable: true,
+            get() {
+                if (el.__tsSyncing) {
+                    return nativeSelectValueDesc.get.call(el);
+                }
+                const v = ts.getValue();
+                return Array.isArray(v) ? (v[0] ?? '') : (v ?? '');
+            },
+            set(val) {
+                const strVal = val === null || val === undefined ? '' : String(val);
+                if (el.__tsSyncing) {
+                    nativeSelectValueDesc.set.call(el, strVal);
+                    return;
+                }
+                el.__tsSyncing = true;
+                try {
+                    if (strVal === '' && !ts.options['']) {
+                        ts.clear(true);
+                    } else {
+                        ts.setValue(strVal, true);
+                    }
+                } finally {
+                    queueMicrotask(() => {
+                        el.__tsSyncing = false;
+                    });
+                }
+            },
+        });
+    }
+
+    // Observe dynamic AJAX option changes (e.g. select.innerHTML = ... / appendChild)
+    let pendingRebuild = false;
+    const observer = new MutationObserver((mutations) => {
+        if (el.__tsSyncing) return;
+        const hasOptionChange = mutations.some(
+            (m) => m.type === 'childList' && (m.addedNodes.length > 0 || m.removedNodes.length > 0)
+        );
+        if (!hasOptionChange || pendingRebuild) return;
+        pendingRebuild = true;
+        queueMicrotask(() => {
+            pendingRebuild = false;
+            syncSelect(el, true);
+        });
+    });
+
+    observer.observe(el, { childList: true });
+    el.__tsObserver = observer;
+
+    return ts;
+};
+
+const setSelectValue = (el, val) => {
+    if (typeof el === 'string') {
+        el = document.querySelector(el);
+    }
+    if (!el) return;
+    if (el.tomselect) {
+        el.__tsSyncing = true;
+        try {
+            const vals = Array.isArray(val) ? val.map(String) : (val === null || val === undefined ? '' : String(val));
+            if (Array.isArray(vals) && vals.length === 0) {
+                el.tomselect.clear(true);
+            } else {
+                el.tomselect.setValue(vals, true);
+            }
+        } finally {
+            queueMicrotask(() => {
+                el.__tsSyncing = false;
+            });
+        }
+    } else if (el.multiple && Array.isArray(val)) {
+        const set = new Set(val.map(String));
+        Array.from(el.options).forEach((opt) => {
+            opt.selected = set.has(String(opt.value));
+        });
+    } else {
+        el.value = val ?? '';
+    }
+};
+
+const syncSelect = (el, rebuildOptions = false) => {
+    if (typeof el === 'string') {
+        el = document.querySelector(el);
+    }
+    if (!el || !el.tomselect) return;
+
+    const ts = el.tomselect;
+    el.__tsSyncing = true;
+
+    try {
+        if (rebuildOptions) {
+            const nativeOpts = Array.from(el.options).map((o) => ({
+                value: o.value,
+                text: o.textContent.trim(),
+                disabled: o.disabled,
+                selected: o.selected,
+            }));
+
+            const selectedVals = el.multiple
+                ? nativeOpts.filter((o) => o.selected).map((o) => o.value)
+                : (nativeOpts.find((o) => o.selected)?.value ?? nativeOpts[0]?.value ?? '');
+
+            ts.clear(true);
+            ts.clearOptions();
+            nativeOpts.forEach((o) => {
+                ts.addOption({ value: o.value, text: o.text, disabled: o.disabled });
+            });
+            ts.refreshOptions(false);
+            ts.setValue(selectedVals, true);
+        }
+
+        if (el.disabled) {
+            ts.disable();
+        } else {
+            ts.enable();
+        }
+    } finally {
+        queueMicrotask(() => {
+            el.__tsSyncing = false;
+        });
+    }
+};
+
+const resetSelectsIn = (form) => {
+    if (!form) return;
+    form.querySelectorAll('select.kt-select').forEach((sel) => {
+        if (sel.tomselect) {
+            setSelectValue(sel, sel.__tsDefaultValue ?? (sel.multiple ? [] : ''));
+        }
+    });
+};
+
+const syncSelectsIn = (root = document, rebuildOptions = false) => {
+    if (!root) return;
+    root.querySelectorAll('select.kt-select').forEach((sel) => {
+        if (!sel.tomselect) {
+            initEnhancedSelect(sel);
+        } else {
+            syncSelect(sel, rebuildOptions);
+        }
+    });
+};
+
+const initAllSelects = (root = document) => {
+    if (!root) return;
+    root.querySelectorAll('select.kt-select').forEach((sel) => initEnhancedSelect(sel));
+};
+
 const openModal = (modalId) => {
     const el = document.getElementById(modalId);
     if (!el) return;
+    syncSelectsIn(el, false);
     if (window.KTModal) {
         const instance = window.KTModal.getOrCreateInstance(el);
         instance?.show();
@@ -108,7 +302,10 @@ const showFormErrors = (form, errors) => {
             errEl.setAttribute('data-ajax-error', 'true');
             errEl.textContent = firstMsg;
 
-            const wrapper = input.closest('.kt-input') || input;
+            const wrapper =
+                (input.nextElementSibling?.classList.contains('ts-wrapper') ? input.nextElementSibling : null) ||
+                input.closest('.kt-input') ||
+                input;
             wrapper.insertAdjacentElement('afterend', errEl);
         }
     });
@@ -300,11 +497,27 @@ window.App = {
     confirmDelete,
     dataTableLanguage,
     setThemeMode,
+    initSelects: initAllSelects,
+    setSelectValue,
+    syncSelect,
+    syncSelectsIn,
 };
 
 document.addEventListener('DOMContentLoaded', () => {
     initAjaxCsrf();
     initDataTableDefaults();
+    initAllSelects(document);
+
+    // Sync Tom Select whenever any form is reset
+    document.addEventListener(
+        'reset',
+        (e) => {
+            if (e.target && e.target.tagName === 'FORM') {
+                setTimeout(() => resetSelectsIn(e.target), 0);
+            }
+        },
+        true
+    );
 
     // Theme switcher buttons
     document.querySelectorAll('[data-app-theme]').forEach((btn) => {
@@ -327,6 +540,7 @@ document.addEventListener('livewire:initialized', () => {
         window.Livewire.hook('morph.updated', () => {
             if (window.KTModal?.createInstances) window.KTModal.createInstances();
             if (window.KTTooltip?.createInstances) window.KTTooltip.createInstances();
+            initAllSelects(document);
         });
     }
 });
