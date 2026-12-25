@@ -31,10 +31,10 @@
             <label class="kt-form-label text-sm" for="keterangan">Keterangan</label>
             <input type="text" id="keterangan" name="keterangan" class="kt-input" placeholder="Deskripsi singkat fungsi route" required />
         </div>
-
-        <div class="flex justify-end gap-2.5 pt-3 border-t border-border">
-            <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Batal</button>
-            <button type="submit" class="kt-btn kt-btn-primary kt-btn-sm">Simpan</button>
-        </div>
     </form>
+
+    <x-slot:footer>
+        <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Batal</button>
+        <button type="submit" form="form_route_permission" class="kt-btn kt-btn-primary kt-btn-sm">Simpan</button>
+    </x-slot:footer>
 </x-modal>

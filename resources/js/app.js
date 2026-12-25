@@ -329,7 +329,9 @@ const submitAjaxForm = async (form, options = {}) => {
 
     clearFormErrors(form);
 
-    const submitBtn = form.querySelector('button[type="submit"]');
+    const submitBtn =
+        form.querySelector('button[type="submit"]') ||
+        (form.id ? document.querySelector(`button[type="submit"][form="${CSS.escape(form.id)}"]`) : null);
     const originalHtml = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) {
         submitBtn.disabled = true;

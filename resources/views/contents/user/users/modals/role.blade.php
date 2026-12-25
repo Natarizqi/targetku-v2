@@ -12,10 +12,10 @@
             </select>
             <span class="text-2xs text-secondary-foreground">Ketik untuk mencari &amp; memilih satu atau beberapa role. Klik tanda × untuk menghapus role.</span>
         </div>
-
-        <div class="flex justify-end gap-2.5 pt-3 border-t border-border">
-            <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Batal</button>
-            <button type="submit" class="kt-btn kt-btn-primary kt-btn-sm">Simpan Role</button>
-        </div>
     </form>
+
+    <x-slot:footer>
+        <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Batal</button>
+        <button type="submit" form="form_user_role" class="kt-btn kt-btn-primary kt-btn-sm">Simpan Role</button>
+    </x-slot:footer>
 </x-modal>
