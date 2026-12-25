@@ -1,58 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TargetKu v2
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi manajemen **Program Kerja, Eksekusi Pekerjaan, Anggaran, dan KPI** berbasis web untuk instansi dan tim manajemen. Dibangun ulang dengan **Laravel 13**, **Livewire 4**, **Tailwind CSS v4**, dan antarmuka **Metronic 9.6.0 Tailwind (Demo 1 — Light/Dark Mode)**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Lapisan | Teknologi |
+| --- | --- |
+| **Backend** | PHP 8.4, Laravel 13, MySQL 8 |
+| **Interaktivitas** | Livewire 4 (`App\Livewire\*`), Yajra DataTables 13, Ziggy 2 |
+| **Frontend & UI** | Metronic 9.6.0 Tailwind (Demo 1), Tailwind CSS v4, Vite 8, ApexCharts |
+| **Akses & Keamanan** | Spatie Laravel Permission 8, Custom `CheckPermission` & `CheckAksesProker`, Google reCAPTCHA (`anhskohbo/no-captcha`) |
+| **Ekspor Dokumen** | Maatwebsite Excel 4 (`xlsx`), Barryvdh DomPDF 3 (`pdf`) |
+| **QA & Pengujian** | PHPUnit 12, Laravel Pint, Playwright (Chromium) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Modul Utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Publik & Autentikasi:** Landing page, Login (reCAPTCHA), Registrasi Instansi + unggah surat pernyataan, & halaman status verifikasi.
+- **Dashboard:** Ringkasan KPI, distribusi status program kerja (ApexCharts), daftar program kerja berjalan, anggaran terbesar, & ringkasan instansi.
+- **User, Role, Permission & Menu:** Manajemen akun pengguna, ganti password, grup permission, route permission, role matrix (Livewire), & struktur menu dinamis.
+- **Instansi, SDM, E-Dokumen & Forum:** Data instansi & masa aktif subscribe, manajemen SDM (termasuk impor Excel), pengaturan profil, master jabatan & unit kerja, repositori E-Dokumen, serta forum diskusi & komentar (Livewire).
+- **KPI & Master KPI:** Master Area Kinerja Utama, Master Nama KPI, Data KPI (+ ekspor Excel/PDF), & Detail KPI (rangkuman & progres program kerja terkait).
+- **Program Kerja & Eksekusi Pekerjaan:** Master jenis & prioritas pekerjaan, Semua Program Kerja (+ statistik Livewire & ekspor), serta 8 sub-tab per Program Kerja (*Ringkasan, Pekerjaan + impor/validasi, Aktifitas, Anggaran, Dokumen, KPI, Unit Kerja, Pengaturan*).
+- **Laporan & Ekspor:** Laporan Monev Aktifitas (per manajemen), Laporan Program Kerja (distribusi bulanan & serapan anggaran), & Laporan Pencapaian KPI — masing-masing mendukung ekspor **Excel** dan **PDF**.
+- **Pengaturan & Katalog:** Pengaturan tampilan (logo/favicon), pesan sistem, syarat & kebijakan (*Term*), paket subscribe instansi & manajemen, promosi produk, premium bonus, & panduan sistem.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Prasyarat
 
-## Agentic Development
+- PHP `>= 8.3` (rekomendasi PHP `8.4` / Docker container)
+- Composer `2.x`
+- Node.js `>= 20` & npm
+- MySQL `8.0+`
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Instalasi & Setup Lokal
 
-php artisan boost:install
+1. **Clone repositori & masuk ke direktori proyek**
+   ```bash
+   git clone https://github.com/Natarizqi/targetku-v2.git
+   cd targetku-v2
+   ```
+
+2. **Install dependensi PHP & JavaScript**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Konfigurasi environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database (`DB_*`), `APP_URL`, serta kredensial reCAPTCHA (`NOCAPTCHA_SITEKEY`, `NOCAPTCHA_SECRET`) pada file `.env`.
+
+4. **Migrasi database & seeder awal**
+   ```bash
+   php artisan migrate
+   php artisan storage:link
+   ```
+   Jalankan seeder modul yang dibutuhkan (User, Instansi, KPI, Proker, Setting) melalui `php artisan db:seed --class=...`.
+
+5. **Build aset frontend**
+   ```bash
+   # Development (HMR)
+   npm run dev
+
+   # Production build
+   npm run build
+   ```
+
+---
+
+## Struktur Utama
+
+```text
+app/
+├── Exports/              # Export Excel & PDF (KPI, Proker, Laporan)
+├── Helpers/              # GlobalHelpers & Helpers (format rupiah, tanggal, progress)
+├── Http/
+│   ├── Controllers/
+│   │   ├── Datatables/   # Server-side Yajra DataTables invokable controllers
+│   │   └── Web/          # Controllers per modul (Home, User, Instansi, Kpi, ProgramKerja, Setting)
+│   └── Middleware/       # CheckPermission, CheckUserExpired, CheckAksesProgramKerja
+├── Livewire/             # 30 komponen Livewire 4 (Instansi, Kpi, ProgramKerja, Setting, User)
+└── Models/
+    ├── Concerns/         # Trait model (CheckInstansiManajemen)
+    └── Scopes/           # Global Scopes (CheckInstansi, CheckAksesProker, dll.)
+
+public/assets/
+├── media/                # Logo default TargetKu, avatar default, template impor Excel & surat
+└── metronic/             # Aset Metronic 9.6.0 Tailwind yang telah dirampingkan (CSS, JS, vendors aktif)
+
+resources/
+├── css/app.css           # Tailwind CSS v4 (tanpa Preflight) + styling DataTables & toast
+├── js/app.js             # Helper global window.App (AJAX form, modal, toast, tema Light/Dark)
+└── views/
+    ├── auth/             # Login
+    ├── components/       # Komponen Blade reusable (page-header, card, stat-card, modal, datatable-card, dll.)
+    ├── contents/         # Seluruh halaman modul aplikasi
+    ├── layouts/          # Master layouts (app, auth, landing) & partials (sidebar, header, footer, toast)
+    └── livewire/         # View komponen Livewire 4
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Pengujian & Kualitas Kode
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Jalankan unit & feature test
+php artisan test
 
-## Code of Conduct
+# Validasi kompilasi seluruh Blade view
+php artisan view:cache
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Format kode PHP dengan Laravel Pint
+./vendor/bin/pint --test
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Lisensi
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Hak cipta milik **Jaya Institute Indonesia**. Proyek ini menggunakan kerangka kerja [Laravel](https://laravel.com) berlisensi [MIT](https://opensource.org/licenses/MIT).
