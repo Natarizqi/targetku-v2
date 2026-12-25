@@ -47,7 +47,7 @@
             {{-- Theme Switcher --}}
             <div class="kt-menu" data-kt-menu="true">
                 <div class="kt-menu-item" data-kt-menu-item-offset="0, 10px" data-kt-menu-item-placement="bottom-end" data-kt-menu-item-toggle="dropdown" data-kt-menu-item-trigger="click">
-                    <button type="button" class="kt-btn kt-btn-icon kt-btn-ghost size-9 rounded-lg" aria-label="Ubah tema">
+                    <button type="button" class="kt-menu-toggle kt-btn kt-btn-icon kt-btn-ghost size-9 rounded-lg cursor-pointer" aria-label="Ubah tema">
                         <span class="inline-flex dark:hidden"><i class="ki-filled ki-sun text-lg"></i></span>
                         <span class="hidden dark:inline-flex"><i class="ki-filled ki-moon text-lg"></i></span>
                     </button>
@@ -78,7 +78,7 @@
             @if($authUser)
                 <div class="kt-menu" data-kt-menu="true">
                     <div class="kt-menu-item" data-kt-menu-item-offset="0, 10px" data-kt-menu-item-placement="bottom-end" data-kt-menu-item-toggle="dropdown" data-kt-menu-item-trigger="click">
-                        <button type="button" class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-accent/60 transition-colors cursor-pointer">
+                        <button type="button" class="kt-menu-toggle flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-accent/60 transition-colors cursor-pointer">
                             <span class="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold shrink-0">
                                 {{ $initials ?: 'U' }}
                             </span>

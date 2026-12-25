@@ -481,18 +481,27 @@ const initDataTableDefaults = () => {
     }
 };
 
+const updateThemeMenuState = (mode) => {
+    document.querySelectorAll('[data-app-theme]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-app-theme') === mode;
+        btn.closest('.kt-menu-item')?.classList.toggle('active', isActive);
+    });
+};
+
 const setThemeMode = (mode) => {
-    localStorage.setItem('kt-theme', mode);
+    const normalized = ['light', 'dark', 'system'].includes(mode) ? mode : 'light';
+    localStorage.setItem('kt-theme', normalized);
     const resolved =
-        mode === 'system'
+        normalized === 'system'
             ? window.matchMedia('(prefers-color-scheme: dark)').matches
                 ? 'dark'
                 : 'light'
-            : mode;
+            : normalized;
 
     document.documentElement.classList.remove('light', 'dark');
     document.documentElement.classList.add(resolved);
-    document.documentElement.setAttribute('data-kt-theme-mode', mode);
+    document.documentElement.setAttribute('data-kt-theme-mode', normalized);
+    updateThemeMenuState(normalized);
 };
 
 window.App = {
@@ -529,10 +538,25 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     // Theme switcher buttons
+    const currentTheme = localStorage.getItem('kt-theme') || 'light';
+    updateThemeMenuState(currentTheme);
+
     document.querySelectorAll('[data-app-theme]').forEach((btn) => {
         btn.addEventListener('click', () => {
             setThemeMode(btn.getAttribute('data-app-theme'));
+            const menuEl = btn.closest('[data-kt-menu="true"]');
+            const dropdownItem = btn.closest('[data-kt-menu-item-toggle="dropdown"]');
+            if (menuEl && dropdownItem && window.KTMenu) {
+                const instance = window.KTMenu.getInstance(menuEl);
+                instance?.hide?.(dropdownItem);
+            }
         });
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if ((localStorage.getItem('kt-theme') || 'light') === 'system') {
+            setThemeMode('system');
+        }
     });
 
     // Global flash toasts rendered by Blade
