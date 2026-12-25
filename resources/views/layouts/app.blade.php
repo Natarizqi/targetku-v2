@@ -80,6 +80,7 @@
             Object.assign(window.DataTable.defaults, {
                 processing: true,
                 serverSide: true,
+                autoWidth: false,
                 language: {
                     processing: 'Memuat data...',
                     search: '',
