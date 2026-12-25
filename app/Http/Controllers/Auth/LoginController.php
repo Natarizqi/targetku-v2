@@ -63,11 +63,16 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        $rules = [
             'username' => 'required|string',
             'password' => 'required|string',
-            'g-recaptcha-response' => 'required|captcha',
-        ], [
+        ];
+
+        if (config('captcha.enabled', true) && config('captcha.sitekey')) {
+            $rules['g-recaptcha-response'] = 'required|captcha';
+        }
+
+        $validator = Validator::make($request->all(), $rules, [
             'username.required' => 'Username tidak boleh kosong',
             'password.required' => 'Password tidak boleh kosong',
             'username.string' => 'Username harus berupa string',
@@ -77,9 +82,9 @@ class LoginController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect()->route('landing.index')
+            return redirect()->route('login')
                 ->withErrors($validator)
-                ->withInput();
+                ->withInput($request->except('password'));
         }
 
         $throttleKey = $this->throttleKey($request);
@@ -89,7 +94,7 @@ class LoginController extends Controller
 
             $seconds = RateLimiter::availableIn($throttleKey);
 
-            return redirect('/')->withInput()->with(
+            return redirect()->route('login')->withInput($request->except('password'))->with(
                 'error-login',
                 'Percobaan login anda sudah lebih dari ' . $this->maxAttempts . ' kali. untuk kembali login mohon tunggu selama ' . $seconds . ' detik.'
             );
@@ -111,7 +116,7 @@ class LoginController extends Controller
 
         RateLimiter::hit($throttleKey, $this->decayMinutes * 60);
 
-        return redirect('/')->withInput()->with(
+        return redirect()->route('login')->withInput($request->except('password'))->with(
             'error-login',
             'Maaf Login Tidak Berhasil. Cek Kembali Username dan Password Anda'
         );

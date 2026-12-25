@@ -75,7 +75,7 @@
                 @enderror
             </div>
 
-            @if(config('captcha.sitekey'))
+            @if(config('captcha.enabled', true) && config('captcha.sitekey'))
                 <div class="flex flex-col gap-1">
                     {!! NoCaptcha::display() !!}
                     @error('g-recaptcha-response')
@@ -91,7 +91,7 @@
     </div>
 @endsection
 
-@if(config('captcha.sitekey'))
+@if(config('captcha.enabled', true) && config('captcha.sitekey'))
     @push('scripts')
         {!! NoCaptcha::renderJs() !!}
     @endpush
