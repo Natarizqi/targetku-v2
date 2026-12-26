@@ -16,13 +16,14 @@ class RangkumanKpi extends Component
     public function render()
     {
         $tahun = $this->tahun ?: date('Y');
+        $isAllYears = $tahun === 'all';
         $instansiId = ($this->instansiId && $this->instansiId !== 'null') ? $this->instansiId : null;
         $areaKinerja = ($this->areaKinerja && $this->areaKinerja !== 'null') ? $this->areaKinerja : null;
 
         $baseQuery = DataKpi::query()
             ->when($instansiId, fn ($q) => $q->where('instansi_id', $instansiId))
             ->when($areaKinerja, fn ($q) => $q->where('area_kinerja', $areaKinerja))
-            ->where('tahun', $tahun);
+            ->when(! $isAllYears, fn ($q) => $q->where('tahun', $tahun));
 
         $summary = (clone $baseQuery)
             ->select(DB::raw('

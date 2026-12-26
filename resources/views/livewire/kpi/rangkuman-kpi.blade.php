@@ -4,13 +4,14 @@
     $bobotMeta = $filteredSingleInstansi
         ? ($bobotTotal == 100 ? 'Akumulasi bobot ideal (100%)' : 'Target ideal akumulasi bobot 100%')
         : 'Akumulasi lintas instansi (ideal 100%/instansi)';
+    $tahunLabel = ($tahunAktif ?? date('Y')) === 'all' ? 'Semua Tahun' : 'Tahun ' . ($tahunAktif ?? date('Y'));
 @endphp
 
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
     <x-stat-card
         label="Total Indikator KPI"
         :value="number_format((int) ($totalKpi ?? 0), 0, ',', '.')"
-        :meta="($totalArea ?? 0) . ' area kinerja · Tahun ' . ($tahunAktif ?? date('Y'))" />
+        :meta="($totalArea ?? 0) . ' area kinerja · ' . $tahunLabel" />
 
     <x-stat-card
         label="Total Bobot KPI"

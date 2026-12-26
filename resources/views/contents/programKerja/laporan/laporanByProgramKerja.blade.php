@@ -3,6 +3,17 @@
 @section('title', 'Laporan Program Kerja')
 
 @section('content')
+    @php
+        $totalAnggaranRaw = (float) ($totalBiaya['biayaTotalRaw'] ?? 0);
+        $totalDipakaiRaw = (float) ($rangkumanSemuaPekerjaan['totalBiayaDigunakanRaw'] ?? 0);
+        $biayaDisplay = $totalAnggaranRaw > 0
+            ? 'Rp ' . number_format($totalAnggaranRaw, 0, ',', '.')
+            : preg_replace('/,00$/', '', (string) ($totalBiaya['biayaTotal'] ?? 'Rp 0'));
+        $dipakaiDisplay = $totalDipakaiRaw > 0
+            ? 'Rp ' . number_format($totalDipakaiRaw, 0, ',', '.')
+            : preg_replace('/,00$/', '', (string) ($rangkumanSemuaPekerjaan['totalBiayaDigunakan'] ?? 'Rp 0'));
+    @endphp
+
     <x-page-header title="Laporan Program Kerja"
                    subtitle="Evaluasi progres pelaksanaan, realisasi anggaran, dan distribusi bulanan program kerja">
         <x-slot:actions>
@@ -19,7 +30,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.programKerja.laporan.partials.tabs', ['activeTab' => 'program-kerja'])
     @include('contents.programKerja.laporan.partials.date-range-filter', [
         'action' => route('program-kerja.laporan-by-program-kerja.index'),
         'tanggal' => $tanggal,
@@ -32,9 +42,9 @@
                      :value="$rangkumanProgramKerja['totalProgramKerja'] ?? 0"
                      :meta="($rangkumanProgramKerja['selesai'] ?? 0) . ' selesai · ' . ($rangkumanProgramKerja['progress'] ?? 0) . '%'"
                      accent />
-        <x-stat-card label="Total Anggaran"
-                     :value="$totalBiaya['biayaTotal'] ?? 'Rp 0,00'"
-                     :meta="'Serapan ' . ($presentasePenggunaanBiaya ?? 0) . '% (' . ($rangkumanSemuaPekerjaan['totalBiayaDigunakan'] ?? 'Rp 0,00') . ')'" />
+        <x-stat-card label="Total Pagu Anggaran"
+                     :value="$biayaDisplay"
+                     :meta="'Serapan ' . ($presentasePenggunaanBiaya ?? 0) . '% (' . $dipakaiDisplay . ')'" />
         <x-stat-card label="Total Pekerjaan"
                      :value="$rangkumanSemuaPekerjaan['totalPekerjaan'] ?? 0"
                      :meta="($rangkumanSemuaPekerjaan['totalPekerjaanSelesai'] ?? 0) . ' selesai (' . ($presentasePekerjaanSelesai ?? 0) . '%)'" />
@@ -61,12 +71,12 @@
         $maxBulan = max(1, max($bulanMap));
     @endphp
     <x-card title="Distribusi Mulai Program Kerja" subtitle="Tahun {{ $filterTanggal['tahun'] ?? date('Y') }}" class="mb-5">
-        <div class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end h-32 pt-4">
+        <div class="grid grid-cols-6 sm:grid-cols-12 gap-2.5 items-end h-32 pt-3">
             @foreach($bulanMap as $label => $count)
-                @php $barH = $count > 0 ? max(12, round(($count / $maxBulan) * 100)) : 4; @endphp
-                <div class="flex flex-col items-center justify-end gap-1.5 h-full">
-                    <span class="text-[11px] font-medium text-foreground tabular-nums">{{ $count }}</span>
-                    <div class="w-full max-w-[28px] rounded-t {{ $count > 0 ? 'bg-primary' : 'bg-muted' }}"
+                @php $barH = $count > 0 ? max(16, round(($count / $maxBulan) * 100)) : 4; @endphp
+                <div class="flex flex-col items-center justify-end gap-1.5 h-full group" title="{{ $label }}: {{ $count }} program kerja">
+                    <span class="text-[11px] font-medium tabular-nums {{ $count > 0 ? 'text-foreground' : 'text-muted-foreground/60' }}">{{ $count }}</span>
+                    <div class="w-full max-w-[26px] rounded-t-md transition-opacity {{ $count > 0 ? 'bg-primary group-hover:opacity-85' : 'bg-muted/70' }}"
                          style="height: {{ $barH }}%"></div>
                     <span class="text-[11px] text-muted-foreground">{{ $label }}</span>
                 </div>
@@ -78,9 +88,9 @@
         <x-slot:thead>
             <tr>
                 <th>Program Kerja</th>
-                <th>Waktu</th>
+                <th>Periode</th>
                 <th>KPI Terkait</th>
-                <th>Anggaran &amp; Realisasi</th>
+                <th>Realisasi &amp; Pagu</th>
                 <th>Progres Pekerjaan</th>
             </tr>
         </x-slot:thead>

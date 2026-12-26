@@ -3,6 +3,13 @@
 @section('title', 'Laporan Monev Aktifitas')
 
 @section('content')
+    @php
+        $prokerMaxCount = (int) ($prokerTerbanyak->totalLeaderProgramKerja ?? 0);
+        $prokerLateCount = (int) ($prokerTerlambatTerbanyak->programKerjaTerlambat ?? 0);
+        $tugasMaxCount = (int) ($pekerjaanTerbanyak->totalPekerjaan ?? 0);
+        $tugasLateCount = (int) ($pekerjaanTerlambatTerbanyak->totalPekerjaanTerlambat ?? 0);
+    @endphp
+
     <x-page-header title="Laporan Monev Aktifitas"
                    subtitle="Ringkasan capaian program kerja dan pekerjaan per personel manajemen">
         <x-slot:actions>
@@ -19,7 +26,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.programKerja.laporan.partials.tabs', ['activeTab' => 'monev'])
     @include('contents.programKerja.laporan.partials.date-range-filter', [
         'action' => route('program-kerja.laporan-by-manajemen.index'),
         'tanggal' => $tanggal,
@@ -29,18 +35,18 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         <x-stat-card label="Proker Terbanyak"
-                     :value="($prokerTerbanyak->totalLeaderProgramKerja ?? 0) . ' Proker'"
-                     :meta="$prokerTerbanyak->nama_lengkap ?? 'Belum ada data'" />
-        <x-stat-card label="Proker Terlambat Tertinggi"
-                     :value="($prokerTerlambatTerbanyak->programKerjaTerlambat ?? 0) . ' Proker'"
-                     :meta="$prokerTerlambatTerbanyak->nama_lengkap ?? 'Belum ada data'" />
+                     :value="$prokerMaxCount . ' Proker'"
+                     :meta="$prokerMaxCount > 0 ? ($prokerTerbanyak->nama_lengkap ?? '-') : 'Belum ada data'" />
+        <x-stat-card label="Proker Terlambat"
+                     :value="$prokerLateCount . ' Proker'"
+                     :meta="$prokerLateCount > 0 ? ($prokerTerlambatTerbanyak->nama_lengkap ?? '-') : 'Tidak ada keterlambatan'" />
         <x-stat-card label="Pekerjaan Terbanyak"
-                     :value="($pekerjaanTerbanyak->totalPekerjaan ?? 0) . ' Tugas'"
-                     :meta="$pekerjaanTerbanyak->nama_lengkap ?? 'Belum ada data'"
+                     :value="$tugasMaxCount . ' Tugas'"
+                     :meta="$tugasMaxCount > 0 ? ($pekerjaanTerbanyak->nama_lengkap ?? '-') : 'Belum ada data'"
                      accent />
-        <x-stat-card label="Pekerjaan Terlambat Tertinggi"
-                     :value="($pekerjaanTerlambatTerbanyak->totalPekerjaanTerlambat ?? 0) . ' Tugas'"
-                     :meta="$pekerjaanTerlambatTerbanyak->nama_lengkap ?? 'Belum ada data'" />
+        <x-stat-card label="Pekerjaan Terlambat"
+                     :value="$tugasLateCount . ' Tugas'"
+                     :meta="$tugasLateCount > 0 ? ($pekerjaanTerlambatTerbanyak->nama_lengkap ?? '-') : 'Tidak ada keterlambatan'" />
     </div>
 
     <x-card title="Rincian Capaian Per Manajemen" subtitle="Periode {{ $tanggal }}">

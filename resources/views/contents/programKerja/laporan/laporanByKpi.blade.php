@@ -21,7 +21,9 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.programKerja.laporan.partials.tabs', ['activeTab' => 'kpi'])
+    <div class="mb-5">
+        @livewire('kpi.rangkuman-kpi')
+    </div>
 
     <x-datatable-card title="Rekapitulasi Laporan KPI" table-id="laporan-kpi-table">
         <x-slot:filters>
@@ -47,10 +49,10 @@
 
         <x-slot:thead>
             <tr>
-                <th>Area Kinerja Utama</th>
-                <th>Nama KPI</th>
+                <th>Indikator KPI</th>
+                <th>Skor & Capaian</th>
                 <th>Progres Program Kerja</th>
-                <th>Penggunaan Anggaran</th>
+                <th>Realisasi & Pagu</th>
             </tr>
         </x-slot:thead>
     </x-datatable-card>

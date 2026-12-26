@@ -219,7 +219,7 @@ class DataManajemen extends Model
                         });
                 },
                 'pekerjaanSaya as totalPekerjaanDikerjakan' => function ($query) use ($now, $mulai, $selesai) {
-                    return $query->where('status_pekerjaan', 'on progress')
+                    return $query->where('status_pekerjaan', 'doing')
                         ->whereDate('batas_waktu', '>=', $now)
                         ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
@@ -239,7 +239,7 @@ class DataManajemen extends Model
                         });
                 },
                 'pekerjaanSaya as totalPekerjaanDaftartunggu' => function ($query) use ($now, $mulai, $selesai) {
-                    return $query->whereIn('status_pekerjaan', ['list', 'open'])
+                    return $query->where('status_pekerjaan', 'todo')
                         ->whereDate('batas_waktu', '>=', $now)
                         ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
@@ -249,7 +249,7 @@ class DataManajemen extends Model
                         });
                 },
                 'pekerjaanSaya as totalPekerjaanDitunda' => function ($query) use ($now, $mulai, $selesai) {
-                    return $query->where('status_pekerjaan', 'hold')
+                    return $query->where('status_pekerjaan', 'pending')
                         ->whereDate('batas_waktu', '>=', $now)
                         ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);

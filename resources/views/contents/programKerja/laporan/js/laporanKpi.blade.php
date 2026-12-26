@@ -24,16 +24,31 @@ document.addEventListener('DOMContentLoaded', () => {
             },
         },
         columns: [
-            { data: 'areaKinerja', name: 'area_kinerja' },
-            { data: 'namaKpi', name: 'nama' },
+            { data: 'namaKpi', name: 'namaKpi' },
+            { data: 'skorKpi', name: 'skor_akhir', searchable: false },
             { data: 'progressKpi', name: 'progressKpi', orderable: false, searchable: false },
             { data: 'penggunaanBiaya', name: 'penggunaanBiaya', orderable: false, searchable: false },
         ],
     });
 
+    const syncSummaryCards = () => {
+        const ins = document.getElementById('filter_kpi_instansi')?.value || '';
+        const thn = document.getElementById('filter_kpi_tahun')?.value || '';
+        if (window.Livewire?.dispatch) {
+            window.Livewire.dispatch('updateData', {
+                data: {
+                    instansi: ins || 'null',
+                    areaKinerja: 'null',
+                    tahun: thn || 'all',
+                },
+            });
+        }
+    };
+
     ['filter_kpi_instansi', 'filter_kpi_tahun'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => {
             syncExportLinks();
+            syncSummaryCards();
             window.laporanKpiTable?.ajax.reload();
         });
     });
