@@ -81,15 +81,37 @@ window.openDetailPekerjaanModal = async (pekerjaanId) => {
         barEl.className = `h-full rounded-full transition-all ${over ? 'bg-destructive' : 'bg-primary'}`;
         document.getElementById('detail_pekerjaan_biaya_pct').textContent = `${pct}%`;
 
-        // Anggota
-        const anggotaEl = document.getElementById('detail_pekerjaan_anggota');
-        const members = Array.isArray(d.anggota) ? d.anggota : [];
+        // Anggota (Tabel)
+        const anggotaTbody = document.getElementById('detail_pekerjaan_anggota_tbody');
+        const members = Array.isArray(d.anggota_detail) && d.anggota_detail.length > 0
+            ? d.anggota_detail
+            : (Array.isArray(d.anggota) ? d.anggota.map((nama) => ({ nama, total_pekerjaan: 0, selesai: 0 })) : []);
+
         if (members.length > 0) {
-            anggotaEl.innerHTML = members
-                .map((nama) => `<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary inline-flex items-center gap-1"><i class="ki-filled ki-user text-[11px]"></i>${esc(nama)}</span>`)
+            anggotaTbody.innerHTML = members
+                .map((m, idx) => {
+                    const parts = String(m.nama || 'A').trim().split(/\s+/);
+                    const initials = ((parts[0]?.[0] || 'A') + (parts[1]?.[0] || '')).toUpperCase();
+                    return `
+                        <tr>
+                            <td class="text-center text-muted-foreground tabular-nums">${idx + 1}</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <span class="size-6 rounded-full bg-primary/10 text-primary inline-flex items-center justify-center text-[10px] font-semibold shrink-0">${esc(initials)}</span>
+                                    <span class="font-medium text-foreground">${esc(m.nama)}</span>
+                                </div>
+                            </td>
+                            <td class="tabular-nums">
+                                <span class="font-medium text-foreground">${Number(m.total_pekerjaan || 0)} pekerjaan</span>
+                                <span class="text-muted-foreground mx-1">·</span>
+                                <span class="text-emerald-600 dark:text-emerald-400">${Number(m.selesai || 0)} selesai</span>
+                            </td>
+                        </tr>
+                    `;
+                })
                 .join('');
         } else {
-            anggotaEl.innerHTML = '<span class="text-xs text-muted-foreground italic">Belum ada anggota yang ditugaskan.</span>';
+            anggotaTbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted-foreground italic">Belum ada anggota yang ditugaskan.</td></tr>';
         }
 
         // Dokumen

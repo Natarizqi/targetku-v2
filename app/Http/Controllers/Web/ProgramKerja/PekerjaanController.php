@@ -183,6 +183,24 @@ class PekerjaanController extends Controller
             'created_at' => $doc->created_at_human,
         ])->values()->all();
 
+        $anggotaIds = $pekerjaan->anggota->pluck('id')->all();
+        $anggotaDetail = empty($anggotaIds)
+            ? []
+            : \App\Models\Anggota::whereIn('id', $anggotaIds)
+                ->kontribusiAnggota($programKerjaId, $now)
+                ->orderBy('nama_anggota')
+                ->get()
+                ->map(fn ($a) => [
+                    'id' => $a->id,
+                    'nama' => $a->nama_anggota,
+                    'total_pekerjaan' => (int) ($a->totalPekerjaan ?? 0),
+                    'selesai' => (int) ($a->selesai ?? 0),
+                    'berjalan' => (int) ($a->berjalan ?? 0),
+                    'terlambat' => (int) ($a->terlambat ?? 0),
+                ])
+                ->values()
+                ->all();
+
         $pekerjaanData = [
             'id' => $pekerjaan->id,
             'judul' => $pekerjaan->judul,
@@ -203,6 +221,7 @@ class PekerjaanController extends Controller
             'leader_id' => $pekerjaan->leader_id,
             'leader' => $pekerjaan->leader?->nama_lengkap ?? '-',
             'anggota' => $pekerjaan->anggota->pluck('nama_anggota')->values()->all(),
+            'anggota_detail' => $anggotaDetail,
             'kpi' => $kpi,
             'dokumen' => $dokumen,
             'forum_url' => ($pekerjaan->forum_id && \Illuminate\Support\Facades\Route::has('forum-interaksi.join-forum'))

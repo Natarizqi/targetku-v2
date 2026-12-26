@@ -57,7 +57,22 @@
                     Kelola Anggota
                 </button>
             </div>
-            <div id="detail_pekerjaan_anggota" class="flex flex-wrap gap-1.5"></div>
+            <div class="rounded-lg border border-border overflow-x-auto">
+                <table class="kt-table kt-table-border text-xs w-full">
+                    <thead>
+                        <tr>
+                            <th class="w-10 text-center">No</th>
+                            <th>Nama Anggota</th>
+                            <th>Beban Tugas (Proker Ini)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail_pekerjaan_anggota_tbody">
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted-foreground">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         {{-- Dokumen Pendukung --}}

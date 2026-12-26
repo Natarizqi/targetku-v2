@@ -67,8 +67,8 @@
 
         const anggotaList = Array.isArray(item.anggota) ? item.anggota : [];
         const anggotaSummary = anggotaList.length > 0
-            ? `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors text-left truncate max-w-full" title="Anggota: ${escapeHtml(anggotaList.join(', '))}"><i class="ki-filled ki-users text-[11px] shrink-0"></i><span class="truncate">${escapeHtml(anggotaList.slice(0, 2).join(', '))}${anggotaList.length > 2 ? ` <strong class="text-primary">+${anggotaList.length - 2}</strong>` : ''}</span></button>`
-            : `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 hover:text-primary transition-colors italic w-fit"><i class="ki-filled ki-users text-[11px]"></i><span>Tambah anggota...</span></button>`;
+            ? `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5 hover:text-primary text-[11px] font-medium text-secondary-foreground transition-colors w-fit max-w-full" title="Anggota: ${escapeHtml(anggotaList.join(', '))} — klik untuk kelola"><i class="ki-filled ki-users text-[11px] shrink-0"></i><span class="tabular-nums">${anggotaList.length} anggota</span><i class="ki-filled ki-notepad-edit text-[10px] opacity-65 shrink-0"></i></button>`
+            : `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-border text-[11px] text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors w-fit"><i class="ki-filled ki-users text-[11px]"></i><span>Tambah Anggota</span></button>`;
 
         const kpiBlock = item.kpi
             ? (item.kpi_url
@@ -80,16 +80,16 @@
             <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
             <button type="button" onclick="openDetailPekerjaanModal(${item.id})" class="text-left text-sm font-medium text-foreground hover:text-primary transition-colors leading-snug">${escapeHtml(item.judul)}</button>
             ${kpiBlock}
-            <div class="flex flex-col gap-1 text-xs text-secondary-foreground pt-1 border-t border-border/60">
+            <div class="flex flex-col gap-1.5 text-xs text-secondary-foreground pt-1.5 border-t border-border/60">
                 <div class="flex items-center justify-between gap-2">
                     <span class="truncate"><i class="ki-filled ki-user text-[11px] me-1 text-muted-foreground"></i>${escapeHtml(item.leader)}</span>
                     <span class="shrink-0 tabular-nums ${item.is_late ? 'text-destructive font-medium' : 'text-muted-foreground'}">${escapeHtml(item.batas_waktu)}</span>
                 </div>
                 ${anggotaSummary}
-                <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground tabular-nums">
-                    <span>Realisasi: <strong class="text-foreground">${escapeHtml(item.biaya_human)}</strong></span>
-                    <span>Pagu: ${escapeHtml(item.anggaran_human)}</span>
-                </div>
+                <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${Number(item.biaya ?? 0)})" class="group flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 hover:border-primary/50 hover:bg-primary/5 px-2 py-1 text-[11px] text-muted-foreground tabular-nums transition-colors text-left w-full" title="Klik untuk input/ubah realisasi biaya">
+                    <span class="truncate">Realisasi: <strong class="text-foreground group-hover:text-primary">${escapeHtml(item.biaya_human)}</strong></span>
+                    <i class="ki-filled ki-notepad-edit text-[11px] shrink-0 group-hover:text-primary"></i>
+                </button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
                 <div class="flex items-center gap-1">${statusBtn}${validateBtn}</div>

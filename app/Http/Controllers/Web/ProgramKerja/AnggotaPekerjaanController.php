@@ -141,14 +141,35 @@ class AnggotaPekerjaanController extends Controller
         }
 
         $instansiId = $pekerjaan->programKerja->instansi_id ?? 1;
-        $data['pekerjaan'] = $pekerjaan;
-        $data['anggotaInstansi'] = Anggota::where('instansi_id', $instansiId)
+        $now = date('Y-m-d');
+
+        $instansiMembers = Anggota::where('instansi_id', $instansiId)
+            ->kontribusiAnggota($programKerjaId, $now)
             ->orderBy('nama_anggota')
+            ->get();
+
+        $assignedIds = $pekerjaan->anggota()->pluck('anggota.id')->all();
+        $assignedSet = array_flip($assignedIds);
+
+        $mapMember = fn (Anggota $a) => [
+            'id' => $a->id,
+            'nama' => $a->nama_anggota,
+            'total_pekerjaan' => (int) ($a->totalPekerjaan ?? 0),
+            'selesai' => (int) ($a->selesai ?? 0),
+            'berjalan' => (int) ($a->berjalan ?? 0),
+            'terlambat' => (int) ($a->terlambat ?? 0),
+        ];
+
+        $data['pekerjaan'] = $pekerjaan;
+        $data['anggotaInstansi'] = $instansiMembers->pluck('nama_anggota')->values();
+        $data['anggotaPekerjaan'] = $instansiMembers
+            ->filter(fn (Anggota $a) => isset($assignedSet[$a->id]))
             ->pluck('nama_anggota')
             ->values();
-        $data['anggotaPekerjaan'] = $pekerjaan->anggota()
-            ->orderBy('nama_anggota')
-            ->pluck('nama_anggota')
+        $data['anggotaInstansiDetail'] = $instansiMembers->map($mapMember)->values();
+        $data['anggotaPekerjaanDetail'] = $instansiMembers
+            ->filter(fn (Anggota $a) => isset($assignedSet[$a->id]))
+            ->map($mapMember)
             ->values();
         $data['leaderPekerjaan'] = DataManajemen::where('id', $pekerjaan->leader_id)
             ->select('id', 'nama_lengkap')
