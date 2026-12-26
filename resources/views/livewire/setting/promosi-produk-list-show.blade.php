@@ -37,7 +37,7 @@
             @endphp
             <div class="rounded-2xl border border-border bg-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xs">
                 {{-- Visual Editorial Panel --}}
-                <div class="lg:col-span-5 relative min-h-[220px] lg:min-h-[280px] bg-[#1E2B4B] dark:bg-[#10182B] overflow-hidden flex flex-col justify-between p-6">
+                <div class="lg:col-span-5 relative isolate min-h-[220px] lg:min-h-[280px] bg-[#1E2B4B] dark:bg-[#10182B] overflow-hidden flex flex-col justify-between p-6">
                     @if($featured->nama_thumbnail)
                         <img src="{{ route('promosi-produk.thumbnail.show', $featured->nama_thumbnail) }}"
                              alt="{{ $featured->judul }}"
@@ -51,7 +51,7 @@
                         <div class="absolute left-0 top-6 bottom-6 w-1 rounded-r-full bg-[#F5B818]"></div>
                     @endif
 
-                    <div class="relative z-10 flex items-center justify-between gap-2">
+                    <div class="relative z-[1] flex items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 rounded-md bg-[#F5B818] text-[#141B2D] px-2.5 py-1 text-xs font-semibold">
                             <i class="ki-filled ki-star text-xs"></i>
                             Program Pilihan
@@ -60,7 +60,7 @@
                     </div>
 
                     @if(!$featured->nama_thumbnail)
-                        <div class="relative z-10 my-auto py-4 flex items-center gap-4">
+                        <div class="relative z-[1] my-auto py-4 flex items-center gap-4">
                             <div class="size-14 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
                                 <i class="{{ $featCat['icon'] }} text-2xl text-[#F5B818]"></i>
                             </div>
@@ -71,7 +71,7 @@
                         </div>
                     @endif
 
-                    <div class="relative z-10 flex items-center justify-between text-xs text-white/70 border-t border-white/15 pt-3 tabular-nums">
+                    <div class="relative z-[1] flex items-center justify-between text-xs text-white/70 border-t border-white/15 pt-3 tabular-nums">
                         <span>TargetKu Official Program</span>
                         <span>{{ $featured->tanggal_promosi }}</span>
                     </div>
@@ -135,7 +135,7 @@
                         <article class="group rounded-xl border border-border bg-card overflow-hidden flex flex-col justify-between transition-colors hover:border-primary/40">
                             <div>
                                 {{-- Visual Cover --}}
-                                <div class="relative aspect-[16/9] overflow-hidden border-b border-border {{ $isDarkCover ? 'bg-[#283860] dark:bg-[#131E36]' : 'bg-[#1D2B4B] dark:bg-[#17233D]' }}">
+                                <div class="relative isolate aspect-[16/9] overflow-hidden border-b border-border {{ $isDarkCover ? 'bg-[#283860] dark:bg-[#131E36]' : 'bg-[#1D2B4B] dark:bg-[#17233D]' }}">
                                     @if($item->nama_thumbnail)
                                         <img src="{{ route('promosi-produk.thumbnail.show', $item->nama_thumbnail) }}"
                                              alt="{{ $item->judul }}"
@@ -145,7 +145,7 @@
                                         <div class="absolute inset-0 opacity-[0.08]"
                                              style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
                                         <div class="absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-[#F5B818]"></div>
-                                        <div class="relative z-10 h-full p-5 flex flex-col justify-between">
+                                        <div class="relative z-[1] h-full p-5 flex flex-col justify-between">
                                             <div class="flex items-center justify-between">
                                                 <span class="inline-flex items-center gap-1.5 rounded-md bg-white/12 border border-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
                                                     <i class="{{ $cat['icon'] }} text-xs text-[#F5B818]"></i>

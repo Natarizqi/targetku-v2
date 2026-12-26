@@ -58,7 +58,7 @@
             @php $fMeta = $detectBonusMeta($featured); @endphp
             <div class="rounded-2xl border border-border bg-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xs">
                 {{-- Tactile Document / Book Cover Showcase --}}
-                <div class="lg:col-span-5 relative min-h-[230px] lg:min-h-[280px] bg-[#16223B] dark:bg-[#0F172A] p-6 flex items-center justify-center overflow-hidden">
+                <div class="lg:col-span-5 relative isolate min-h-[230px] lg:min-h-[280px] bg-[#16223B] dark:bg-[#0F172A] p-6 flex items-center justify-center overflow-hidden">
                     @if($featured->nama_thumbnail)
                         <img src="{{ route('premium-bonus.thumbnail.show', $featured->nama_thumbnail) }}"
                              alt="{{ $featured->judul }}"
@@ -69,7 +69,7 @@
                              style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 26px 26px;"></div>
 
                         {{-- Rendered miniature editorial workbook / e-book cover --}}
-                        <div class="relative z-10 w-full max-w-[260px] rounded-xl bg-[#283860] border border-white/15 shadow-lg overflow-hidden">
+                        <div class="relative z-[1] w-full max-w-[260px] rounded-xl bg-[#283860] border border-white/15 shadow-lg overflow-hidden">
                             <div class="h-1.5 w-full bg-[#F5B818]"></div>
                             <div class="p-4 flex flex-col gap-3">
                                 <div class="flex items-center justify-between gap-2">
@@ -151,7 +151,7 @@
                         <article class="group rounded-xl border border-border bg-card overflow-hidden flex flex-col justify-between transition-colors hover:border-primary/40">
                             <div>
                                 {{-- Visual Cover --}}
-                                <div class="relative aspect-[16/9] overflow-hidden border-b border-border bg-[#F4F6FA] dark:bg-[#131D33]">
+                                <div class="relative isolate aspect-[16/9] overflow-hidden border-b border-border bg-[#F4F6FA] dark:bg-[#131D33]">
                                     @if($item->nama_thumbnail)
                                         <img src="{{ route('premium-bonus.thumbnail.show', $item->nama_thumbnail) }}"
                                              alt="{{ $item->judul }}"

@@ -12,11 +12,11 @@
                      class="w-full max-h-64 object-cover" />
             </div>
         @else
-            <div class="relative rounded-xl overflow-hidden bg-[#1E2B4B] dark:bg-[#10182B] p-6 text-white">
+            <div class="relative isolate rounded-xl overflow-hidden bg-[#1E2B4B] dark:bg-[#10182B] p-6 text-white">
                 <div class="absolute inset-0 opacity-[0.07]"
                      style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
                 <div class="absolute left-0 top-5 bottom-5 w-1 rounded-r-full bg-[#F5B818]"></div>
-                <div class="relative z-10 flex items-center justify-between gap-3">
+                <div class="relative z-[1] flex items-center justify-between gap-3">
                     <span class="inline-flex items-center gap-1.5 rounded-md bg-[#F5B818] text-[#141B2D] px-2.5 py-1 text-xs font-semibold">
                         <i class="ki-filled ki-discount text-xs"></i>
                         Penawaran Resmi TargetKu
