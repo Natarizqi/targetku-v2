@@ -2,51 +2,40 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Maatwebsite\Excel\Facades\Excel;
-use Maatwebsite\Excel\HeadingRowImport;
-use Illuminate\Support\Facades\DB;
-use Barryvdh\DomPDF\Facade\Pdf;
-
 use App\Exports\PekerjaanProgramKerjaExport;
-use App\Imports\ProgramKerjaPekerjaanImport;
-
-use App\Http\Requests\ProgramKerja\PekerjaanRequest;
-use App\Http\Requests\ProgramKerja\ImportPekerjaanRequest;
-use App\Http\Requests\ProgramKerja\BiayaPekerjaanRequest;
-
 use App\Helpers\Helpers;
-
-use App\Models\ProgramKerjaData;
-use App\Models\ProgramKerjaPekerjaan;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\BiayaPekerjaanRequest;
+use App\Http\Requests\ProgramKerja\ImportPekerjaanRequest;
+use App\Http\Requests\ProgramKerja\PekerjaanRequest;
+use App\Imports\ProgramKerjaPekerjaanImport;
+use App\Models\Anggota;
+use App\Models\DataInstansi;
+use App\Models\DataKpi;
+use App\Models\DataManajemen;
+use App\Models\Forum;
 use App\Models\MasterPrioritasPekerjaan;
 use App\Models\ProgramKerjaBiaya;
-use App\Models\DataManajemen;
-use App\Models\DataInstansi;
-use App\Models\Forum;
-use App\Models\DataKpi;
+use App\Models\ProgramKerjaData;
+use App\Models\ProgramKerjaPekerjaan;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\HeadingRowImport;
 
 class PekerjaanController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($programKerjaId)
     {
         $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
@@ -67,12 +56,6 @@ class PekerjaanController extends Controller
         return view('contents.programKerja.pekerjaan.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(PekerjaanRequest $request, $programKerjaId)
     {
         // Jika Biaya Belum disetting
@@ -137,13 +120,6 @@ class PekerjaanController extends Controller
         }
     }
 
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($programKerjaId, $id)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
@@ -192,7 +168,7 @@ class PekerjaanController extends Controller
         $anggotaIds = $pekerjaan->anggota->pluck('id')->all();
         $anggotaDetail = empty($anggotaIds)
             ? []
-            : \App\Models\Anggota::whereIn('id', $anggotaIds)
+            : Anggota::whereIn('id', $anggotaIds)
                 ->kontribusiAnggota($programKerjaId, $now)
                 ->orderBy('nama_anggota')
                 ->get()
@@ -230,7 +206,7 @@ class PekerjaanController extends Controller
             'anggota_detail' => $anggotaDetail,
             'kpi' => $kpi,
             'dokumen' => $dokumen,
-            'forum_url' => ($pekerjaan->forum_id && \Illuminate\Support\Facades\Route::has('forum-interaksi.join-forum'))
+            'forum_url' => ($pekerjaan->forum_id && Route::has('forum-interaksi.join-forum'))
                 ? route('forum-interaksi.join-forum', $pekerjaan->forum_id)
                 : null,
         ];
@@ -238,12 +214,6 @@ class PekerjaanController extends Controller
         return $this->helpers->retunJson(200, 'Pekerjaan ditemukan', $pekerjaanData);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($programKerjaId, $id)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
@@ -280,12 +250,6 @@ class PekerjaanController extends Controller
         return $this->helpers->retunJson(200, 'Pekerjaan ditemukan', $pekerjaanData);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function update(PekerjaanRequest $request, $programKerjaId, $id)
     {
         // Jika Biaya Belum disetting
@@ -360,12 +324,6 @@ class PekerjaanController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($programKerjaId, $id)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
@@ -544,7 +502,7 @@ class PekerjaanController extends Controller
     /**
      * Import Data Pekerjaan.
      *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * @return Renderable
      */
     public function importPekerjaan(ImportPekerjaanRequest $request, $programKerjaId)
     {
@@ -608,11 +566,9 @@ class PekerjaanController extends Controller
             'biaya' => $request->get('biayaPekerjaan'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Biaya Digunakan Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Biaya Digunakan Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Biaya Digunakan Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Biaya Digunakan Gagal diupdate');
     }
 
     /**
@@ -632,6 +588,7 @@ class PekerjaanController extends Controller
         $view = $export->view();
 
         $pdf = Pdf::loadView($view->name(), $view->getData())->setPaper('a4', 'landscape');
+
         return $pdf->download('pekerjaan_program_kerja_' . date('Y-m-d_H-i-s') . '.pdf');
     }
 }

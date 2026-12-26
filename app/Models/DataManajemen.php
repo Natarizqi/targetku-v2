@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CheckInstansiManajemen;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
-use App\Models\Concerns\CheckInstansiManajemen;
+use Illuminate\Support\Facades\Storage;
 
 class DataManajemen extends Model
 {
     use CheckInstansiManajemen;
     use HasFactory;
-    protected $table = "data_manajemen";
+
+    protected $table = 'data_manajemen';
 
     protected $fillable = [
         'noreg',
@@ -24,7 +25,7 @@ class DataManajemen extends Model
         'biografi_singkat',
         'instansi_id',
         'no_hp',
-        'unit_kerja_id'
+        'unit_kerja_id',
     ];
 
     public function user()
@@ -67,11 +68,11 @@ class DataManajemen extends Model
         }
 
         $path = 'public/manajemen/foto/' . $this->foto;
-        if (! \Illuminate\Support\Facades\Storage::exists($path)) {
+        if (! Storage::exists($path)) {
             return null;
         }
 
-        $content = \Illuminate\Support\Facades\Storage::get($path);
+        $content = Storage::get($path);
 
         return $content ? base64_encode($content) : null;
     }
@@ -123,13 +124,13 @@ class DataManajemen extends Model
             ->withCount([
                 'leaderProgramKerja as totalLeaderProgramKerja' => function ($query) use ($mulai, $selesai) {
                     return $query
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('mulai_program_kerja', '<=', $selesai);
                         });
-                }
+                },
             ])
             ->orderBy('totalLeaderProgramKerja', $sort)
             ->first();
@@ -147,9 +148,9 @@ class DataManajemen extends Model
                     return $query->where('status_pengerjaan', '!=', 'selesai')
                         ->where('status_program_kerja', 'aktif')
                         ->whereDate('batas_waktu', '<', $now)
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('mulai_program_kerja', '<=', $selesai);
                         });
@@ -167,13 +168,13 @@ class DataManajemen extends Model
             ->withCount([
                 'pekerjaanSaya as totalPekerjaan' => function ($query) use ($mulai, $selesai) {
                     return $query
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
-                }
+                },
             ])
             ->orderBy('totalPekerjaan', $sort)->first();
     }
@@ -188,9 +189,9 @@ class DataManajemen extends Model
             'pekerjaanSaya as totalPekerjaanTerlambat' => function ($query) use ($now, $mulai, $selesai) {
                 return $query->where('status_pekerjaan', '!=', 'done')
                     ->whereDate('batas_waktu', '<', $now)
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('batas_waktu', '<=', $selesai);
                     });
@@ -206,7 +207,7 @@ class DataManajemen extends Model
                 $query->where('program_kerja_data.id', $programKerjaId);
             })
             ->withCount([
-                'pekerjaanSaya as totalPekerjaan' => function ($query) use ($now, $programKerjaId) {
+                'pekerjaanSaya as totalPekerjaan' => function ($query) use ($programKerjaId) {
                     return $query->where('program_kerja_id', $programKerjaId);
                 },
                 'pekerjaanSaya as berjalan' => function ($query) use ($now, $programKerjaId) {
@@ -214,7 +215,7 @@ class DataManajemen extends Model
                         ->where('program_kerja_id', $programKerjaId)
                         ->whereDate('batas_waktu', '>=', $now);
                 },
-                'pekerjaanSaya as selesai' => function ($query) use ($now, $programKerjaId) {
+                'pekerjaanSaya as selesai' => function ($query) use ($programKerjaId) {
                     return $query->where('status_pekerjaan', 'done')
                         ->where('program_kerja_id', $programKerjaId);
                 },
@@ -235,18 +236,18 @@ class DataManajemen extends Model
             ->withCount([
                 'pekerjaanSaya as totalPekerjaan' => function ($query) use ($mulai, $selesai) {
                     return $query
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
                 },
                 'pekerjaanSaya as totalPekerjaanSelesai' => function ($query) use ($mulai, $selesai) {
                     return $query->where('status_pekerjaan', 'done')
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
@@ -254,9 +255,9 @@ class DataManajemen extends Model
                 'pekerjaanSaya as totalPekerjaanDikerjakan' => function ($query) use ($now, $mulai, $selesai) {
                     return $query->where('status_pekerjaan', 'doing')
                         ->whereDate('batas_waktu', '>=', $now)
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
@@ -264,9 +265,9 @@ class DataManajemen extends Model
                 'pekerjaanSaya as totalPekerjaanTerlambat' => function ($query) use ($now, $mulai, $selesai) {
                     return $query->where('status_pekerjaan', '!=', 'done')
                         ->whereDate('batas_waktu', '<', $now)
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
@@ -274,9 +275,9 @@ class DataManajemen extends Model
                 'pekerjaanSaya as totalPekerjaanDaftartunggu' => function ($query) use ($now, $mulai, $selesai) {
                     return $query->where('status_pekerjaan', 'todo')
                         ->whereDate('batas_waktu', '>=', $now)
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
@@ -284,9 +285,9 @@ class DataManajemen extends Model
                 'pekerjaanSaya as totalPekerjaanDitunda' => function ($query) use ($now, $mulai, $selesai) {
                     return $query->where('status_pekerjaan', 'pending')
                         ->whereDate('batas_waktu', '>=', $now)
-                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                        ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                             return $query->whereDate('batas_waktu', $mulai)->orWhereDate('batas_waktu', $mulai);
-                        }, function ($query)  use ($mulai, $selesai) {
+                        }, function ($query) use ($mulai, $selesai) {
                             return $query->whereDate('batas_waktu', '>=', $mulai)
                                 ->whereDate('batas_waktu', '<=', $selesai);
                         });
@@ -302,19 +303,19 @@ class DataManajemen extends Model
         return $query->checkInstansiManual()->withCount([
             'leaderProgramKerja as totalLeaderProgramKerja' => function ($query) use ($mulai, $selesai) {
                 return $query
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
             },
-            'leaderProgramKerja as programKerjaSelesai' => function ($query) use ($now, $mulai, $selesai) {
+            'leaderProgramKerja as programKerjaSelesai' => function ($query) use ($mulai, $selesai) {
                 return $query->where('status_pengerjaan', 'selesai')
                     ->where('status_program_kerja', 'aktif')
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
@@ -323,9 +324,9 @@ class DataManajemen extends Model
                 return $query->where('status_pengerjaan', 'berjalan')
                     ->where('status_program_kerja', 'aktif')
                     ->whereDate('batas_waktu', '>=', $now)
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
@@ -334,9 +335,9 @@ class DataManajemen extends Model
                 return $query->where('status_pengerjaan', 'pending')
                     ->where('status_program_kerja', 'aktif')
                     ->whereDate('batas_waktu', '>=', $now)
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
@@ -345,18 +346,18 @@ class DataManajemen extends Model
                 return $query->where('status_pengerjaan', '!=', 'selesai')
                     ->where('status_program_kerja', 'aktif')
                     ->whereDate('batas_waktu', '<', $now)
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
             },
-            'leaderProgramKerja as programKerjaTidakAktif' => function ($query) use ($now, $mulai, $selesai) {
+            'leaderProgramKerja as programKerjaTidakAktif' => function ($query) use ($mulai, $selesai) {
                 return $query->where('status_program_kerja', 'tidak')
-                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
@@ -368,7 +369,7 @@ class DataManajemen extends Model
     {
         return collect([
             'daftarManajemen' => $this->checkInstansiManual()->take(6)->pluck('nama_lengkap'),
-            'jumlahManajemen' => $this->checkInstansiManual()->count()
+            'jumlahManajemen' => $this->checkInstansiManual()->count(),
         ]);
     }
 }

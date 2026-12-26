@@ -26,7 +26,7 @@ class EDokumenController extends Controller
 
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
         $this->eDokumen = new EDokumen;
     }
 

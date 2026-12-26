@@ -13,11 +13,11 @@ use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
-    protected string $redirectTo = '/dashboard';
-
     public int $maxAttempts = 5;
 
     public int $decayMinutes = 5;
+
+    protected string $redirectTo = '/dashboard';
 
     public function __construct()
     {

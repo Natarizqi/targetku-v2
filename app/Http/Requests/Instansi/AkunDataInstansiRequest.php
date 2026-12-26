@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Validation\Rule;
-
-use Validator as Validator_extends;
 use App\Helpers\Helpers;
 use App\Models\User;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
+use Validator as Validator_extends;
 
 class AkunDataInstansiRequest extends FormRequest
 {
@@ -40,28 +39,29 @@ class AkunDataInstansiRequest extends FormRequest
      */
     public function rules()
     {
-        Validator_extends::extend('without_spaces', function($attr, $value){
+        Validator_extends::extend('without_spaces', function ($attr, $value) {
             return preg_match('/^\S*$/u', $value);
         });
 
-        if($this->password != '')
-        {
+        if ($this->password != '') {
             $user = User::where('user_id', $this->id)->where('user_type', 'App\Models\DataInstansi')->first();
+
             return [
                 'username' => ['required', 'string', 'without_spaces',
-                            Rule::unique('users', 'username')->ignore($user->id)
+                    Rule::unique('users', 'username')->ignore($user->id),
                 ],
-                'password' => 'min:8|confirmed'
+                'password' => 'min:8|confirmed',
             ];
-        }else{
+        } else {
             $user = User::where('user_id', $this->id)->where('user_type', 'App\Models\DataInstansi')->first();
+
             return [
                 'username' => [
                     'required',
                     'string',
                     'without_spaces',
-                    Rule::unique('users', 'username')->ignore($user->id)
-                ]
+                    Rule::unique('users', 'username')->ignore($user->id),
+                ],
             ];
         }
 
@@ -82,11 +82,11 @@ class AkunDataInstansiRequest extends FormRequest
             'password.confirmed' => 'Password dan Konfirmasi Password Tidak Sama ',
         ];
 
-
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

@@ -19,7 +19,7 @@ class UserController extends Controller
 
     public function __construct(private readonly UserService $userService)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

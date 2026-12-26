@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\ProgramKerja;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class ImportPekerjaanRequest extends FormRequest
 {
@@ -38,7 +37,7 @@ class ImportPekerjaanRequest extends FormRequest
      */
     public function rules(Request $request)
     {
-        $rules  = [
+        $rules = [
             'modeImport' => 'required',
             'filePekerjaan' => 'required|mimes:csv,xls,xlsx|max:2048',
         ];
@@ -57,7 +56,7 @@ class ImportPekerjaanRequest extends FormRequest
             'modeImport.required' => 'Mode Import harus dipilih',
             'filePekerjaan.required' => 'File Pekerjaan tidak boleh kosong',
             'filePekerjaan.mimes' => 'Format File Pekerjaan tidak sesuai',
-            'filePekerjaan.max' => 'File Pekerjaan tidak boleh lebih dari 2MB'
+            'filePekerjaan.max' => 'File Pekerjaan tidak boleh lebih dari 2MB',
         ];
 
         return $message;
@@ -65,6 +64,7 @@ class ImportPekerjaanRequest extends FormRequest
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

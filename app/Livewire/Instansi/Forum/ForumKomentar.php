@@ -11,6 +11,7 @@ use Livewire\Component;
 class ForumKomentar extends Component
 {
     public $forumId;
+
     public $search = null;
 
     public function render()

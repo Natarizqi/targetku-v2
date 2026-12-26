@@ -19,7 +19,7 @@ class SettingProfilController extends Controller
 
     public function __construct(private readonly SettingProfilService $service)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

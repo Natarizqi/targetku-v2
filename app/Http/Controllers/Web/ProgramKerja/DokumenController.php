@@ -2,41 +2,29 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\ProgramKerja\FileUploadRequest;
-
 use App\Helpers\Helpers;
-
-use App\Models\ProgramKerjaDokumen;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\FileUploadRequest;
 use App\Models\ProgramKerjaData;
+use App\Models\ProgramKerjaDokumen;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DokumenController extends Controller
 {
     public $pathDokumenPendukung = 'private/programKerja/dokumen/';
+
     public $pathDokumenPendukungTemp = 'private/programKerja/dokumen/temp/';
 
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($programKerjaId)
     {
         $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
@@ -44,12 +32,6 @@ class DokumenController extends Controller
         return view('contents.programKerja.dokumen.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function uploadFilePendukung(FileUploadRequest $request)
     {
         $originalName = $request->file('filePendukung')->getClientOriginalName();
@@ -83,7 +65,7 @@ class DokumenController extends Controller
                 'pekerjaan_id' => $request->get('pekerjaan'),
                 'nama_dokumen' => $filename,
                 'type_dokumen' => $extension,
-                'ukuran_dokumen' => $size
+                'ukuran_dokumen' => $size,
             ]);
 
             DB::commit();
@@ -102,12 +84,6 @@ class DokumenController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFilePendukung(Request $request)
     {
         $itemModul = $request->get('item');
@@ -149,12 +125,6 @@ class DokumenController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($programKerjaId, $itemModul)
     {
         // Cek DB

@@ -11,6 +11,7 @@ use Livewire\Component;
 class StatusBiayaProgramKerja extends Component
 {
     public $programKerjaId;
+
     public $updateData;
 
     public function render()

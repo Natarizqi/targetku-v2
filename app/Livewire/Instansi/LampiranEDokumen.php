@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Instansi;
 
+use App\Models\EDokumen;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\EDokumen;
-
 class LampiranEDokumen extends Component
 {
-
     public $idLampiran;
+
     public $loadingData = true;
 
     public function render()

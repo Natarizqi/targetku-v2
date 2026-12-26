@@ -2,14 +2,12 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PremiumBonus;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\PremiumBonus;
-
 class DetailPremiumBonus extends Component
 {
-
     public $premiumBonusId;
 
     public function render()

@@ -2,14 +2,12 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PanduanSistem;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\PanduanSistem;
-
 class DetailPanduanSistem extends Component
 {
-
     public $panduanSistemId;
 
     public function render()

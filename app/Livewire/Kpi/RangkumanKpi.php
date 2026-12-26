@@ -10,7 +10,9 @@ use Livewire\Component;
 class RangkumanKpi extends Component
 {
     public $tahun;
+
     public $instansiId = 'null';
+
     public $areaKinerja = 'null';
 
     public function render()

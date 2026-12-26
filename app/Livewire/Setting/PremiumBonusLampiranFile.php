@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PremiumBonus;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\PremiumBonus;
-
 class PremiumBonusLampiranFile extends Component
 {
-
     public $dataPremiumBonusId;
+
     public $loadingData = true;
 
     public function render()

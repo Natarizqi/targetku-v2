@@ -19,7 +19,7 @@ class LaporanProgramKerjaController extends Controller
 
     public function __construct(private readonly LaporanService $laporanService)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function manajemen(Request $request)

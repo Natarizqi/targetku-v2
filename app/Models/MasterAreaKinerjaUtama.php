@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Models\Scopes\CheckInstansi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 
 class MasterAreaKinerjaUtama extends Model
 {
@@ -17,14 +16,9 @@ class MasterAreaKinerjaUtama extends Model
         'nama',
         'instansi_id',
         'jenis_data',
-        'tahun'
+        'tahun',
     ];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function booted()
     {
         static::addGlobalScope(new CheckInstansi);

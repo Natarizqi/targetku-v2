@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PanduanSistem;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\PanduanSistem;
-
 class PanduanSistemLampiranFile extends Component
 {
-
     public $dataPanduanSistemId;
+
     public $loadingData = true;
 
     public function render()

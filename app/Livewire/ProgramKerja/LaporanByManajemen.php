@@ -2,21 +2,20 @@
 
 namespace App\Livewire\ProgramKerja;
 
+use App\Helpers\Helpers;
+use App\Models\DataManajemen;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-
-use App\Helpers\Helpers;
-
-use App\Models\DataManajemen;
 
 class LaporanByManajemen extends Component
 {
     use WithPagination;
 
-
     public $programKerjaId;
+
     public $filterTanggal;
+
     public $paneMode;
 
     public $search = null;
@@ -44,13 +43,13 @@ class LaporanByManajemen extends Component
         $data['dataManajemen'] = DataManajemen::checkInstansiManual()
             ->withCount([
                 'programKerja as totalAnggotaProgramKerja' => function ($query) use ($mulai, $selesai) {
-                    return $query->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    return $query->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
-                }
+                },
             ])
             ->kontribusiPekerjaanManajemenSemua($now, $filterTanggal)
             ->kontribusiProgramKerjaManajemenSemua($now, $filterTanggal)

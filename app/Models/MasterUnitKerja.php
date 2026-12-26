@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-
 use App\Models\Scopes\CheckInstansi;
 use App\Models\Scopes\CheckInstansiNullScope;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class MasterUnitKerja extends Model
 {
@@ -17,14 +16,9 @@ class MasterUnitKerja extends Model
     protected $fillable = [
         'nama',
         'status',
-        'instansi_id'
+        'instansi_id',
     ];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function booted()
     {
         static::addGlobalScope('cekStatus', function ($builder) {
@@ -35,11 +29,6 @@ class MasterUnitKerja extends Model
         static::addGlobalScope(new CheckInstansiNullScope);
     }
 
-    /**
-     * Relasi.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function instansi()
     {
         return $this->belongsTo(DataInstansi::class, 'instansi_id', 'id');
@@ -60,16 +49,4 @@ class MasterUnitKerja extends Model
             ])
             ->using(ProgramKerjaUnitKerja::class);
     }
-
-    /**
-     * Daftar Query.
-     *
-     * @return \Illuminate\Http\Response
-     */
-
-    /**
-     * Daftar Accessor.
-     *
-     * @return \Illuminate\Http\Response
-     */
 }

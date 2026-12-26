@@ -11,8 +11,11 @@ use Illuminate\Support\Facades\Storage;
 class SettingProfilService
 {
     public const PATH_FOTO_SDM = 'public/manajemen/foto/';
+
     public const PATH_FOTO_SDM_TEMP = 'public/manajemen/foto/temp/';
+
     public const PATH_LOGO_INSTANSI = 'public/instansi/logo/';
+
     public const PATH_LOGO_INSTANSI_TEMP = 'public/instansi/logo/temp/';
 
     public function __construct(private readonly DataInstansiService $instansiService) {}

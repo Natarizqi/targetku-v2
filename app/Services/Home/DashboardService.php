@@ -8,7 +8,6 @@ use App\Models\DataManajemen;
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaPekerjaan;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {

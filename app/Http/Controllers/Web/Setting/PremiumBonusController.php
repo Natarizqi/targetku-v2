@@ -2,57 +2,41 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Setting\FileImageUpload;
+use App\Http\Requests\Setting\PremiumBonusRequest;
+use App\Models\PremiumBonus;
+use App\Models\PremiumBonusFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-use App\Http\Requests\Setting\PremiumBonusRequest;
-use App\Http\Requests\Setting\FileImageUpload;
-
-use App\Helpers\Helpers;
-
-use App\Models\PremiumBonus;
-use App\Models\PremiumBonusFile;
-
 class PremiumBonusController extends Controller
 {
     public $pathFile = 'private/premium-bonus/thumbnail/';
+
     public $pathFileTemp = 'private/premium-bonus/thumbnail/temp/';
 
     public $helpers;
+
     public $premiumBonus;
+
     public $premiumBonusFile;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
         $this->premiumBonus = new PremiumBonus;
         $this->premiumBonusFile = new PremiumBonusFile;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.setting.premiumBonus.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(PremiumBonusRequest $request)
     {
         $saveData = DB::transaction(function () use ($request) {
@@ -72,12 +56,6 @@ class PremiumBonusController extends Controller
             : $this->helpers->retunJson(400, 'Data Premium Bonus Gagal ditambahkan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $premiumBonus = PremiumBonus::where('id', $id)
@@ -90,19 +68,12 @@ class PremiumBonusController extends Controller
         $dataPremiumBonus = [
             'judulBonus' => $premiumBonus->judul,
             'deskripsiBonus' => $premiumBonus->deskripsi,
-            'unggulanType' => $premiumBonus->unggulan
+            'unggulanType' => $premiumBonus->unggulan,
         ];
 
         return $this->helpers->retunJson(200, 'Data Premium Bonus ditemukan', $dataPremiumBonus);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(PremiumBonusRequest $request, $id)
     {
         $data = PremiumBonus::find($id);
@@ -150,12 +121,6 @@ class PremiumBonusController extends Controller
         return $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil dihapus');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function uploadFile(FileImageUpload $request)
     {
         // Temp Folder
@@ -169,12 +134,6 @@ class PremiumBonusController extends Controller
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil diupload', ['filename' => $filename]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFile(Request $request)
     {
         $urlFile = $request->get('filename');
@@ -182,7 +141,7 @@ class PremiumBonusController extends Controller
 
         $folderFileTemp = $this->pathFileTemp . $folderFileTemp . '/' . $urlFile;
 
-        if (!(Storage::exists($folderFileTemp))) {
+        if (! (Storage::exists($folderFileTemp))) {
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
         }
 
@@ -195,19 +154,11 @@ class PremiumBonusController extends Controller
             Storage::deleteDirectory($this->pathFileTemp . $folderFileTemp);
         }
 
-        $hapusFolderTemp ?
-            $response = $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile]) :
-            $response = $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
-
-        return $response;
+        return $hapusFolderTemp
+            ? $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile])
+            : $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFileMain($premiumBonusId)
     {
         $itemModul = $premiumBonusId;
@@ -235,12 +186,6 @@ class PremiumBonusController extends Controller
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function showFileMain($filename)
     {
         // Cek DB
@@ -257,7 +202,7 @@ class PremiumBonusController extends Controller
 
             return response($file, 200)->header('Content-Type', 'image/jpeg');
         } else {
-            null;
+
         }
     }
 }

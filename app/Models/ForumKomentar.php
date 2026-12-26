@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Carbon\Carbon;
 
 class ForumKomentar extends Model
 {
@@ -13,6 +13,7 @@ class ForumKomentar extends Model
     use SoftDeletes;
 
     protected $table = 'forum_komentar';
+
     protected $fillable = ['forum_id', 'user_id', 'komentar', 'status', 'parent_id'];
 
     public function forum()
@@ -33,9 +34,9 @@ class ForumKomentar extends Model
     public function getWaktuKomentarAttribute()
     {
         $waktu = $this->created_at;
+
         return Carbon::parse($waktu)->diffForHumans();
     }
-
 
     public function child()
     {

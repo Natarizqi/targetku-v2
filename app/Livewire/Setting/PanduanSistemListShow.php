@@ -12,6 +12,7 @@ class PanduanSistemListShow extends Component
     use WithPagination;
 
     public $search = null;
+
     public $mode = 'list';
 
     public function updatingSearch(): void

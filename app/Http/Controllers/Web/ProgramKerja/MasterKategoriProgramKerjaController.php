@@ -2,36 +2,23 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\MasterKategoriProgramKerjaRequest;
+use App\Models\DataInstansi;
+use App\Models\MasterKategoriProgramKerja;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\ProgramKerja\MasterKategoriProgramKerjaRequest;
-
-use App\Helpers\Helpers;
-
-use App\Models\MasterKategoriProgramKerja;
-use App\Models\DataInstansi;
 
 class MasterKategoriProgramKerjaController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
@@ -39,12 +26,6 @@ class MasterKategoriProgramKerjaController extends Controller
         return view('contents.programKerja.master.kategoriProgramKerja.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(MasterKategoriProgramKerjaRequest $request)
     {
         // Jika Login Sebagai Super Admin
@@ -59,19 +40,11 @@ class MasterKategoriProgramKerjaController extends Controller
             'nama' => $request->get('namaKategori'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Job Role Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Job Role Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Job Role Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Job Role Gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $kategoriProker = MasterKategoriProgramKerja::find($id);
@@ -82,18 +55,12 @@ class MasterKategoriProgramKerjaController extends Controller
 
         $dataJenisPekerjaan = [
             'namaKategori' => $kategoriProker->nama,
-            'instansiId' => $kategoriProker->instansi_id
+            'instansiId' => $kategoriProker->instansi_id,
         ];
 
         return $this->helpers->retunJson(200, 'Job Role ditemukan', $dataJenisPekerjaan);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $kategoriProker = MasterKategoriProgramKerja::find($id);
@@ -104,19 +71,12 @@ class MasterKategoriProgramKerjaController extends Controller
 
         $dataJenisPekerjaan = [
             'namaAreaKinerja' => $kategoriProker->nama,
-            'instansiId' => $kategoriProker->instansi_id
+            'instansiId' => $kategoriProker->instansi_id,
         ];
 
         return $this->helpers->retunJson(200, 'Job Role ditemukan', $dataJenisPekerjaan);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(MasterKategoriProgramKerjaRequest $request, $id)
     {
         // Jika Login Sebagai Super Admin
@@ -133,19 +93,11 @@ class MasterKategoriProgramKerjaController extends Controller
             'nama' => $request->get('namaKategori'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Job Role Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Job Role Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Job Role Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Job Role Gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $kategoriProker = MasterKategoriProgramKerja::where('id', $id)->withCount('programKerja')->first();

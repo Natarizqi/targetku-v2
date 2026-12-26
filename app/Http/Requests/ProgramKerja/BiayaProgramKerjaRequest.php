@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\ProgramKerja;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class BiayaProgramKerjaRequest extends FormRequest
 {
@@ -54,12 +53,13 @@ class BiayaProgramKerjaRequest extends FormRequest
             'totalBiaya.required' => 'Total Biaya tidak boleh kosong',
             'totalBiaya.string' => 'Total Biaya harus berupa string',
             'catatan.required' => 'Catatan tidak boleh kosong',
-            'catatan.string' => 'Catatan harus berupa string'
+            'catatan.string' => 'Catatan harus berupa string',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

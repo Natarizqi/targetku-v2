@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\ProgramKerja;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PengaturanProgramKerjaRequest extends FormRequest
 {
@@ -46,7 +45,7 @@ class PengaturanProgramKerjaRequest extends FormRequest
             'statusProgramKerja' => 'required',
             'statusPengerjaan' => 'required',
             'leaderProgramKerja' => 'required',
-            'kategoriProker' => 'required'
+            'kategoriProker' => 'required',
         ];
     }
 
@@ -76,6 +75,7 @@ class PengaturanProgramKerjaRequest extends FormRequest
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

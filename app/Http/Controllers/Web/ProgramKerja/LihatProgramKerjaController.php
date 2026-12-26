@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
 use App\Models\ProgramKerjaData;
-use App\Models\ProgramKerjaPekerjaan;
 use App\Models\ProgramKerjaDokumen;
+use App\Models\ProgramKerjaPekerjaan;
+use Illuminate\Support\Facades\Auth;
 
 class LihatProgramKerjaController extends Controller
 {
     public Helpers $helpers;
+
     public ProgramKerjaPekerjaan $programKerjaPekerjaan;
+
     public ProgramKerjaDokumen $programKerjaDokumen;
 
     public function __construct()

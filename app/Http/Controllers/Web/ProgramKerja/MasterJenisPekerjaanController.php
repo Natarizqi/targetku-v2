@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-
-use App\Http\Requests\ProgramKerja\MasterJenisPekerjaanRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\MasterJenisPekerjaanRequest;
 use App\Models\MasterJenisPekerjaan;
 use Illuminate\Support\Facades\DB;
 
@@ -15,51 +12,27 @@ class MasterJenisPekerjaanController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.programKerja.master.jenisPekerjaan.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(MasterJenisPekerjaanRequest $request)
     {
         $saveData = DB::transaction(fn () => MasterJenisPekerjaan::create([
             'nama' => $request->get('namaJenisPekerjaan'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Jenis Pekerjaan Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Jenis Pekerjaan Gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $jenisPekerjaan = MasterJenisPekerjaan::find($id);
@@ -75,12 +48,6 @@ class MasterJenisPekerjaanController extends Controller
         return $this->helpers->retunJson(200, 'Jenis Pekerjaan ditemukan', $dataJenisPekerjaan);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $jenisPekerjaan = MasterJenisPekerjaan::find($id);
@@ -96,13 +63,6 @@ class MasterJenisPekerjaanController extends Controller
         return $this->helpers->retunJson(200, 'Jenis Pekerjaan ditemukan', $dataJenisPekerjaan);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(MasterJenisPekerjaanRequest $request, $id)
     {
         $jenisPekerjaan = MasterJenisPekerjaan::find($id);
@@ -111,19 +71,11 @@ class MasterJenisPekerjaanController extends Controller
             'nama' => $request->get('namaJenisPekerjaan'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Jenis Pekerjaan Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Jenis Pekerjaan Gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $jenisPekerjaan = MasterJenisPekerjaan::where('id', $id)->withCount('pekerjaanProker')->first();

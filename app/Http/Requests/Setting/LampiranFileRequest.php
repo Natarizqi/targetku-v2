@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\Setting;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class LampiranFileRequest extends FormRequest
 {
@@ -56,12 +55,13 @@ class LampiranFileRequest extends FormRequest
             'folderLampiran.required' => 'Folder Lampiran tidak boleh kosong',
             'lampiran-file.required' => 'Dokumen Lampiran tidak boleh kosong',
             'lampiran-file.mimes' => 'Format Dokumen Lampiran tidak sesuai',
-            'lampiran-file.max' => 'Dokumen Lampiran tidak boleh lebih dari 10MB'
+            'lampiran-file.max' => 'Dokumen Lampiran tidak boleh lebih dari 10MB',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

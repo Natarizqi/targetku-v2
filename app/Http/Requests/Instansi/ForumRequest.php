@@ -2,13 +2,11 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class ForumRequest extends FormRequest
 {
@@ -43,12 +41,11 @@ class ForumRequest extends FormRequest
     {
         $rules = [
             'judul' => 'required|string',
-            'isi' => 'required'
+            'isi' => 'required',
         ];
 
         return $rules;
     }
-
 
     /**
      * Get the error messages for the defined validation rules.
@@ -60,12 +57,13 @@ class ForumRequest extends FormRequest
         return [
             'judul.required' => 'Judul tidak boleh kosong',
             'judul.string' => 'Judul menggunakan huruf dan angka',
-            'isi.required' => 'Isi tidak boleh kosong'
+            'isi.required' => 'Isi tidak boleh kosong',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

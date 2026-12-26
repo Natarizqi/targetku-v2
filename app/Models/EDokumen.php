@@ -2,20 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
-
 use App\Helpers\Helpers;
 use App\Models\Scopes\CheckInstansi;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class EDokumen extends Model
 {
-    public $pathLampiran = 'private/e-dokumen/lampiran';
-    public $pathLampiranTemp = 'private/e-dokumen/lampiran/temp/';
-
     use HasFactory;
+
+    public $pathLampiran = 'private/e-dokumen/lampiran';
+
+    public $pathLampiranTemp = 'private/e-dokumen/lampiran/temp/';
 
     protected $table = 'e_dokumen';
 
@@ -24,50 +23,35 @@ class EDokumen extends Model
         'instansi_id',
         'nama_dokumen',
         'type_dokumen',
-        'ukuran_dokumen'
+        'ukuran_dokumen',
     ];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function staticMode()
     {
         return [
-            'mode' => 'E_Dokumen'
+            'mode' => 'E_Dokumen',
         ];
     }
 
     protected static function booted()
     {
         static::addGlobalScope(new CheckInstansi);
-        //static::addGlobalScope(new CheckInstansiNullScope);
+        // static::addGlobalScope(new CheckInstansiNullScope);
     }
 
-    /**
-     * Relasi.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function instansi()
     {
         return $this->belongsTo(DataInstansi::class, 'instansi_id', 'id');
     }
 
-    /**
-     * Daftar Query.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function hapusLampiran($location, $filename)
     {
         $lampiranPath = $this->pathLampiran . '/' . $location . '/' . $filename;
 
-        if (!(Storage::exists($lampiranPath))) {
+        if (! (Storage::exists($lampiranPath))) {
             return [
                 'code' => 200,
-                'pesan' => 'Lampiran gagal dihapus'
+                'pesan' => 'Lampiran gagal dihapus',
             ];
         }
 
@@ -76,21 +60,16 @@ class EDokumen extends Model
         if ($hapusLampiran) {
             return [
                 'code' => 200,
-                'pesan' => 'Lampiran berhasil dihapus'
+                'pesan' => 'Lampiran berhasil dihapus',
             ];
         } else {
             return [
                 'code' => 400,
-                'pesan' => 'Lampiran gagal dihapus'
+                'pesan' => 'Lampiran gagal dihapus',
             ];
         }
     }
 
-    /**
-     * Daftar Accessor.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getLampiranDownloadAttribute()
     {
         $location = $this->id;
@@ -98,7 +77,7 @@ class EDokumen extends Model
 
         $dokumenPath = $this->pathLampiran . '/' . $location . '/' . $filename;
 
-        if (!(Storage::exists($dokumenPath))) {
+        if (! (Storage::exists($dokumenPath))) {
             return null;
         }
 

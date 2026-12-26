@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PanduanSistem;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\PanduanSistem;
-
 class PanduanSistemThumbnail extends Component
 {
-
     public $panduanSistemId;
+
     public $loadingData = false;
 
     public function render()

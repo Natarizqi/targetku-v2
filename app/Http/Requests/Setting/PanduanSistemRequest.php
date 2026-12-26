@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\Setting;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class PanduanSistemRequest extends FormRequest
 {
@@ -22,6 +21,7 @@ class PanduanSistemRequest extends FormRequest
     {
         $this->helpers = new Helpers;
     }
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -57,6 +57,7 @@ class PanduanSistemRequest extends FormRequest
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

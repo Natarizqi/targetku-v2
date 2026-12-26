@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\Kpi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class MasterAreaKinerjaUtamaRequest extends FormRequest
 {
@@ -41,7 +40,7 @@ class MasterAreaKinerjaUtamaRequest extends FormRequest
     {
         return [
             'namaAreaKinerjaUtama' => 'required|string',
-            'tahun' => 'required|numeric'
+            'tahun' => 'required|numeric',
         ];
     }
 
@@ -62,6 +61,7 @@ class MasterAreaKinerjaUtamaRequest extends FormRequest
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

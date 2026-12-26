@@ -14,7 +14,9 @@ class UserManajemen extends Component
     use WithPagination;
 
     public $programKerjaId;
+
     public $paneMode;
+
     public $search = null;
 
     public function updatingSearch(): void

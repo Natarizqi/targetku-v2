@@ -3,28 +3,12 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
+use App\Models\PremiumBonus;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
-use App\Models\PremiumBonus;
-
 class PremiumBonusDatatable extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-    }
-
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request)
     {
         $premiumBonus = PremiumBonus::query()

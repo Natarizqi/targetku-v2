@@ -16,7 +16,7 @@ class RoleController extends Controller
 
     public function __construct(private readonly RoleService $roleService)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

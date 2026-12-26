@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
+use App\Helpers\Helpers;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
-use App\Helpers\Helpers;
 
 class ProgramKerjaDokumen extends Model
 {
-    public $pathDokumenPendukung = 'private/programKerja/dokumen/';
-
     use HasFactory;
+
+    public $pathDokumenPendukung = 'private/programKerja/dokumen/';
 
     protected $table = 'program_kerja_pekerjaan_dokumen';
 
@@ -28,9 +28,9 @@ class ProgramKerjaDokumen extends Model
         $location = $this->pekerjaan_id;
         $filename = $this->nama_dokumen;
 
-        $dokumenPendukungPath = $this->pathDokumenPendukung.$location.'/'.$filename;
+        $dokumenPendukungPath = $this->pathDokumenPendukung . $location . '/' . $filename;
 
-        if (!(Storage::exists($dokumenPendukungPath))) {
+        if (! (Storage::exists($dokumenPendukungPath))) {
             return null;
         }
 
@@ -57,15 +57,15 @@ class ProgramKerjaDokumen extends Model
     {
         // Dokumen Pendukung
         $data['dokumenPendukung'] = $this::whereHas('pekerjaan', function ($query) use ($programKerjaId) {
-                                                            $query->where('program_kerja_id', $programKerjaId);
-                                                        })
-                                                        ->take(5)
-                                                        ->get();
+            $query->where('program_kerja_id', $programKerjaId);
+        })
+            ->take(5)
+            ->get();
 
         $data['jumlahDokumen'] = $this::whereHas('pekerjaan', function ($query) use ($programKerjaId) {
-                                                            $query->where('program_kerja_id', $programKerjaId);
-                                                        })
-                                                        ->count();
+            $query->where('program_kerja_id', $programKerjaId);
+        })
+            ->count();
 
         return $data;
     }

@@ -2,35 +2,22 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\ProgramKerja\BiayaProgramKerjaRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\BiayaProgramKerjaRequest;
 use App\Models\ProgramKerjaBiaya;
 use App\Models\ProgramKerjaData;
+use Illuminate\Support\Facades\DB;
 
 class BiayaController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($programKerjaId)
     {
         $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
@@ -39,12 +26,6 @@ class BiayaController extends Controller
         return view('contents.programKerja.biaya.index', $data);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($programKerjaId)
     {
         $biayaProgramKerja = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->first();
@@ -57,19 +38,12 @@ class BiayaController extends Controller
             'namaInstansi' => 'Test Instansi',
             'instansiId' => $biayaProgramKerja->instansi_id,
             'totalBiaya' => $biayaProgramKerja->total_biaya,
-            'catatan' => $biayaProgramKerja->catatan
+            'catatan' => $biayaProgramKerja->catatan,
         ];
 
         return $this->helpers->retunJson(200, 'Anggaran ditemukan', $biayaProgramKerjaData);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function store(BiayaProgramKerjaRequest $request, $programKerjaId)
     {
         $saveData = DB::transaction(fn () => ProgramKerjaBiaya::updateOrCreate(

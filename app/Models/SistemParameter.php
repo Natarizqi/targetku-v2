@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Storage;
 
 class SistemParameter extends Model
 {
-    public $pathSetting = 'public/setting/tampilan/';
-
     use HasFactory;
+
+    public $pathSetting = 'public/setting/tampilan/';
 
     protected $table = 'sistem_parameter';
 

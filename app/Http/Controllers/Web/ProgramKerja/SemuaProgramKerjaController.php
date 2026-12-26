@@ -22,7 +22,7 @@ class SemuaProgramKerjaController extends Controller
 
     public function __construct(private readonly ProgramKerjaService $programKerjaService)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

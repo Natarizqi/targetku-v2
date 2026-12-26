@@ -2,14 +2,12 @@
 
 namespace App\Livewire\User;
 
+use App\Models\GrupPermission;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\GrupPermission;
-
 class ListPermissionRole extends Component
 {
-
     public $typeweb;
 
     public function render()

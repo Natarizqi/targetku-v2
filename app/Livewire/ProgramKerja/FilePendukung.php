@@ -2,23 +2,22 @@
 
 namespace App\Livewire\ProgramKerja;
 
+use App\Models\ProgramKerjaPekerjaan;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\ProgramKerjaPekerjaan;
-
 class FilePendukung extends Component
 {
-
     public $pekerjaanId;
+
     public $loadingData = true;
 
     public function render()
     {
         if ($this->pekerjaanId) {
             $data['pekerjaan'] = ProgramKerjaPekerjaan::where('id', $this->pekerjaanId)
-                                                            ->with('filePendukung')
-                                                            ->first();
+                ->with('filePendukung')
+                ->first();
 
         } else {
             $data['pekerjaan'] = null;

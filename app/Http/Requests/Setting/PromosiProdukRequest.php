@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\Setting;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class PromosiProdukRequest extends FormRequest
 {
@@ -22,6 +21,7 @@ class PromosiProdukRequest extends FormRequest
     {
         $this->helpers = new Helpers;
     }
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -41,7 +41,7 @@ class PromosiProdukRequest extends FormRequest
     {
         return [
             'judul' => 'required|string',
-            'deskripsi' => 'required|string'
+            'deskripsi' => 'required|string',
         ];
     }
 
@@ -51,12 +51,13 @@ class PromosiProdukRequest extends FormRequest
             'judul.required' => 'Judul tidak boleh kosong',
             'judul.string' => 'Judul harus berupa string',
             'deskripsi.required' => 'Deskripsi tidak boleh kosong',
-            'deskripsi.string' => 'Deskripsi harus berupa string'
+            'deskripsi.string' => 'Deskripsi harus berupa string',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

@@ -2,44 +2,32 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Setting\LampiranFileRequest;
+use App\Models\PremiumBonus;
+use App\Models\PremiumBonusFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-use App\Http\Requests\Setting\LampiranFileRequest;
-
-use App\Helpers\Helpers;
-
-use App\Models\PremiumBonus;
-use App\Models\PremiumBonusFile;
-
 class PremiumBonusFileLampiranController extends Controller
 {
     public $pathLampiran = 'private/premium-bonus/lampiran/';
+
     public $pathLampiranTemp = 'private/premium-bonus/lampiran/temp/';
 
     public $helpers;
+
     public $premiumBonus;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
         $this->premiumBonus = new PremiumBonus;
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function uploadLampiranFile(LampiranFileRequest $request)
     {
         // Temp Folder
@@ -53,12 +41,6 @@ class PremiumBonusFileLampiranController extends Controller
         return $this->helpers->retunJson(200, 'Lampiran berhasil diupload', ['filename' => $filename]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusLampiranFile(Request $request)
     {
         $urlFile = $request->get('filename');
@@ -66,7 +48,7 @@ class PremiumBonusFileLampiranController extends Controller
 
         $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp . '/' . $urlFile;
 
-        if (!(Storage::exists($folderLampiranTemp))) {
+        if (! (Storage::exists($folderLampiranTemp))) {
             return $this->helpers->retunJson(400, 'File Lampiran gagal dihapus');
         }
 
@@ -79,19 +61,11 @@ class PremiumBonusFileLampiranController extends Controller
             Storage::deleteDirectory($this->pathLampiranTemp . $folderFileTemp);
         }
 
-        $hapusFolderTemp ?
-            $response = $this->helpers->retunJson(200, 'File Lampiran berhasil dihapus', ['filename' => $urlFile]) :
-            $response = $this->helpers->retunJson(400, 'File Lampiran gagal dihapus', ['filename' => $urlFile]);
-
-        return $response;
+        return $hapusFolderTemp
+            ? $this->helpers->retunJson(200, 'File Lampiran berhasil dihapus', ['filename' => $urlFile])
+            : $this->helpers->retunJson(400, 'File Lampiran gagal dihapus', ['filename' => $urlFile]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusLampiranFileMain(Request $request, $bonusId)
     {
         $itemModul = $request->get('item');
@@ -117,12 +91,6 @@ class PremiumBonusFileLampiranController extends Controller
         return $this->helpers->retunJson(200, 'Lampiran berhasil dihapus');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function showLampiranMain($filename)
     {
         // Cek DB

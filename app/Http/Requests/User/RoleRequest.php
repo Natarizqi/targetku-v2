@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\User;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class RoleRequest extends FormRequest
 {
@@ -41,7 +40,7 @@ class RoleRequest extends FormRequest
         return [
             'namaRole' => 'required|string',
             'ubahDataUserLain' => 'required',
-            'lihatDataUserLain' => 'required'
+            'lihatDataUserLain' => 'required',
         ];
     }
 
@@ -56,12 +55,13 @@ class RoleRequest extends FormRequest
             'namaRole.required' => 'Nama Role tidak boleh kosong',
             'namaRole.string' => 'Nama Role harus berupa string',
             'ubahDataUserLain.required' => 'Ubah Data User Lain tidak boleh kosong',
-            'lihatDataUserLain.required' => 'Lihat Data User Lain tidak boleh kosong'
+            'lihatDataUserLain.required' => 'Lihat Data User Lain tidak boleh kosong',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

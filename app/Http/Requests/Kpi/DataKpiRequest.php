@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\Kpi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class DataKpiRequest extends FormRequest
 {
@@ -46,7 +45,7 @@ class DataKpiRequest extends FormRequest
             'tahunKpi' => 'required|string',
             'bobotKpi' => 'required|integer',
             'pembandingKpi' => 'required',
-            'unitPengukuran' => 'required'
+            'unitPengukuran' => 'required',
         ];
     }
 
@@ -76,6 +75,7 @@ class DataKpiRequest extends FormRequest
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

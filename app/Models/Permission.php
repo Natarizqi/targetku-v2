@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission as PermissionMain;
 
 class Permission extends PermissionMain

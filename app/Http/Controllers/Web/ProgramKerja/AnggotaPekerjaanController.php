@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-
 use App\Helpers\Helpers;
-
-use App\Models\ProgramKerjaData;
-use App\Models\ProgramKerjaPekerjaan;
+use App\Http\Controllers\Controller;
 use App\Models\Anggota;
 use App\Models\DataManajemen;
+use App\Models\ProgramKerjaPekerjaan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AnggotaPekerjaanController extends Controller
 {
@@ -22,12 +19,6 @@ class AnggotaPekerjaanController extends Controller
         $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request, $programKerjaId, $pekerjaanId)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
@@ -100,12 +91,6 @@ class AnggotaPekerjaanController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($programKerjaId, $pekerjaanId)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
@@ -161,12 +146,6 @@ class AnggotaPekerjaanController extends Controller
         return $this->helpers->retunJson(200, 'Anggota ditemukan', $data);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($programKerjaId, $id)
     {
         $anggota = ProgramKerjaPekerjaan::find($id);

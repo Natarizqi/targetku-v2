@@ -18,7 +18,7 @@ class DataKaryawanController extends Controller
 
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index(Request $request)

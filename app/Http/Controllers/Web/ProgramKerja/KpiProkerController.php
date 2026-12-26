@@ -16,7 +16,7 @@ class KpiProkerController extends Controller
 
     public function __construct(private readonly DataKpiService $kpiService)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index($programKerjaId)

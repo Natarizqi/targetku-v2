@@ -2,14 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\CheckInstansi;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-
-use App\Models\Scopes\CheckInstansi;
-use Carbon\Carbon;
 
 class Forum extends Model
 {
@@ -20,22 +18,17 @@ class Forum extends Model
 
     protected $fillable = ['judul', 'isi', 'user_id', 'instansi_id'];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function staticMode()
     {
         return [
-            'mode' => 'forum'
+            'mode' => 'forum',
         ];
     }
 
     protected static function booted()
     {
         static::addGlobalScope(new CheckInstansi);
-        //static::addGlobalScope(new CheckInstansiNullScope);
+        // static::addGlobalScope(new CheckInstansiNullScope);
     }
 
     public function penulis()

@@ -2,36 +2,24 @@
 
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Models\DataKpi;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-
-use App\Helpers\Helpers;
-
-use App\Models\DataKpi;
 
 class LaporanKpiDatatable extends Controller
 {
     public $helpers;
+
     public $dataKpi;
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
         $this->dataKpi = new DataKpi;
     }
 
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request)
     {
         // Filter

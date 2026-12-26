@@ -2,16 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-
 use App\Helpers\Helpers;
-
 use App\Models\Scopes\CheckAksesProker;
 use App\Models\Scopes\CheckInstansi;
 use App\Models\Scopes\CheckInstansiNullScope;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class ProgramKerjaData extends Model
 {
@@ -28,14 +26,9 @@ class ProgramKerjaData extends Model
         'status_program_kerja',
         'status_pengerjaan',
         'leader_id',
-        'kategori_id'
+        'kategori_id',
     ];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function booted()
     {
         static::addGlobalScope(new CheckInstansi);
@@ -180,14 +173,14 @@ class ProgramKerjaData extends Model
     public function scopeHitungPekerjaan($query, $now)
     {
         return $query->withCount([
-            'pekerjaan as semuaPekerjaan' => function ($query) use ($now) {
+            'pekerjaan as semuaPekerjaan' => function ($query) {
                 return $query;
             },
             'pekerjaan as dikerjakan' => function ($query) use ($now) {
                 return $query->where('status_pekerjaan', 'doing')
                     ->whereDate('batas_waktu', '>=', $now);
             },
-            'pekerjaan as selesai' => function ($query) use ($now) {
+            'pekerjaan as selesai' => function ($query) {
                 return $query->where('status_pekerjaan', 'done');
             },
             'pekerjaan as terlambat' => function ($query) use ($now) {
@@ -201,7 +194,7 @@ class ProgramKerjaData extends Model
             'pekerjaan as ditunda' => function ($query) use ($now) {
                 return $query->where('status_pekerjaan', 'pending')
                     ->whereDate('batas_waktu', '>=', $now);
-            }
+            },
         ]);
     }
 
@@ -271,9 +264,9 @@ class ProgramKerjaData extends Model
                                     ELSE 0
                                 END) AS "tidak_aktif"
                             '))
-            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                 return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-            }, function ($query)  use ($mulai, $selesai) {
+            }, function ($query) use ($mulai, $selesai) {
                 return $query->whereDate('batas_waktu', '>=', $mulai)
                     ->whereDate('mulai_program_kerja', '<=', $selesai);
             })
@@ -287,7 +280,7 @@ class ProgramKerjaData extends Model
             'berjalan' => $data->berjalan != null ? $data->berjalan : 0,
             'pending' => $data->pending != null ? $data->pending : 0,
             'selesai' => $data->selesai != null ? $data->selesai : 0,
-            'tidak_aktif' => $data->tidak_aktif != null ? $data->tidak_aktif : 0
+            'tidak_aktif' => $data->tidak_aktif != null ? $data->tidak_aktif : 0,
         ]);
     }
 
@@ -308,9 +301,9 @@ class ProgramKerjaData extends Model
                                     MIN(program_kerja_biaya.total_biaya) AS "biayaTerendah",
                                     MAX(program_kerja_biaya.total_biaya) AS "biayaTertinggi"
                                 '))
-            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                 return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-            }, function ($query)  use ($mulai, $selesai) {
+            }, function ($query) use ($mulai, $selesai) {
                 return $query->whereDate('batas_waktu', '>=', $mulai)
                     ->whereDate('mulai_program_kerja', '<=', $selesai);
             })
@@ -322,7 +315,7 @@ class ProgramKerjaData extends Model
             'biayaTotalRaw' => $data->biayaTotal,
             'biayaRata' => $helper->formatRupiah($data->biayaRata),
             'biayaTerendah' => $helper->formatRupiah($data->biayaTerendah),
-            'biayaTertinggi' => $helper->formatRupiah($data->biayaTertinggi)
+            'biayaTertinggi' => $helper->formatRupiah($data->biayaTertinggi),
         ]);
     }
 
@@ -336,9 +329,9 @@ class ProgramKerjaData extends Model
                                     MIN(DATEDIFF(batas_waktu, mulai_program_kerja)) AS palingCepat,
                                     AVG(DATEDIFF(batas_waktu, mulai_program_kerja)) AS rataWaktu
                                 '))
-            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                 return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-            }, function ($query)  use ($mulai, $selesai) {
+            }, function ($query) use ($mulai, $selesai) {
                 return $query->whereDate('batas_waktu', '>=', $mulai)
                     ->whereDate('mulai_program_kerja', '<=', $selesai);
             })
@@ -369,9 +362,9 @@ class ProgramKerjaData extends Model
                                         ELSE 0
                                     END) AS "totalPekerjaanSelesai"
                                 '))
-            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+            ->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                 return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('program_kerja_data.batas_waktu', $mulai);
-            }, function ($query)  use ($mulai, $selesai) {
+            }, function ($query) use ($mulai, $selesai) {
                 return $query->whereDate('program_kerja_data.batas_waktu', '>=', $mulai)
                     ->whereDate('mulai_program_kerja', '<=', $selesai);
             })
@@ -385,7 +378,7 @@ class ProgramKerjaData extends Model
             'totalBiayaDigunakan' => $helper->formatRupiah($data->totalBiayaDigunakan),
             'totalBiayaDigunakanRaw' => $data->totalBiayaDigunakan,
             'totalPekerjaan' => $data->totalPekerjaan,
-            'totalPekerjaanSelesai' => $data->totalPekerjaanSelesai
+            'totalPekerjaanSelesai' => $data->totalPekerjaanSelesai,
         ]);
     }
 

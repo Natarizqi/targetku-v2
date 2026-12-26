@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PromosiProduk;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\PromosiProduk;
-
 class PromosiProdukThumbnail extends Component
 {
-
     public $promosiProdukId;
+
     public $loadingData = false;
 
     public function render()

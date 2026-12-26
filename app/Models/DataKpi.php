@@ -2,18 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-
 use App\Helpers\Helpers;
 use App\Models\Scopes\CheckInstansi;
 use App\Models\Scopes\CheckInstansiNullScope;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class DataKpi extends Model
 {
     use HasFactory;
 
-    protected $table = "data_kpi";
+    protected $table = 'data_kpi';
 
     protected $fillable = [
         'instansi_id',
@@ -25,14 +24,9 @@ class DataKpi extends Model
         'pembanding_id',
         'unit_pengukuran_id',
         'realisasi',
-        'skor_akhir'
+        'skor_akhir',
     ];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function booted()
     {
         static::addGlobalScope(new CheckInstansi);
@@ -64,7 +58,7 @@ class DataKpi extends Model
     {
         return $query->withCount([
             'programKerja as totalProgramKerja',
-            'programKerja as programKerjaSelesai' => function ($query) use ($now) {
+            'programKerja as programKerjaSelesai' => function ($query) {
                 return $query->where('status_pengerjaan', 'selesai')
                     ->where('status_program_kerja', 'aktif');
             },
@@ -83,7 +77,7 @@ class DataKpi extends Model
                     ->where('status_program_kerja', 'aktif')
                     ->whereDate('batas_waktu', '<', $now);
             },
-            'programKerja as programKerjaTidakAktif' => function ($query) use ($now) {
+            'programKerja as programKerjaTidakAktif' => function ($query) {
                 return $query->where('status_program_kerja', 'tidak');
             },
         ]);
@@ -152,7 +146,7 @@ class DataKpi extends Model
         return [
             'biayaDigunakan' => $biayaDigunakan,
             'biayaPekerjaan' => $help->formatRupiah($digunakan),
-            'totalBiaya' => $help->formatRupiah($biayaTotal)
+            'totalBiaya' => $help->formatRupiah($biayaTotal),
         ];
     }
 

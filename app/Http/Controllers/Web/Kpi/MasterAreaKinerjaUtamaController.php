@@ -2,37 +2,24 @@
 
 namespace App\Http\Controllers\Web\Kpi;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Kpi\MasterAreaKinerjaUtamaRequest;
+use App\Models\DataInstansi;
+use App\Models\MasterAreaKinerjaUtama;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\Kpi\MasterAreaKinerjaUtamaRequest;
-
-use App\Helpers\Helpers;
-
-use App\Models\MasterAreaKinerjaUtama;
-use App\Models\DataInstansi;
 
 class MasterAreaKinerjaUtamaController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
@@ -41,12 +28,6 @@ class MasterAreaKinerjaUtamaController extends Controller
         return view('contents.kpi.master.areaKinerjaUtama.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(MasterAreaKinerjaUtamaRequest $request)
     {
         $saveData = DB::transaction(fn () => MasterAreaKinerjaUtama::create([
@@ -56,19 +37,11 @@ class MasterAreaKinerjaUtamaController extends Controller
             'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other',
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Area Kinerja Utama Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Area Kinerja Utama Gagal ditambahkan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $areaKinerjaUtama = MasterAreaKinerjaUtama::find($id);
@@ -81,19 +54,12 @@ class MasterAreaKinerjaUtamaController extends Controller
             'namaAreaKinerjaUtama' => $areaKinerjaUtama->nama,
             'instansiId' => $areaKinerjaUtama->instansi_id,
             'jenisData' => $areaKinerjaUtama->jenis_data,
-            'tahun' => $areaKinerjaUtama->tahun
+            'tahun' => $areaKinerjaUtama->tahun,
         ];
 
         return $this->helpers->retunJson(200, 'Area Kinerja Utama ditemukan', $dataAreaKinerjaUtama);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(MasterAreaKinerjaUtamaRequest $request, $id)
     {
         $areaKinerjaUtama = MasterAreaKinerjaUtama::find($id);
@@ -108,19 +74,11 @@ class MasterAreaKinerjaUtamaController extends Controller
             'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other',
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Area Kinerja Utama Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Area Kinerja Utama Gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $areaKinerjaUtama = MasterAreaKinerjaUtama::where('id', $id)->withCount('dataKpi')->first();
@@ -140,12 +98,6 @@ class MasterAreaKinerjaUtamaController extends Controller
         return $response;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function listAreaKinerjaUtama(Request $request)
     {
         $userLogin = Auth::user();
@@ -156,16 +108,14 @@ class MasterAreaKinerjaUtamaController extends Controller
             ->when($userLogin->user_type == 'App\Models\DataInstansi', function ($query) use ($userLogin) {
                 return $query->where('instansi_id', $userLogin->user->instansi_id)
                     ->orWhere(function ($query) {
-                        $query->where('instansi_id', NULL)
+                        $query->where('instansi_id', null)
                             ->where('jenis_data', 'main');
                     });
             })
             ->paginate(15, ['*'], 'page', $request->get('page'));
 
-        $areaKinerjaUtama ?
-            $response = $this->helpers->retunJson(200, 'List Area Kinerja Utama ditemukan', $areaKinerjaUtama) :
-            $response = $this->helpers->retunJson(404, 'List Area Kinerja Utama tidak ditemukan');
-
-        return $response;
+        return $areaKinerjaUtama
+            ? $this->helpers->retunJson(200, 'List Area Kinerja Utama ditemukan', $areaKinerjaUtama)
+            : $this->helpers->retunJson(404, 'List Area Kinerja Utama tidak ditemukan');
     }
 }

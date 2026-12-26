@@ -2,31 +2,26 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Models\DataManajemen;
+use App\Models\ProgramKerjaData;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Validator;
-
-use App\Helpers\Helpers;
-use App\Models\ProgramKerjaData;
-use App\Models\ProgramKerjaPekerjaan;
-use App\Models\User;
-use App\Models\DataManajemen;
 
 class UsersController extends Controller
 {
     public $helpers;
+
     public $programKerjaData;
+
     public $programKerjaPekerjaan;
+
     public $user;
+
     public $dataManajemen;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->helpers = Helpers::instance();
@@ -77,11 +72,9 @@ class UsersController extends Controller
 
         $saveData = DB::transaction(fn () => $programKerjaData->user()->syncWithoutDetaching($request->get('usersProgramKerja')));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'User Manajemen Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'User Manajemen Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'User Manajemen Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'User Manajemen Gagal ditambahkan');
     }
 
     public function destroyUsers($id, $manajemen_id)

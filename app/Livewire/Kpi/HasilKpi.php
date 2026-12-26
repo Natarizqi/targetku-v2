@@ -9,6 +9,7 @@ use Livewire\Component;
 class HasilKpi extends Component
 {
     public $kpiId;
+
     public $updateData;
 
     public function render()

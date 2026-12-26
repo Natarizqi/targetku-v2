@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\User;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class MenuStoreRequest extends FormRequest
 {
@@ -42,7 +41,7 @@ class MenuStoreRequest extends FormRequest
             'namaMenu' => 'required|string',
             'menuSection' => 'required',
             'permissionList' => 'required_if:menuSection,0',
-            'urutanMenu' => 'numeric|nullable'
+            'urutanMenu' => 'numeric|nullable',
         ];
     }
 
@@ -59,12 +58,13 @@ class MenuStoreRequest extends FormRequest
             'permissionList.required' => 'Permission tidak boleh kosong',
             'permissionList.required_if' => 'Permission tidak boleh kosong',
             'namaMenu.string' => 'Nama Menu harus berupa string',
-            'urutanMenu.numeric' => 'Urutan Menu harus berupa angka'
+            'urutanMenu.numeric' => 'Urutan Menu harus berupa angka',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

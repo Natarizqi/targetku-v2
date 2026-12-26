@@ -2,50 +2,29 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Validator;
-
-use App\Http\Requests\Setting\PesanSistemRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Setting\PesanSistemRequest;
 use App\Models\SistemParameter;
+use Illuminate\Support\Facades\DB;
 
 class PesanSistemController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $pesanSistem = SistemParameter::where('kategori_parameter', 'pesan_sistem')->get();
         $namaPesan = $this->listJudulPesanSistem();
+
         return view('contents.setting.pesanSistem.index', compact('pesanSistem', 'namaPesan'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(PesanSistemRequest $request)
     {
         $saveData = DB::transaction(fn () => SistemParameter::updateOrCreate(
@@ -62,12 +41,6 @@ class PesanSistemController extends Controller
             : $this->helpers->retunJson(400, 'Pesan Sistem Gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $pesanSistem = SistemParameter::find($id);
@@ -79,18 +52,12 @@ class PesanSistemController extends Controller
         $pesanSistem = [
             'namaParameter' => $pesanSistem->nama_parameter,
             'kategoriParameter' => $pesanSistem->kategori_parameter,
-            'isi' => $pesanSistem->isi
+            'isi' => $pesanSistem->isi,
         ];
 
         return $this->helpers->retunJson(200, 'Pesan Sistem ditemukan', $pesanSistem);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $pesanSistem = SistemParameter::find($id);
@@ -102,19 +69,12 @@ class PesanSistemController extends Controller
         $pesanSistem = [
             'namaParameter' => $pesanSistem->nama_parameter,
             'kategoriParameter' => $pesanSistem->kategori_parameter,
-            'isi' => $pesanSistem->isi
+            'isi' => $pesanSistem->isi,
         ];
 
         return $this->helpers->retunJson(200, 'Pesan Sistem ditemukan', $pesanSistem);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(PesanSistemRequest $request, $id)
     {
         $pesanSistem = SistemParameter::find($id);
@@ -144,18 +104,20 @@ class PesanSistemController extends Controller
 
         return $this->helpers->retunJson(200, 'Pesan Sistem Berhasil dihapus');
     }
+
     public function listJudulPesanSistem()
     {
         $list = [
             [
                 'judul' => 'Pesan User Nonaktif',
-                'nama_parameter' => 'pesan_user_nonaktif'
+                'nama_parameter' => 'pesan_user_nonaktif',
             ],
             [
                 'judul' => 'Pengumuman Singkat',
-                'nama_parameter' => 'pengumuman_singkat'
-            ]
+                'nama_parameter' => 'pengumuman_singkat',
+            ],
         ];
+
         return $list;
     }
 }

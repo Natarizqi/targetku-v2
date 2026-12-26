@@ -2,20 +2,19 @@
 
 namespace App\Models;
 
+use App\Helpers\Helpers;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
-
-use App\Helpers\Helpers;
 
 class PanduanSistemFile extends Model
 {
-    public $pathLampiran = 'private/panduan-sistem/lampiran/';
-    public $pathLampiranTemp = 'private/panduan-sistem/lampiran/temp/';
-
-
     use HasFactory;
+
+    public $pathLampiran = 'private/panduan-sistem/lampiran/';
+
+    public $pathLampiranTemp = 'private/panduan-sistem/lampiran/temp/';
 
     protected $table = 'panduan_sistem_file';
 
@@ -23,24 +22,14 @@ class PanduanSistemFile extends Model
         'panduan_sistem_id',
         'nama_dokumen',
         'type_dokumen',
-        'ukuran_dokumen'
+        'ukuran_dokumen',
     ];
 
-    /**
-     * Relasi.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function premiumBonus()
     {
         return $this->belongsTo(PremiumBonus::class, 'panduan_sistem_id', 'id');
     }
 
-    /**
-     * Daftar Accessor.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getLampiranDownloadAttribute()
     {
         $location = $this->panduan_sistem_id;
@@ -48,7 +37,7 @@ class PanduanSistemFile extends Model
 
         $dokumenPath = $this->pathLampiran . $location . '/' . $filename;
 
-        if (!(Storage::exists($dokumenPath))) {
+        if (! (Storage::exists($dokumenPath))) {
             return null;
         }
 
@@ -71,19 +60,14 @@ class PanduanSistemFile extends Model
         return $createdAt;
     }
 
-    /**
-     * Daftar Query.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFileLampiranAll($location)
     {
         $filePath = $this->pathLampiran . '/' . $location;
 
-        if (!(Storage::exists($filePath))) {
+        if (! (Storage::exists($filePath))) {
             return [
                 'code' => 400,
-                'pesan' => 'File gagal dihapus'
+                'pesan' => 'File gagal dihapus',
             ];
         }
 
@@ -92,12 +76,12 @@ class PanduanSistemFile extends Model
         if ($hapusFile) {
             return [
                 'code' => 200,
-                'pesan' => 'File berhasil dihapus'
+                'pesan' => 'File berhasil dihapus',
             ];
         } else {
             return [
                 'code' => 400,
-                'pesan' => 'File gagal dihapus'
+                'pesan' => 'File gagal dihapus',
             ];
         }
     }

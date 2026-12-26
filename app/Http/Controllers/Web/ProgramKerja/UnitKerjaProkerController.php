@@ -2,35 +2,22 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\ProgramKerja\UnitKerjaProkerRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\UnitKerjaProkerRequest;
 use App\Models\MasterUnitKerja;
 use App\Models\ProgramKerjaData;
+use Illuminate\Support\Facades\DB;
 
 class UnitKerjaProkerController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($programKerjaId)
     {
         $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
@@ -38,12 +25,6 @@ class UnitKerjaProkerController extends Controller
         return view('contents.programKerja.unitKerja.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(UnitKerjaProkerRequest $request, $programKerjaId)
     {
         try {
@@ -63,12 +44,6 @@ class UnitKerjaProkerController extends Controller
         }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($programKerjaId, $id)
     {
         $returnKpi = [];
@@ -76,13 +51,6 @@ class UnitKerjaProkerController extends Controller
         return $this->helpers->retunJson(200, 'Unit Kerja ditemukan', $returnKpi);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(UnitKerjaProkerRequest $request, $programKerjaId, $id)
     {
         try {
@@ -101,12 +69,6 @@ class UnitKerjaProkerController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($programKerjaId, $id)
     {
         try {

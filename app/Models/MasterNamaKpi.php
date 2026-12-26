@@ -13,7 +13,7 @@ class MasterNamaKpi extends Model
 
     protected $fillable = [
         'nama',
-        'area_kinerja_utama_id'
+        'area_kinerja_utama_id',
     ];
 
     public function areaKinerjaUtama()

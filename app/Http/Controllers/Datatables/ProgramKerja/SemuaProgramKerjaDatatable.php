@@ -14,7 +14,7 @@ class SemuaProgramKerjaDatatable extends Controller
 
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function __invoke(Request $request)

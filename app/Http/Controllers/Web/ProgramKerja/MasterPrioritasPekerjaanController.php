@@ -2,36 +2,23 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProgramKerja\MasterPrioritasPekerjaanRequest;
+use App\Models\DataInstansi;
+use App\Models\MasterPrioritasPekerjaan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\ProgramKerja\MasterPrioritasPekerjaanRequest;
-
-use App\Helpers\Helpers;
-
-use App\Models\MasterPrioritasPekerjaan;
-use App\Models\DataInstansi;
 
 class MasterPrioritasPekerjaanController extends Controller
 {
     public $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
@@ -39,12 +26,6 @@ class MasterPrioritasPekerjaanController extends Controller
         return view('contents.programKerja.master.prioritasPekerjaan.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(MasterPrioritasPekerjaanRequest $request)
     {
         // Jika Login Sebagai Super Admin
@@ -59,19 +40,11 @@ class MasterPrioritasPekerjaanController extends Controller
             'nama' => $request->get('namaPrioritasPekerjaan'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Prioritas Pekerjaan Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Prioritas Pekerjaan Gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $prioritasPekerjaan = MasterPrioritasPekerjaan::find($id);
@@ -82,18 +55,12 @@ class MasterPrioritasPekerjaanController extends Controller
 
         $dataJenisPekerjaan = [
             'namaPrioritasPekerjaan' => $prioritasPekerjaan->nama,
-            'instansiId' => $prioritasPekerjaan->instansi_id
+            'instansiId' => $prioritasPekerjaan->instansi_id,
         ];
 
         return $this->helpers->retunJson(200, 'Prioritas Pekerjaan ditemukan', $dataJenisPekerjaan);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $prioritasPekerjaan = MasterPrioritasPekerjaan::find($id);
@@ -104,19 +71,12 @@ class MasterPrioritasPekerjaanController extends Controller
 
         $dataJenisPekerjaan = [
             'namaPrioritasPekerjaan' => $prioritasPekerjaan->nama,
-            'instansiId' => $prioritasPekerjaan->instansi_id
+            'instansiId' => $prioritasPekerjaan->instansi_id,
         ];
 
         return $this->helpers->retunJson(200, 'Prioritas Pekerjaan ditemukan', $dataJenisPekerjaan);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(MasterPrioritasPekerjaanRequest $request, $id)
     {
         // Jika Login Sebagai Super Admin
@@ -133,19 +93,11 @@ class MasterPrioritasPekerjaanController extends Controller
             'nama' => $request->get('namaPrioritasPekerjaan'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Prioritas Pekerjaan Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Prioritas Pekerjaan Gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $prioritasPekerjaan = MasterPrioritasPekerjaan::where('id', $id)->withCount('pekerjaanProker')->first();

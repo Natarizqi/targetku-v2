@@ -2,18 +2,18 @@
 
 namespace App\Models;
 
+use App\Helpers\Helpers;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
-use App\Helpers\Helpers;
-
 class PromosiProduk extends Model
 {
-    public $pathFile = 'private/promosi-produk/thumbnail/';
-    public $pathFileTemp = 'private/promosi-produk/thumbnail/temp/';
-
     use HasFactory;
+
+    public $pathFile = 'private/promosi-produk/thumbnail/';
+
+    public $pathFileTemp = 'private/promosi-produk/thumbnail/temp/';
 
     protected $table = 'promosi_produk';
 
@@ -22,20 +22,9 @@ class PromosiProduk extends Model
         'deskripsi',
         'nama_thumbnail',
         'type_thumbnail',
-        'ukuran_thumbnail'
+        'ukuran_thumbnail',
     ];
 
-    /**
-     * Relasi.
-     *
-     * @return \Illuminate\Http\Response
-     */
-
-    /**
-     * Daftar Accessor.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getFileDownloadAttribute()
     {
         $location = $this->id;
@@ -43,7 +32,7 @@ class PromosiProduk extends Model
 
         $filePath = $this->pathFile . '/' . $location . '/' . $filename;
 
-        if (!(Storage::exists($filePath))) {
+        if (! (Storage::exists($filePath))) {
             return null;
         }
 
@@ -63,26 +52,21 @@ class PromosiProduk extends Model
     {
         $helper = Helpers::instance();
 
-        if ($this->created_at == NULL) {
+        if ($this->created_at == null) {
             return '-';
         } else {
             return $helper->convertTanggal($this->created_at, 'd-m-Y');
         }
     }
 
-    /**
-     * Daftar Query.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFile($location, $filename)
     {
         $filePath = $this->pathFile . '/' . $location . '/' . $filename;
 
-        if (!(Storage::exists($filePath))) {
+        if (! (Storage::exists($filePath))) {
             return [
                 'code' => 200,
-                'pesan' => 'File gagal dihapus'
+                'pesan' => 'File gagal dihapus',
             ];
         }
 
@@ -91,12 +75,12 @@ class PromosiProduk extends Model
         if ($hapusFile) {
             return [
                 'code' => 200,
-                'pesan' => 'File berhasil dihapus'
+                'pesan' => 'File berhasil dihapus',
             ];
         } else {
             return [
                 'code' => 400,
-                'pesan' => 'File gagal dihapus'
+                'pesan' => 'File gagal dihapus',
             ];
         }
     }

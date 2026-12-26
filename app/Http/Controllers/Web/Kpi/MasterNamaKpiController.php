@@ -2,37 +2,24 @@
 
 namespace App\Http\Controllers\Web\Kpi;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Kpi\MasterNamaKpiRequest;
+use App\Models\MasterAreaKinerjaUtama;
+use App\Models\MasterNamaKpi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\Kpi\MasterNamaKpiRequest;
-
-use App\Helpers\Helpers;
-
-use App\Models\MasterNamaKpi;
-use App\Models\MasterAreaKinerjaUtama;
 
 class MasterNamaKpiController extends Controller
 {
     private $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($areaKinerjaUtama)
     {
         $data['areaKinerjaUtama'] = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
@@ -44,12 +31,6 @@ class MasterNamaKpiController extends Controller
         return view('contents.kpi.master.namaKpi.index', $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(MasterNamaKpiRequest $request, $areaKinerjaUtama)
     {
         $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
@@ -63,19 +44,11 @@ class MasterNamaKpiController extends Controller
             'nama' => $request->get('namaKpi'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data Nama KPI Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Data Nama KPI Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Data Nama KPI Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Data Nama KPI Gagal ditambahkan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($areaKinerjaUtama, $id)
     {
         $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
@@ -92,19 +65,12 @@ class MasterNamaKpiController extends Controller
 
         $dataNamaKpi = [
             'areaKinerjaUtamaId' => $namaKpi->area_kinerja_utama_id,
-            'namaKpi' => $namaKpi->nama
+            'namaKpi' => $namaKpi->nama,
         ];
 
         return $this->helpers->retunJson(200, 'Data Nama KPI ditemukan', $dataNamaKpi);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(MasterNamaKpiRequest $request, $areaKinerjaUtama, $id)
     {
         $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
@@ -123,19 +89,11 @@ class MasterNamaKpiController extends Controller
             'nama' => $request->get('namaKpi'),
         ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data Nama KPI Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Data Nama KPI Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Data Nama KPI Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Data Nama KPI Gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($areaKinerjaUtama, $id)
     {
         $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
@@ -163,12 +121,6 @@ class MasterNamaKpiController extends Controller
         return $response;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function listNamaKpi(Request $request, $areaKinerjaUtama)
     {
         $userLogin = Auth::user();
@@ -178,7 +130,7 @@ class MasterNamaKpiController extends Controller
                 return $query->whereHas('areaKinerjaUtama', function ($query) use ($userLogin) {
                     $query->where('instansi_id', $userLogin->user->instansi_id)
                         ->orWhere(function ($query) {
-                            $query->where('instansi_id', NULL)
+                            $query->where('instansi_id', null)
                                 ->where('jenis_data', 'main');
                         })
                         ->withoutGlobalScope('cekInstansi');
@@ -187,10 +139,8 @@ class MasterNamaKpiController extends Controller
             ->select('id', 'nama')
             ->get();
 
-        $namaKpi ?
-            $response = $this->helpers->retunJson(200, 'List Nama KPI ditemukan', $namaKpi) :
-            $response = $this->helpers->retunJson(404, 'List Nama KPI tidak ditemukan');
-
-        return $response;
+        return $namaKpi
+            ? $this->helpers->retunJson(200, 'List Nama KPI ditemukan', $namaKpi)
+            : $this->helpers->retunJson(404, 'List Nama KPI tidak ditemukan');
     }
 }

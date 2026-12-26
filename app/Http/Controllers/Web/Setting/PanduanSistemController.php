@@ -2,57 +2,41 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-
-use App\Http\Requests\Setting\PanduanSistemRequest;
-use App\Http\Requests\Setting\FileImageUpload;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Setting\FileImageUpload;
+use App\Http\Requests\Setting\PanduanSistemRequest;
 use App\Models\PanduanSistem;
 use App\Models\PanduanSistemFile;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PanduanSistemController extends Controller
 {
     public $pathFile = 'private/panduan-sistem/thumbnail/';
+
     public $pathFileTemp = 'private/panduan-sistem/thumbnail/temp/';
 
     public $helpers;
+
     public $panduanSistem;
+
     public $panduanSistemFile;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
         $this->panduanSistem = new PanduanSistem;
         $this->panduanSistemFile = new PanduanSistemFile;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.setting.panduanSistem.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(PanduanSistemRequest $request)
     {
         try {
@@ -61,7 +45,7 @@ class PanduanSistemController extends Controller
             // Save Data
             $saveData = PanduanSistem::create([
                 'judul' => $request->get('judul'),
-                'deskripsi' => $request->get('deskripsi')
+                'deskripsi' => $request->get('deskripsi'),
             ]);
 
             // Copy Semua File Dari Directory dan Simpan Ke Database
@@ -78,12 +62,6 @@ class PanduanSistemController extends Controller
         }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $panduanSistem = PanduanSistem::where('id', $id)
@@ -95,19 +73,12 @@ class PanduanSistemController extends Controller
 
         $dataPanduanSistem = [
             'judul' => $panduanSistem->judul,
-            'deskripsi' => $panduanSistem->deskripsi
+            'deskripsi' => $panduanSistem->deskripsi,
         ];
 
         return $this->helpers->retunJson(200, 'Data Panduan Sistem ditemukan', $dataPanduanSistem);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(PanduanSistemRequest $request, $id)
     {
         $data = PanduanSistem::find($id);
@@ -119,7 +90,7 @@ class PanduanSistemController extends Controller
             $saveData = $data->update([
                 'judul' => $request->get('judul'),
                 'deskripsi' => $request->get('deskripsi'),
-                'unggulan' => $request->get('unggulanType')
+                'unggulan' => $request->get('unggulanType'),
             ]);
 
             // Copy Semua File Dari Directory dan Simpan Ke Database
@@ -136,12 +107,6 @@ class PanduanSistemController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $panduanSistem = PanduanSistem::with('lampiranFile')->find($id);
@@ -165,12 +130,6 @@ class PanduanSistemController extends Controller
         return $this->helpers->retunJson(200, 'Data Panduan Sistem Berhasil dihapus');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function uploadFile(FileImageUpload $request)
     {
         // Temp Folder
@@ -184,12 +143,6 @@ class PanduanSistemController extends Controller
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil diupload', ['filename' => $filename]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFile(Request $request)
     {
         $urlFile = $request->get('filename');
@@ -197,7 +150,7 @@ class PanduanSistemController extends Controller
 
         $folderFileTemp = $this->pathFileTemp . $folderFileTemp . '/' . $urlFile;
 
-        if (!(Storage::exists($folderFileTemp))) {
+        if (! (Storage::exists($folderFileTemp))) {
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
         }
 
@@ -210,19 +163,11 @@ class PanduanSistemController extends Controller
             Storage::deleteDirectory($this->pathFileTemp . $folderFileTemp);
         }
 
-        $hapusFolderTemp ?
-            $response = $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile]) :
-            $response = $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
-
-        return $response;
+        return $hapusFolderTemp
+            ? $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile])
+            : $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFileMain($panduanSistemId)
     {
         $itemModul = $panduanSistemId;
@@ -250,12 +195,6 @@ class PanduanSistemController extends Controller
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function showFileMain($filename)
     {
         // Cek DB
@@ -272,7 +211,7 @@ class PanduanSistemController extends Controller
 
             return response($file, 200)->header('Content-Type', 'image/jpeg');
         } else {
-            null;
+
         }
     }
 }

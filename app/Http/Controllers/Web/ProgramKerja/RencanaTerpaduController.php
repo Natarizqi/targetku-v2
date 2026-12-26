@@ -17,7 +17,7 @@ class RencanaTerpaduController extends Controller
 
     public function __construct(private readonly RencanaTerpaduService $service)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index(Request $request)

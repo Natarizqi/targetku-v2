@@ -19,8 +19,7 @@ class RencanaTerpaduService
     public function __construct(
         private readonly DataKpiService $kpiService,
         private readonly ProgramKerjaService $prokerService
-    ) {
-    }
+    ) {}
 
     /**
      * Ambil seluruh opsi dinamis untuk 3 blok berdasarkan Instansi & Tahun.

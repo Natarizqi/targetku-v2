@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\Setting;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PesanSistemRequest extends FormRequest
 {
@@ -39,7 +38,7 @@ class PesanSistemRequest extends FormRequest
     {
         return [
             'namaParameter' => 'required',
-            'isi' => 'required'
+            'isi' => 'required',
         ];
     }
 
@@ -52,12 +51,13 @@ class PesanSistemRequest extends FormRequest
     {
         return [
             'namaParameter.required' => 'Nama Pesan tidak boleh kosong',
-            'isi.required' => 'Isi Pesan tidak boleh kosong'
+            'isi.required' => 'Isi Pesan tidak boleh kosong',
         ];
     }
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

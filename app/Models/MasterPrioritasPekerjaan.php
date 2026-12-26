@@ -2,11 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-
 use App\Models\Scopes\CheckInstansi;
 use App\Models\Scopes\CheckInstansiNullScope;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class MasterPrioritasPekerjaan extends Model
 {
@@ -16,11 +15,6 @@ class MasterPrioritasPekerjaan extends Model
 
     protected $fillable = ['nama', 'warna', 'instansi_id'];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function booted()
     {
         static::addGlobalScope(new CheckInstansi);

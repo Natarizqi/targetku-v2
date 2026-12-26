@@ -23,7 +23,7 @@ class RegistrasiController extends Controller
 
     public function __construct(private readonly DataInstansiService $instansiService)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

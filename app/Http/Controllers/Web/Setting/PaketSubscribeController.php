@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Requests\Setting\PaketSubscribeRequest;
+use App\Models\DataInstansi;
 use App\Models\MasterSubscribe;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Validator;
 
 class PaketSubscribeController extends Controller
 {
@@ -16,18 +15,13 @@ class PaketSubscribeController extends Controller
 
     public function __construct()
     {
-        $this->helpers = new \App\Helpers\Helpers;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.setting.paketSubscribe.index', [
-            'instansi' => \App\Models\DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(['id', 'nama_instansi']),
+            'instansi' => DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(['id', 'nama_instansi']),
         ]);
     }
 
@@ -43,46 +37,24 @@ class PaketSubscribeController extends Controller
             : $this->helpers->retunJson(400, 'Paket Subscribe Gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $term = MasterSubscribe::find($id);
 
-        $term ?
-            $response = $this->helpers->retunJson(200, 'Paket Subscribe ditemukan', $term) :
-            $response = $this->helpers->retunJson(404, 'Paket Subscribe tidak ditemukan');
-        return $response;
+        return $term
+            ? $this->helpers->retunJson(200, 'Paket Subscribe ditemukan', $term)
+            : $this->helpers->retunJson(404, 'Paket Subscribe tidak ditemukan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $term = MasterSubscribe::find($id);
 
-        $term ?
-            $response = $this->helpers->retunJson(200, 'Paket Subscribe ditemukan', $term) :
-            $response = $this->helpers->retunJson(404, 'Paket Subscribe tidak ditemukan');
-
-        return $response;
+        return $term
+            ? $this->helpers->retunJson(200, 'Paket Subscribe ditemukan', $term)
+            : $this->helpers->retunJson(404, 'Paket Subscribe tidak ditemukan');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(PaketSubscribeRequest $request, $id)
     {
         $saveData = DB::transaction(fn () => MasterSubscribe::where('id', $id)->update([

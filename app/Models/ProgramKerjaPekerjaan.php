@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Scopes\CheckAksesPekerjaan;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class ProgramKerjaPekerjaan extends Model
 {
@@ -28,14 +28,9 @@ class ProgramKerjaPekerjaan extends Model
         'validator_id',
         'waktu_validasi',
         'forum_id',
-        'kpi_id'
+        'kpi_id',
     ];
 
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
     protected static function booted()
     {
         static::addGlobalScope(new CheckAksesPekerjaan);
@@ -76,6 +71,7 @@ class ProgramKerjaPekerjaan extends Model
             ? $this->status_pekerjaan
             : 'todo';
     }
+
     public function getStatusPekerjaanHumanAttribute()
     {
         return match ($this->status_pekerjaan) {
@@ -93,7 +89,7 @@ class ProgramKerjaPekerjaan extends Model
 
         return [
             'nonFormat' => $total,
-            'format' => "Rp " . number_format($total, 2, ',', '.')
+            'format' => 'Rp ' . number_format($total, 2, ',', '.'),
         ];
     }
 
@@ -103,7 +99,7 @@ class ProgramKerjaPekerjaan extends Model
 
         return [
             'nonFormat' => $total,
-            'format' => "Rp " . number_format($total, 2, ',', '.')
+            'format' => 'Rp ' . number_format($total, 2, ',', '.'),
         ];
     }
 

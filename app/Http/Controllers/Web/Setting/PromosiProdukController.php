@@ -2,54 +2,37 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Setting\FileImageUpload;
+use App\Http\Requests\Setting\PromosiProdukRequest;
+use App\Models\PromosiProduk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-use App\Http\Requests\Setting\PromosiProdukRequest;
-use App\Http\Requests\Setting\FileImageUpload;
-
-use App\Helpers\Helpers;
-
-use App\Models\PromosiProduk;
-
 class PromosiProdukController extends Controller
 {
     public $pathFile = 'private/promosi-produk/thumbnail/';
+
     public $pathFileTemp = 'private/promosi-produk/thumbnail/temp/';
 
     public $helpers;
+
     public $promosiProduk;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
         $this->promosiProduk = new PromosiProduk;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.setting.promosiProduk.index');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(PromosiProdukRequest $request)
     {
         $saveData = DB::transaction(function () use ($request) {
@@ -67,12 +50,6 @@ class PromosiProdukController extends Controller
             : $this->helpers->retunJson(400, 'Data Promosi Produk Gagal ditambahkan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $promosiProduk = PromosiProduk::where('id', $id)
@@ -84,19 +61,12 @@ class PromosiProdukController extends Controller
 
         $dataPromosiProduk = [
             'judul' => $promosiProduk->judul,
-            'deskripsi' => $promosiProduk->deskripsi
+            'deskripsi' => $promosiProduk->deskripsi,
         ];
 
         return $this->helpers->retunJson(200, 'Data Promosi Produk ditemukan', $dataPromosiProduk);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(PromosiProdukRequest $request, $id)
     {
         $data = PromosiProduk::find($id);
@@ -138,12 +108,6 @@ class PromosiProdukController extends Controller
         return $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil dihapus');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function uploadFile(FileImageUpload $request)
     {
         // Temp Folder
@@ -157,12 +121,6 @@ class PromosiProdukController extends Controller
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil diupload', ['filename' => $filename]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFile(Request $request)
     {
         $urlFile = $request->get('filename');
@@ -170,7 +128,7 @@ class PromosiProdukController extends Controller
 
         $folderFileTemp = $this->pathFileTemp . $folderFileTemp . '/' . $urlFile;
 
-        if (!(Storage::exists($folderFileTemp))) {
+        if (! (Storage::exists($folderFileTemp))) {
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
         }
 
@@ -183,19 +141,11 @@ class PromosiProdukController extends Controller
             Storage::deleteDirectory($this->pathFileTemp . $folderFileTemp);
         }
 
-        $hapusFolderTemp ?
-            $response = $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile]) :
-            $response = $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
-
-        return $response;
+        return $hapusFolderTemp
+            ? $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile])
+            : $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function hapusFileMain($promosiProdukId)
     {
         $itemModul = $promosiProdukId;
@@ -223,12 +173,6 @@ class PromosiProdukController extends Controller
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function showFileMain($filename)
     {
         // Cek DB
@@ -245,7 +189,7 @@ class PromosiProdukController extends Controller
 
             return response($file, 200)->header('Content-Type', 'image/jpeg');
         } else {
-            null;
+
         }
     }
 }

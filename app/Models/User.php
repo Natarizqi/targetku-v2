@@ -2,18 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -26,7 +25,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_aktif',
-        'type_web'
+        'type_web',
     ];
 
     /**
@@ -39,7 +38,7 @@ class User extends Authenticatable
         'remember_token',
         'type_web',
         'user_id',
-        'user_type'
+        'user_type',
     ];
 
     /**
@@ -61,11 +60,6 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    /**
-     * Daftar Query.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function checkPermissionUser($userId)
     {
         if (! Cache::has('check-user-permission_' . $userId)) {
@@ -116,7 +110,7 @@ class User extends Authenticatable
 
     public function canAccessRoute(string $routeName): bool
     {
-        if (! \Illuminate\Support\Facades\Route::has($routeName)) {
+        if (! Route::has($routeName)) {
             return false;
         }
 

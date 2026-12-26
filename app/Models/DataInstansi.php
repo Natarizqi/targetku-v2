@@ -4,15 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class DataInstansi extends Model
 {
-    public $pathLogo = 'public/instansi/logo/';
-
     use HasFactory;
-    protected $table = "data_instansi";
+
+    public string $pathLogo = 'public/instansi/logo/';
+
+    protected $table = 'data_instansi';
+
     protected $fillable = [
         'nama_instansi',
         'kode_instansi',
@@ -27,12 +28,16 @@ class DataInstansi extends Model
         'logo_instansi',
     ];
 
-    protected static function booted()
+    protected static function booted(): void
     {
         static::addGlobalScope('statusAktif', function ($builder) {
             $builder->where('status', 'Y');
         });
     }
+
+    // -------------------------------------------------------------------------
+    // Relasi
+    // -------------------------------------------------------------------------
 
     public function user()
     {
@@ -49,31 +54,6 @@ class DataInstansi extends Model
         return $this->hasMany(ProgramKerjaData::class, 'instansi_id', 'id');
     }
 
-    public function getGambarBase64AvaAttribute()
-    {
-        if (!Storage::exists($this->pathLogo . $this->logo_instansi)) {
-            return null;
-        }
-
-        $file = Storage::get($this->pathLogo . $this->logo_instansi);
-
-        if ($file) {
-            $gambarbase64 = base64_encode($file);
-
-            return $gambarbase64;
-        } else {
-            return null;
-        }
-    }
-
-    public function semuaInstansi()
-    {
-        return collect([
-            'daftarInstansi' => $this->take(6)->pluck('nama_instansi'),
-            'jumlahInstansi' => $this->count()
-        ]);
-    }
-
     public function paketSubscribe()
     {
         return $this->belongsTo(MasterSubscribe::class, 'subscribe_id', 'id');
@@ -82,5 +62,32 @@ class DataInstansi extends Model
     public function subscribeLogs()
     {
         return $this->hasMany(DataInstansiSubscribeLog::class, 'instansi_id', 'id')->latest('id');
+    }
+
+    // -------------------------------------------------------------------------
+    // Accessors
+    // -------------------------------------------------------------------------
+
+    public function getGambarBase64AvaAttribute(): ?string
+    {
+        if (! $this->logo_instansi || ! Storage::exists($this->pathLogo . $this->logo_instansi)) {
+            return null;
+        }
+
+        $file = Storage::get($this->pathLogo . $this->logo_instansi);
+
+        return $file ? base64_encode($file) : null;
+    }
+
+    // -------------------------------------------------------------------------
+    // Query Helpers
+    // -------------------------------------------------------------------------
+
+    public function semuaInstansi()
+    {
+        return collect([
+            'daftarInstansi' => $this->take(6)->pluck('nama_instansi'),
+            'jumlahInstansi' => $this->count(),
+        ]);
     }
 }

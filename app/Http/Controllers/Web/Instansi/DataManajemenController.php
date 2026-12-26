@@ -10,6 +10,7 @@ use App\Models\DataInstansi;
 use App\Models\DataManajemen;
 use App\Models\MasterUnitKerja;
 use App\Services\Instansi\DataManajemenService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +25,7 @@ class DataManajemenController extends Controller
 
     public function __construct(private readonly DataManajemenService $service)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index(Request $request)
@@ -81,7 +82,7 @@ class DataManajemenController extends Controller
             'instansiNama' => $instansi?->nama_instansi ?? '-',
             'paketNama' => $instansi?->paketSubscribe?->nama_paket,
             'expiredLabel' => $instansi?->expired_date
-                ? \Carbon\Carbon::parse($instansi->expired_date)->translatedFormat('d M Y')
+                ? Carbon::parse($instansi->expired_date)->translatedFormat('d M Y')
                 : null,
             'base64Foto' => $manajemen->foto_base64,
             'user' => $manajemen->user ? [

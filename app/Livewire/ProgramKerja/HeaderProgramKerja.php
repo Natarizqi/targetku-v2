@@ -10,6 +10,7 @@ use Livewire\Component;
 class HeaderProgramKerja extends Component
 {
     public $programKerjaId;
+
     public $updateData;
 
     public function render()

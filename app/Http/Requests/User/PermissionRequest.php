@@ -2,12 +2,11 @@
 
 namespace App\Http\Requests\User;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 
 class PermissionRequest extends FormRequest
 {
@@ -40,7 +39,7 @@ class PermissionRequest extends FormRequest
     {
         return [
             'namaPermission' => 'required|string',
-            'grupPermission' => 'required'
+            'grupPermission' => 'required',
         ];
     }
 
@@ -60,6 +59,7 @@ class PermissionRequest extends FormRequest
 
     /**
      * Get the error messages for the defined validation rules.*
+     *
      * @return array
      */
     protected function failedValidation(Validator $validator)

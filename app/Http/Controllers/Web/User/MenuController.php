@@ -17,7 +17,7 @@ class MenuController extends Controller
     public function __construct(private readonly MenuService $menuService)
     {
         $this->middleware(['auth']);
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

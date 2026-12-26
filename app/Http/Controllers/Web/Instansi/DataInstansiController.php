@@ -20,7 +20,7 @@ class DataInstansiController extends Controller
 
     public function __construct(private readonly DataInstansiService $service)
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function index()

@@ -16,7 +16,7 @@ class ForumInteraksiController extends Controller
 
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     public function joinForum($id)
