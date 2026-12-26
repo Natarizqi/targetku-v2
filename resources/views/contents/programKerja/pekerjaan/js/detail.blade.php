@@ -123,9 +123,15 @@ window.openDetailPekerjaanModal = async (pekerjaanId) => {
                     <div class="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="kt-badge kt-badge-xs kt-badge-light kt-badge-primary shrink-0">${esc(doc.type)}</span>
-                            <span class="font-medium text-foreground truncate" title="${esc(doc.nama)}">${esc(doc.nama)}</span>
+                            <div class="min-w-0">
+                                <div class="font-medium text-foreground truncate" title="${esc(doc.nama)}">${esc(doc.nama)}</div>
+                                <div class="text-[11px] text-muted-foreground tabular-nums">${esc(doc.ukuran || '')}</div>
+                            </div>
                         </div>
-                        <span class="text-muted-foreground shrink-0 tabular-nums">${esc(doc.ukuran || '')}</span>
+                        <a href="${esc(doc.download_url)}" class="kt-btn kt-btn-outline kt-btn-xs shrink-0" title="Unduh ${esc(doc.nama)}">
+                            <i class="ki-filled ki-file-down text-xs"></i>
+                            Unduh
+                        </a>
                     </div>
                 `)
                 .join('');

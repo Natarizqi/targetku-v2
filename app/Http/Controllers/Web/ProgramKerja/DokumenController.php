@@ -131,23 +131,17 @@ class DokumenController extends Controller
 
         $dokumenPendukungPath = $this->pathDokumenPendukung . $location . '/' . $filename;
 
-        if (!(Storage::exists($dokumenPendukungPath))) {
-            return $this->helpers->retunJson(400, 'Dokumen Pendukung gagal dihapus');
-        }
-
         try {
             DB::beginTransaction();
 
-            $dokumenPendukung->destroy($itemModul);
-            $hapusDokumenPendukung = Storage::delete($dokumenPendukungPath);
+            $dokumenPendukung->delete();
+            if (Storage::exists($dokumenPendukungPath)) {
+                Storage::delete($dokumenPendukungPath);
+            }
 
             DB::commit();
 
-            $hapusDokumenPendukung ?
-                $response = $this->helpers->retunJson(200, 'Dokumen Pendukung berhasil dihapus') :
-                $response = $this->helpers->retunJson(400, 'Dokumen Pendukung gagal dihapus');
-
-            return $response;
+            return $this->helpers->retunJson(200, 'Dokumen Pendukung berhasil dihapus');
         } catch (\Throwable $th) {
             DB::rollBack();
 

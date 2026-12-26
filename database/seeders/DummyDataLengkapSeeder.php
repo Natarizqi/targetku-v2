@@ -587,6 +587,10 @@ class DummyDataLengkapSeeder extends Seeder
                 ['pekerjaan_id' => $dp['pekerjaan_id'], 'nama_dokumen' => $dp['nama_dokumen']],
                 array_merge($dp, ['created_at' => $now, 'updated_at' => $now])
             );
+            $storagePath = 'private/programKerja/dokumen/' . $dp['pekerjaan_id'] . '/' . $dp['nama_dokumen'];
+            if (! \Illuminate\Support\Facades\Storage::exists($storagePath)) {
+                \Illuminate\Support\Facades\Storage::put($storagePath, "Dokumen contoh TargetKu v2: {$dp['nama_dokumen']}\n");
+            }
         }
 
         // Anggota pekerjaan (dummy tim per pekerjaan)

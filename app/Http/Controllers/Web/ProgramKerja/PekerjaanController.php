@@ -181,6 +181,7 @@ class PekerjaanController extends Controller
             'type' => strtoupper((string) ($doc->type_dokumen ?? 'FILE')),
             'ukuran' => $doc->ukuran_dokumen_human,
             'created_at' => $doc->created_at_human,
+            'download_url' => route('program-kerja.dokumen.show', [$programKerjaId, $doc->id]),
         ])->values()->all();
 
         $anggotaIds = $pekerjaan->anggota->pluck('id')->all();
