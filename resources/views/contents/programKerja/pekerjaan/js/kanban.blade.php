@@ -70,10 +70,16 @@
             ? `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors text-left truncate max-w-full" title="Anggota: ${escapeHtml(anggotaList.join(', '))}"><i class="ki-filled ki-users text-[11px] shrink-0"></i><span class="truncate">${escapeHtml(anggotaList.slice(0, 2).join(', '))}${anggotaList.length > 2 ? ` <strong class="text-primary">+${anggotaList.length - 2}</strong>` : ''}</span></button>`
             : `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 hover:text-primary transition-colors italic w-fit"><i class="ki-filled ki-users text-[11px]"></i><span>Tambah anggota...</span></button>`;
 
+        const kpiBlock = item.kpi
+            ? (item.kpi_url
+                ? `<a href="${escapeHtml(item.kpi_url)}" class="text-[11px] text-primary/90 hover:text-primary hover:underline truncate block" title="Buka Detail KPI: ${escapeHtml(item.kpi)}"><i class="ki-filled ki-chart-line-up text-[10px] me-1"></i>${escapeHtml(item.kpi)}</a>`
+                : `<div class="text-[11px] text-primary/90 truncate" title="${escapeHtml(item.kpi)}"><i class="ki-filled ki-chart-line-up text-[10px] me-1"></i>${escapeHtml(item.kpi)}</div>`)
+            : '';
+
         card.innerHTML = `
             <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
-            <div class="text-sm font-medium text-foreground leading-snug">${escapeHtml(item.judul)}</div>
-            ${item.kpi ? `<div class="text-[11px] text-primary/90 truncate" title="${escapeHtml(item.kpi)}"><i class="ki-filled ki-chart-line-up text-[10px] me-1"></i>${escapeHtml(item.kpi)}</div>` : ''}
+            <button type="button" onclick="openDetailPekerjaanModal(${item.id})" class="text-left text-sm font-medium text-foreground hover:text-primary transition-colors leading-snug">${escapeHtml(item.judul)}</button>
+            ${kpiBlock}
             <div class="flex flex-col gap-1 text-xs text-secondary-foreground pt-1 border-t border-border/60">
                 <div class="flex items-center justify-between gap-2">
                     <span class="truncate"><i class="ki-filled ki-user text-[11px] me-1 text-muted-foreground"></i>${escapeHtml(item.leader)}</span>
@@ -88,6 +94,9 @@
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
                 <div class="flex items-center gap-1">${statusBtn}${validateBtn}</div>
                 <div class="inline-flex items-center gap-0.5 shrink-0">
+                    <button type="button" onclick="openDetailPekerjaanModal(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Lihat Detail">
+                        <i class="ki-filled ki-eye text-xs"></i>
+                    </button>
                     <button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Kelola Anggota">
                         <i class="ki-filled ki-users text-xs"></i>
                     </button>

@@ -141,22 +141,73 @@ class PekerjaanController extends Controller
      */
     public function show($programKerjaId, $id)
     {
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $id)
+            ->with(['prioritas', 'jenisPekerjaan', 'leader', 'kpiPekerjaan.namaKpi', 'anggota', 'filePendukung'])
+            ->first();
 
         if ($pekerjaan == null) {
             return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
         }
 
+        $now = date('Y-m-d');
+        $status = $pekerjaan->status_pekerjaan ?: 'todo';
+        $statusLabels = [
+            'todo' => 'Daftar Tunggu',
+            'doing' => 'Sedang Dikerjakan',
+            'done' => 'Selesai',
+            'pending' => 'Ditunda',
+        ];
+        $isLate = $status !== 'done' && $pekerjaan->batas_waktu && $pekerjaan->batas_waktu < $now;
+
+        $anggaran = (float) ($pekerjaan->anggaran ?? 0);
+        $biaya = (float) ($pekerjaan->biaya ?? 0);
+        $biayaPct = $anggaran > 0 ? min(100, round(($biaya / $anggaran) * 100)) : 0;
+
+        $kpi = null;
+        if ($pekerjaan->kpiPekerjaan) {
+            $kpiModel = $pekerjaan->kpiPekerjaan;
+            $kpi = [
+                'id' => $kpiModel->id,
+                'nama' => $kpiModel->namaKpi ? $kpiModel->namaKpi->nama : $kpiModel->nama,
+                'tahun' => $kpiModel->tahun,
+                'detail_url' => route('data-kpi.detail.index', $kpiModel->id),
+            ];
+        }
+
+        $dokumen = $pekerjaan->filePendukung->map(fn ($doc) => [
+            'id' => $doc->id,
+            'nama' => $doc->nama_dokumen,
+            'type' => strtoupper((string) ($doc->type_dokumen ?? 'FILE')),
+            'ukuran' => $doc->ukuran_dokumen_human,
+            'created_at' => $doc->created_at_human,
+        ])->values()->all();
+
         $pekerjaanData = [
+            'id' => $pekerjaan->id,
             'judul' => $pekerjaan->judul,
             'catatan' => $pekerjaan->catatan,
-            'batasWaktu' => $pekerjaan->batasWaktuHuman,
-            'prioritas' => $pekerjaan->prioritas->nama,
-            'jenisPekerjaan' => $pekerjaan->jenisPekerjaan->nama,
-            'biaya' => $pekerjaan->biaya,
-            'statusPengerjaan' => $pekerjaan->statusPengerjaanHuman,
-            'leaderId' => $pekerjaan->leader_id,
-            'leader' => $pekerjaan->leader->nama_lengkap ?? 'Pimpinan Pekerjaan',
+            'batas_waktu_human' => $pekerjaan->batas_waktu ? date('d M Y', strtotime($pekerjaan->batas_waktu)) : '-',
+            'is_late' => $isLate,
+            'prioritas' => $pekerjaan->prioritas?->nama ?? '-',
+            'jenis_pekerjaan' => $pekerjaan->jenisPekerjaan?->nama ?? '-',
+            'anggaran' => $anggaran,
+            'anggaran_human' => $this->helpers->formatRupiah($anggaran),
+            'biaya' => $biaya,
+            'biaya_human' => $this->helpers->formatRupiah($biaya),
+            'biaya_pct' => $biayaPct,
+            'status' => $status,
+            'status_label' => $statusLabels[$status] ?? 'Daftar Tunggu',
+            'status_validasi' => $pekerjaan->status_validasi ?? 'N',
+            'waktu_validasi' => $pekerjaan->waktu_validasi ? date('d M Y H:i', strtotime($pekerjaan->waktu_validasi)) : null,
+            'leader_id' => $pekerjaan->leader_id,
+            'leader' => $pekerjaan->leader?->nama_lengkap ?? '-',
+            'anggota' => $pekerjaan->anggota->pluck('nama_anggota')->values()->all(),
+            'kpi' => $kpi,
+            'dokumen' => $dokumen,
+            'forum_url' => ($pekerjaan->forum_id && \Illuminate\Support\Facades\Route::has('forum-interaksi.join-forum'))
+                ? route('forum-interaksi.join-forum', $pekerjaan->forum_id)
+                : null,
         ];
 
         return $this->helpers->retunJson(200, 'Pekerjaan ditemukan', $pekerjaanData);
@@ -429,6 +480,7 @@ class PekerjaanController extends Controller
                     'anggota' => $p->anggota->pluck('nama_anggota')->values()->all(),
                     'prioritas' => $p->prioritas?->nama ?? '-',
                     'kpi' => $kpiName,
+                    'kpi_url' => $p->kpiPekerjaan ? route('data-kpi.detail.index', $p->kpiPekerjaan->id) : null,
                     'anggaran' => (float) ($p->anggaran ?? 0),
                     'biaya' => $p->biaya !== null ? (float) $p->biaya : null,
                     'biaya_human' => $this->helpers->formatRupiah($p->biaya ?? 0),

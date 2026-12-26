@@ -124,6 +124,7 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
             Route::get('/', [PekerjaanController::class, 'index'])->name('program-kerja.pekerjaan.index');
             Route::get('kanban-data', [PekerjaanController::class, 'kanbanData'])->name('program-kerja.pekerjaan.kanban-data');
             Route::post('store', [PekerjaanController::class, 'store'])->name('program-kerja.pekerjaan.store');
+            Route::get('{id}/show', [PekerjaanController::class, 'show'])->name('program-kerja.pekerjaan.show');
             Route::get('{id}/edit', [PekerjaanController::class, 'edit'])->name('program-kerja.pekerjaan.edit');
             Route::put('{id}/update', [PekerjaanController::class, 'update'])->name('program-kerja.pekerjaan.update');
             Route::patch('{id}/status', [PekerjaanController::class, 'updateStatus'])->name('program-kerja.pekerjaan.update-status');

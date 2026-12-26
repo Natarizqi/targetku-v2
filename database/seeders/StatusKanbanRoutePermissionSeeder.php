@@ -28,6 +28,11 @@ class StatusKanbanRoutePermissionSeeder extends Seeder
                 'permissions' => ['Halaman Pekerjaan'],
             ],
             [
+                'route' => 'program-kerja.pekerjaan.show',
+                'keterangan' => 'Detail Pekerjaan Program Kerja',
+                'permissions' => ['Halaman Pekerjaan'],
+            ],
+            [
                 'route' => 'program-kerja.list-kategori.show',
                 'keterangan' => 'Daftar Kategori Program Kerja',
                 'permissions' => ['Halaman Program Kerja'],

@@ -12,7 +12,8 @@ class PekerjaanDatatable extends Controller
     public function __invoke(Request $request, $programKerjaId)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
-            ->with(['prioritas', 'jenisPekerjaan', 'leader', 'kpiPekerjaan', 'anggota'])
+            ->with(['prioritas', 'jenisPekerjaan', 'leader', 'kpiPekerjaan.namaKpi', 'anggota'])
+            ->withCount('filePendukung')
             ->when($request->filled('statusPekerjaan'), fn ($q) => $q->where('status_pekerjaan', $request->input('statusPekerjaan')))
             ->when($request->filled('prioritasId'), fn ($q) => $q->where('prioritas_id', $request->input('prioritasId')));
 
@@ -21,11 +22,9 @@ class PekerjaanDatatable extends Controller
             ->addColumn('batasWaktu', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.batasWaktu', compact('pekerjaan')))
             ->addColumn('leaderPekerjaan', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.leaderAnggota', compact('pekerjaan')))
             ->addColumn('biaya', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.biaya', compact('pekerjaan')))
-            ->addColumn('statusPekerjaan', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.statusPekerjaan', compact('pekerjaan')))
-            ->addColumn('prioritasPekerjaan', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.prioritas', compact('pekerjaan')))
+            ->addColumn('statusValidasi', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.statusValidasi', compact('pekerjaan')))
             ->addColumn('action', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.action', compact('pekerjaan')))
-            ->addColumn('validasi', fn ($pekerjaan) => view('contents.programKerja.pekerjaan.customColumn.validasi', compact('pekerjaan')))
-            ->rawColumns(['namaPekerjaan', 'batasWaktu', 'leaderPekerjaan', 'biaya', 'statusPekerjaan', 'prioritasPekerjaan', 'action', 'validasi'])
+            ->rawColumns(['namaPekerjaan', 'batasWaktu', 'leaderPekerjaan', 'biaya', 'statusValidasi', 'action'])
             ->toJson();
     }
 }

@@ -71,13 +71,11 @@
             <x-slot:thead>
                 <tr>
                     <th>Pekerjaan</th>
-                    <th>Batas Waktu</th>
                     <th>Leader &amp; Tim</th>
-                    <th>Anggaran &amp; Biaya</th>
-                    <th>Prioritas</th>
-                    <th>Status</th>
-                    <th>Validasi</th>
-                    <th class="w-[175px]">Aksi</th>
+                    <th>Batas Waktu</th>
+                    <th>Realisasi Biaya</th>
+                    <th>Status &amp; Validasi</th>
+                    <th class="w-[110px]">Aksi</th>
                 </tr>
             </x-slot:thead>
         </x-datatable-card>
@@ -87,6 +85,7 @@
     @include('contents.programKerja.pekerjaan.partials.kanban')
 
     @include('contents.programKerja.pekerjaan.modals.form')
+    @include('contents.programKerja.pekerjaan.modals.detail')
     @include('contents.programKerja.pekerjaan.modals.anggota')
     @include('contents.programKerja.pekerjaan.modals.biaya')
     @include('contents.programKerja.pekerjaan.modals.dokumen')
@@ -98,6 +97,7 @@
     @include('contents.programKerja.pekerjaan.js.status')
     @include('contents.programKerja.pekerjaan.js.kanban')
     @include('contents.programKerja.pekerjaan.js.crud')
+    @include('contents.programKerja.pekerjaan.js.detail')
     @include('contents.programKerja.pekerjaan.js.anggota')
     @include('contents.programKerja.pekerjaan.js.biaya')
     @include('contents.programKerja.pekerjaan.js.dokumen')
