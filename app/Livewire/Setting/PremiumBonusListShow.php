@@ -2,52 +2,74 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PremiumBonus;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-
-use App\Models\PremiumBonus;
 
 class PremiumBonusListShow extends Component
 {
     use WithPagination;
 
+    public $search = '';
 
-    public $search = null;
+    public $filter = 'semua';
+
     public $mode = 'list';
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function setFilter(string $filter): void
+    {
+        $this->filter = in_array($filter, ['semua', 'unggulan'], true) ? $filter : 'semua';
+        $this->resetPage();
+    }
 
     public function render()
     {
-        $search = $this->search;
+        $search = trim((string) $this->search);
         $mode = $this->mode;
+        $paginate = $mode === 'list' ? 9 : 3;
 
-        if ($mode == 'list') {
-            $paginate = 10;
-        } else {
-            $paginate = 3;
-        }
-
-        $data['premiumBonus'] = PremiumBonus::query()
-            ->when($search, function ($query) use ($search) {
-                return $query->where(function ($query) use ($search) {
-                    return $query->where('judul', 'like', '%' . $search . '%');
+        $baseQuery = PremiumBonus::with('lampiranFile')
+            ->withCount('lampiranFile')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('judul', 'like', '%' . $search . '%')
+                        ->orWhere('deskripsi', 'like', '%' . $search . '%');
                 });
             })
-            ->when($mode == 'homepage', function ($query) {
-                return $query->where('unggulan', 'ya');
-            })
-            ->orderBy('created_at', 'asc')
-            ->paginate($paginate);
+            ->when($mode === 'homepage' || $this->filter === 'unggulan', fn ($q) => $q->where('unggulan', 'ya'))
+            ->orderByRaw("CASE WHEN unggulan = 'ya' THEN 0 ELSE 1 END")
+            ->orderBy('id', 'asc');
 
-        $data['mode'] = $this->mode;
+        $premiumBonus = $baseQuery->paginate($paginate);
+
+        $featured = ($mode === 'list' && $search === '' && $this->filter === 'semua' && $premiumBonus->currentPage() === 1)
+            ? $premiumBonus->first(fn ($b) => $b->unggulan === 'ya') ?? $premiumBonus->first()
+            : null;
+
+        $totalSemua = PremiumBonus::count();
+        $totalUnggulan = PremiumBonus::where('unggulan', 'ya')->count();
+
         $this->dispatch('tampilkanDataPremiumBonus');
 
-        return view('livewire.setting.premium-bonus-list-show', $data);
+        return view('livewire.setting.premium-bonus-list-show', [
+            'premiumBonus' => $premiumBonus,
+            'featured' => $featured,
+            'totalSemua' => $totalSemua,
+            'totalUnggulan' => $totalUnggulan,
+            'mode' => $mode,
+        ]);
     }
 
     #[On('cariData')]
-    public function cariData($dataFilter)
+    public function cariData($dataFilter): void
     {
-        $this->search = $dataFilter['search'];
+        $this->search = $dataFilter['search'] ?? '';
+        $this->resetPage();
     }
 }

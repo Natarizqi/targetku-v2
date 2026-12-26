@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Promosi Produk')
+@section('title', 'Promosi Produk')
 
 @section('content')
     <x-page-header title="Promosi Produk"
-                   subtitle="Penawaran produk dan layanan terbaru dari Jaya Institute Indonesia">
+                   subtitle="Program pendampingan, pelatihan, dan penawaran layanan resmi dari Jaya Institute Indonesia">
         @if(auth()->user()?->canAccessRoute('promosi-produk.index'))
             <x-slot:actions>
                 <a href="{{ route('promosi-produk.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
@@ -17,11 +17,11 @@
 
     @livewire('setting.promosi-produk-list-show', ['mode' => 'list'])
 
-    <x-modal id="modal_detail_promosi" title="Detail Promosi Produk" size="max-w-xl">
+    <x-modal id="modal_detail_promosi" title="Detail Program & Promosi" size="max-w-[620px]">
         @livewire('setting.detail-promosi-produk')
-        <div class="flex justify-end pt-4 mt-4 border-t border-border">
+        <x-slot:footer>
             <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Tutup</button>
-        </div>
+        </x-slot:footer>
     </x-modal>
 @endsection
 

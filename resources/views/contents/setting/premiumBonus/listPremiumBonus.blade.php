@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Premium Bonus')
+@section('title', 'Premium Bonus')
 
 @section('content')
     <x-page-header title="Premium Bonus"
-                   subtitle="Akses materi eksklusif, template, dan bonus pendukung untuk pengguna terdaftar">
+                   subtitle="Koleksi template kerja, e-book, dan checklist eksklusif yang siap diunduh oleh tim Anda">
         @if(auth()->user()?->canAccessRoute('premium-bonus.index'))
             <x-slot:actions>
                 <a href="{{ route('premium-bonus.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
@@ -17,11 +17,11 @@
 
     @livewire('setting.premium-bonus-list-show', ['mode' => 'list'])
 
-    <x-modal id="modal_detail_bonus" title="Detail Premium Bonus" size="max-w-xl">
+    <x-modal id="modal_detail_bonus" title="Detail Premium Bonus" size="max-w-[620px]">
         @livewire('setting.detail-premium-bonus')
-        <div class="flex justify-end pt-4 mt-4 border-t border-border">
+        <x-slot:footer>
             <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Tutup</button>
-        </div>
+        </x-slot:footer>
     </x-modal>
 @endsection
 
