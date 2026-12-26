@@ -19,26 +19,14 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- Filter Periode --}}
-    <div class="kt-card p-4 mb-5">
-        <form method="GET" action="{{ route('program-kerja.laporan-by-manajemen.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
-            <div class="flex-1 max-w-sm">
-                <label class="kt-form-label" for="filter_tanggal_monev">Periode Tanggal (dd/mm/yyyy - dd/mm/yyyy)</label>
-                <input type="text"
-                       id="filter_tanggal_monev"
-                       name="tanggal"
-                       value="{{ $tanggal }}"
-                       class="kt-input w-full tabular-nums"
-                       placeholder="01/01/2026 - 31/12/2026" />
-            </div>
-            <button type="submit" class="kt-btn kt-btn-primary kt-btn-sm">
-                <i class="ki-filled ki-filter text-sm"></i>
-                Terapkan Periode
-            </button>
-        </form>
-    </div>
+    @include('contents.programKerja.laporan.partials.tabs', ['activeTab' => 'monev'])
+    @include('contents.programKerja.laporan.partials.date-range-filter', [
+        'action' => route('program-kerja.laporan-by-manajemen.index'),
+        'tanggal' => $tanggal,
+        'startDate' => $startDate,
+        'endDate' => $endDate,
+    ])
 
-    {{-- Ringkasan Sorotan --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         <x-stat-card label="Proker Terbanyak"
                      :value="($prokerTerbanyak->totalLeaderProgramKerja ?? 0) . ' Proker'"
@@ -55,8 +43,11 @@
                      :meta="$pekerjaanTerlambatTerbanyak->nama_lengkap ?? 'Belum ada data'" />
     </div>
 
-    {{-- Daftar Detail Per Manajemen --}}
     <x-card title="Rincian Capaian Per Manajemen" subtitle="Periode {{ $tanggal }}">
         @livewire('program-kerja.laporan-by-manajemen', ['filterTanggal' => $tanggal])
     </x-card>
 @endsection
+
+@push('scripts')
+    @include('contents.programKerja.laporan.js.dateFilter')
+@endpush

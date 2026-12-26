@@ -19,26 +19,14 @@
         </x-slot:actions>
     </x-page-header>
 
-    {{-- Filter Periode --}}
-    <div class="kt-card p-4 mb-5">
-        <form method="GET" action="{{ route('program-kerja.laporan-by-program-kerja.index') }}" class="flex flex-col sm:flex-row sm:items-end gap-3">
-            <div class="flex-1 max-w-sm">
-                <label class="kt-form-label" for="filter_tanggal_proker">Periode Tanggal (dd/mm/yyyy - dd/mm/yyyy)</label>
-                <input type="text"
-                       id="filter_tanggal_proker"
-                       name="tanggal"
-                       value="{{ $tanggal }}"
-                       class="kt-input w-full tabular-nums"
-                       placeholder="01/01/2026 - 31/12/2026" />
-            </div>
-            <button type="submit" class="kt-btn kt-btn-primary kt-btn-sm">
-                <i class="ki-filled ki-filter text-sm"></i>
-                Terapkan Periode
-            </button>
-        </form>
-    </div>
+    @include('contents.programKerja.laporan.partials.tabs', ['activeTab' => 'program-kerja'])
+    @include('contents.programKerja.laporan.partials.date-range-filter', [
+        'action' => route('program-kerja.laporan-by-program-kerja.index'),
+        'tanggal' => $tanggal,
+        'startDate' => $startDate,
+        'endDate' => $endDate,
+    ])
 
-    {{-- KPI Summary --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         <x-stat-card label="Total Program Kerja"
                      :value="$rangkumanProgramKerja['totalProgramKerja'] ?? 0"
@@ -55,7 +43,6 @@
                      :meta="'Tercepat ' . ($waktuSemuaProgramKerja['palingCepat'] ?? 0) . ' hr · Terlama ' . ($waktuSemuaProgramKerja['terlama'] ?? 0) . ' hr'" />
     </div>
 
-    {{-- Distribusi Bulanan --}}
     @php
         $bulanMap = [
             'Jan' => (int) ($prokerByMulaiPerBulan->Januari ?? 0),
@@ -87,14 +74,13 @@
         </div>
     </x-card>
 
-    {{-- DataTable --}}
     <x-datatable-card title="Daftar Laporan Program Kerja" table-id="laporan-program-kerja-table">
         <x-slot:thead>
             <tr>
                 <th>Program Kerja</th>
                 <th>Waktu</th>
                 <th>KPI Terkait</th>
-                <th>Anggaran & Realisasi</th>
+                <th>Anggaran &amp; Realisasi</th>
                 <th>Progres Pekerjaan</th>
             </tr>
         </x-slot:thead>
@@ -102,28 +88,6 @@
 @endsection
 
 @push('scripts')
-<script>
-    $(function () {
-        $('#laporan-program-kerja-table').DataTable({
-            processing: true,
-            serverSide: true,
-            language: App.dataTableLanguage,
-            ajax: {
-                url: "{{ route('program-kerja.laporan-program-kerja.datatable') }}",
-                type: 'POST',
-                headers: { 'X-CSRF-TOKEN': App.csrfToken() },
-                data: function (d) {
-                    d.filterBatasWaktu = $('#filter_tanggal_proker').val();
-                }
-            },
-            columns: [
-                { data: 'namaProgramKerja', name: 'nama_program_kerja' },
-                { data: 'batasWaktu', name: 'batas_waktu' },
-                { data: 'dataKpi', name: 'dataKpi', orderable: false, searchable: false },
-                { data: 'biaya', name: 'biaya', orderable: false, searchable: false },
-                { data: 'pekerjaanProker', name: 'pekerjaanProker', orderable: false, searchable: false }
-            ]
-        });
-    });
-</script>
+    @include('contents.programKerja.laporan.js.dateFilter')
+    @include('contents.programKerja.laporan.js.laporanProgramKerja')
 @endpush
