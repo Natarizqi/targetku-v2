@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Web\ProgramKerja\MasterJenisPekerjaanController;
 use App\Http\Controllers\Web\ProgramKerja\MasterPrioritasPekerjaanController;
-use App\Http\Controllers\Web\ProgramKerja\MasterKategoriProgramKerjaController;
 
 use App\Http\Controllers\Web\ProgramKerja\SemuaProgramKerjaController;
 use App\Http\Controllers\Web\ProgramKerja\DokumenController;
@@ -12,7 +11,6 @@ use App\Http\Controllers\Web\ProgramKerja\LihatProgramKerjaController;
 use App\Http\Controllers\Web\ProgramKerja\PekerjaanController;
 use App\Http\Controllers\Web\ProgramKerja\PengaturanController;
 use App\Http\Controllers\Web\ProgramKerja\RencanaTerpaduController;
-use App\Http\Controllers\Web\ProgramKerja\UsersController;
 use App\Http\Controllers\Web\ProgramKerja\BiayaController;
 use App\Http\Controllers\Web\ProgramKerja\AnggotaPekerjaanController;
 use App\Http\Controllers\Web\ProgramKerja\KpiProkerController;
@@ -47,14 +45,6 @@ Route::middleware(['auth', 'checkpermission', 'checkuserexpired'])->group(functi
         Route::put('{id}/update', [MasterPrioritasPekerjaanController::class, 'update'])->name('prioritas-pekerjaan.update');
         Route::delete('{id}/destroy', [MasterPrioritasPekerjaanController::class, 'destroy'])->name('prioritas-pekerjaan.destroy');
     });
-
-    // Route::group(['prefix' => 'master-job-role'], function () {
-    //     Route::get('/', [MasterKategoriProgramKerjaController::class, 'index'])->name('kategori-program-kerja.index');
-    //     Route::post('store', [MasterKategoriProgramKerjaController::class, 'store'])->name('kategori-program-kerja.store');
-    //     Route::get('{id}/edit', [MasterKategoriProgramKerjaController::class, 'edit'])->name('kategori-program-kerja.edit');
-    //     Route::put('{id}/update', [MasterKategoriProgramKerjaController::class, 'update'])->name('kategori-program-kerja.update');
-    //     Route::delete('{id}/destroy', [MasterKategoriProgramKerjaController::class, 'destroy'])->name('kategori-program-kerja.destroy');
-    // });
 });
 
 Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermission', 'checkuserexpired']], function () {
@@ -160,17 +150,6 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
             Route::get('edit', [PengaturanController::class, 'edit'])->name('program-kerja.pengaturan.edit');
             Route::post('store', [PengaturanController::class, 'store'])->name('program-kerja.pengaturan.store');
         });
-
-        // Users Program Kerja
-        // Route::group(['prefix' => 'users'], function () {
-        //     Route::get('/', [UsersController::class, 'index'])->name('program-kerja.users.index');
-
-        //     Route::group(['prefix' => 'pilihan'], function () {
-        //         Route::post('show', [UsersController::class, 'pilihanUsers'])->name('users-program-kerja.pilihan.show');
-        //         Route::post('store', [UsersController::class, 'storeUsers'])->name('users-program-kerja.pilihan.store');
-        //         Route::delete('{manajemen_id}/destroy', [UsersController::class, 'destroyUsers'])->name('users-program-kerja.pilihan.destroy');
-        //     });
-        // });
 
         // Anggota Pekerjaan (dikelola melalui modal per pekerjaan)
         Route::group(['prefix' => 'anggota-pekerjaan'], function () {

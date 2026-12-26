@@ -9,7 +9,6 @@ use App\Helpers\Helpers;
 use App\Http\Requests\ProgramKerja\UnitKerjaProkerRequest;
 
 use App\Models\MasterUnitKerja;
-use App\Models\ProgramKerjaData;
 
 class UnitKerjaProkerController extends Controller
 {
@@ -18,13 +17,6 @@ class UnitKerjaProkerController extends Controller
     public function __construct()
     {
         $this->helpers = Helpers::instance();
-    }
-
-    public function index($programKerjaId)
-    {
-        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
-
-        return view('contents.programKerja.unitKerja.index', $data);
     }
 
     public function store(UnitKerjaProkerRequest $request, $programKerjaId)

@@ -112,11 +112,6 @@ class DataManajemen extends Model
         return $this->hasMany(ProgramKerjaPekerjaan::class, 'leader_id', 'id');
     }
 
-    public function paketSubscribe()
-    {
-        return $this->belongsTo(MasterSubscribeManajemen::class, 'subscribe_id', 'id');
-    }
-
     public function hitungTotalProkerRingkasan($sort, $filterTanggal)
     {
         $mulai = $filterTanggal['mulai'];
