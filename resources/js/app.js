@@ -620,9 +620,13 @@ const openStatusMenu = (triggerEl, options, currentValue, onSelect) => {
         const isCurrent = String(opt.value) === String(currentValue);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `app-status-option${isCurrent ? ' is-active' : ''}`;
+        const toneCls = opt.tone === 'destructive' ? ' is-destructive' : '';
+        btn.className = `app-status-option${isCurrent ? ' is-active' : ''}${toneCls}`;
+        const leading = opt.icon
+            ? `<i class="${opt.icon} shrink-0"></i>`
+            : `<span class="app-status-dot" style="background-color:${opt.dot || '#64748B'}"></span>`;
         btn.innerHTML = `
-            <span class="app-status-dot" style="background-color:${opt.dot || '#64748B'}"></span>
+            ${leading}
             <span class="grow text-left">${escapeHtml(opt.label)}</span>
             ${isCurrent ? '<i class="ki-filled ki-check text-xs text-primary"></i>' : ''}
         `;

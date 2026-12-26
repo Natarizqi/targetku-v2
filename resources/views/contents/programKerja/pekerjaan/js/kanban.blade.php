@@ -54,7 +54,7 @@
             badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-destructive">Terlambat</span>`);
         }
         if (isLocked) {
-            badges.push(`<span class="app-validated-chip kt-badge kt-badge-xs kt-badge-light kt-badge-success"><span class="app-validated-chip-label"><i class="ki-filled ki-check-circle text-[10px]"></i><span>Tervalidasi</span></span><button type="button" onclick="confirmValidasiPekerjaan(${item.id}, true, ${safeTitleArg})" class="app-validated-chip-cancel" title="Batalkan validasi" aria-label="Batalkan validasi"><i class="ki-filled ki-cross text-[9px]"></i></button></span>`);
+            badges.push(`<button type="button" onclick="openValidasiMenu(this, ${item.id}, ${safeTitleArg})" class="app-status-pill kt-badge kt-badge-xs kt-badge-light kt-badge-success" title="Klik untuk ubah atau batalkan validasi"><i class="ki-filled ki-check-circle text-[10px]"></i><span>Tervalidasi</span><i class="ki-filled ki-down app-status-caret"></i></button>`);
         }
 
         const statusBtn = isLocked

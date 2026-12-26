@@ -122,4 +122,29 @@ window.confirmValidasiPekerjaan = (id, isCurrentlyValidated = false, judul = '')
         onConfirm: () => window.validasiPekerjaan(id),
     });
 };
+
+window.openValidasiMenu = (triggerEl, id, judul = '') => {
+    App.openStatusMenu(
+        triggerEl,
+        [
+            {
+                value: 'Y',
+                label: 'Tervalidasi',
+                icon: 'ki-filled ki-check-circle text-sm text-emerald-600 dark:text-emerald-400',
+            },
+            {
+                value: 'N',
+                label: 'Batalkan Validasi',
+                icon: 'ki-filled ki-cross-circle text-sm',
+                tone: 'destructive',
+            },
+        ],
+        'Y',
+        (nextVal) => {
+            if (nextVal === 'N') {
+                window.confirmValidasiPekerjaan(id, true, judul);
+            }
+        }
+    );
+};
 </script>

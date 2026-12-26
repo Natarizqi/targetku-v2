@@ -1,17 +1,12 @@
 @if($pekerjaan->status_validasi === 'Y')
-    <span class="app-validated-chip kt-badge kt-badge-sm kt-badge-light kt-badge-success">
-        <span class="app-validated-chip-label">
-            <i class="ki-filled ki-check-circle text-xs"></i>
-            <span>Tervalidasi</span>
-        </span>
-        <button type="button"
-                onclick="confirmValidasiPekerjaan({{ $pekerjaan->id }}, true, {{ json_encode($pekerjaan->judul ?? '') }})"
-                class="app-validated-chip-cancel"
-                title="Batalkan validasi pekerjaan ini"
-                aria-label="Batalkan validasi">
-            <i class="ki-filled ki-cross text-[10px]"></i>
-        </button>
-    </span>
+    <button type="button"
+            onclick="openValidasiMenu(this, {{ $pekerjaan->id }}, {{ json_encode($pekerjaan->judul ?? '') }})"
+            class="app-status-pill kt-badge kt-badge-sm kt-badge-light kt-badge-success"
+            title="Klik untuk ubah atau batalkan validasi">
+        <i class="ki-filled ki-check-circle text-xs"></i>
+        <span>Tervalidasi</span>
+        <i class="ki-filled ki-down app-status-caret"></i>
+    </button>
 @elseif($pekerjaan->status_pekerjaan === 'done')
     <button type="button"
             onclick="confirmValidasiPekerjaan({{ $pekerjaan->id }}, false, {{ json_encode($pekerjaan->judul ?? '') }})"
