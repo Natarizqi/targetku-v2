@@ -7,7 +7,7 @@
         $isAdmin = (auth()->user()->user_type ?? '') === 'App\Models\Admin';
     @endphp
 
-    <x-page-header title="Data KPI" subtitle="Kelola target indikator kinerja utama, bobot, skor pencapaian, dan ekspor laporan">
+    <x-page-header title="Data KPI" subtitle="Pantau target indikator kinerja utama, bobot, skor pencapaian, dan cakupan program kerja">
         <x-slot:actions>
             <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" onclick="exportKpi('excel')">
                 <i class="ki-filled ki-file-down text-sm"></i>
@@ -66,15 +66,12 @@
 
         <x-slot:thead>
             <tr>
-                <th>Nama KPI</th>
-                <th>Target</th>
+                <th>Indikator KPI</th>
+                <th>Target &amp; Realisasi</th>
                 <th>Bobot</th>
-                <th>Skor</th>
                 <th>Skor Akhir</th>
-                <th>Tahun</th>
-                <th>Instansi</th>
-                <th>Detail</th>
-                <th class="w-[100px]">Aksi</th>
+                <th>Program Kerja</th>
+                <th class="w-[145px]">Aksi</th>
             </tr>
         </x-slot:thead>
     </x-datatable-card>

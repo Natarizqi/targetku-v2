@@ -1,9 +1,10 @@
 <script>
 window.syncRangkumanKpi = () => {
     const instansi = document.getElementById('filter_kpi_instansi')?.value || 'null';
+    const areaKinerja = document.getElementById('filter_kpi_area')?.value || 'null';
     const tahun = document.getElementById('filter_kpi_tahun')?.value || '{{ date('Y') }}';
     if (window.Livewire) {
-        window.Livewire.dispatch('updateData', { data: { instansi, tahun } });
+        window.Livewire.dispatch('updateData', { data: { instansi, areaKinerja, tahun } });
     }
 };
 
@@ -22,11 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
             { data: 'namaKpi', name: 'nama' },
             { data: 'targetKpi', name: 'target', orderable: false, searchable: false },
             { data: 'bobotKpi', name: 'bobot', searchable: false },
-            { data: 'skorKpi', name: 'skor' },
-            { data: 'skorAkhirKpi', name: 'skor_akhir' },
-            { data: 'tahunKpi', name: 'tahun' },
-            { data: 'namaInstansi', name: 'namaInstansi', orderable: false, searchable: false },
-            { data: 'detailKpi', name: 'detailKpi', orderable: false, searchable: false },
+            { data: 'pencapaianKpi', name: 'skor_akhir', searchable: false },
+            { data: 'programKerjaKpi', name: 'totalProgramKerja', orderable: false, searchable: false },
             { data: 'action', name: 'action', orderable: false, searchable: false },
         ],
     });
