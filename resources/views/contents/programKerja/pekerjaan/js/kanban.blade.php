@@ -65,6 +65,11 @@
             ? `<button type="button" onclick="confirmValidasiPekerjaan(${item.id}, false, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5 h-6 px-2 text-[11px]" title="Validasi pekerjaan">Validasi</button>`
             : '';
 
+        const anggotaList = Array.isArray(item.anggota) ? item.anggota : [];
+        const anggotaSummary = anggotaList.length > 0
+            ? `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors text-left truncate max-w-full" title="Anggota: ${escapeHtml(anggotaList.join(', '))}"><i class="ki-filled ki-users text-[11px] shrink-0"></i><span class="truncate">${escapeHtml(anggotaList.slice(0, 2).join(', '))}${anggotaList.length > 2 ? ` <strong class="text-primary">+${anggotaList.length - 2}</strong>` : ''}</span></button>`
+            : `<button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="inline-flex items-center gap-1 text-[11px] text-muted-foreground/80 hover:text-primary transition-colors italic w-fit"><i class="ki-filled ki-users text-[11px]"></i><span>Tambah anggota...</span></button>`;
+
         card.innerHTML = `
             <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
             <div class="text-sm font-medium text-foreground leading-snug">${escapeHtml(item.judul)}</div>
@@ -74,6 +79,7 @@
                     <span class="truncate"><i class="ki-filled ki-user text-[11px] me-1 text-muted-foreground"></i>${escapeHtml(item.leader)}</span>
                     <span class="shrink-0 tabular-nums ${item.is_late ? 'text-destructive font-medium' : 'text-muted-foreground'}">${escapeHtml(item.batas_waktu)}</span>
                 </div>
+                ${anggotaSummary}
                 <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground tabular-nums">
                     <span>Realisasi: <strong class="text-foreground">${escapeHtml(item.biaya_human)}</strong></span>
                     <span>Pagu: ${escapeHtml(item.anggaran_human)}</span>
@@ -82,6 +88,9 @@
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
                 <div class="flex items-center gap-1">${statusBtn}${validateBtn}</div>
                 <div class="inline-flex items-center gap-0.5 shrink-0">
+                    <button type="button" onclick="openAnggotaPekerjaanModal(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Kelola Anggota">
+                        <i class="ki-filled ki-users text-xs"></i>
+                    </button>
                     <button type="button" onclick="editPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Ubah">
                         <i class="ki-filled ki-notepad-edit text-xs"></i>
                     </button>

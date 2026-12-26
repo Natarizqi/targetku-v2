@@ -9,6 +9,7 @@
             $tabs = [
                 ['label' => 'Ringkasan', 'route' => 'program-kerja.lihat.index', 'count' => null],
                 ['label' => 'Pekerjaan', 'route' => 'program-kerja.pekerjaan.index', 'count' => $totalPekerjaan],
+                ['label' => 'Anggota', 'route' => 'program-kerja.anggota.index', 'count' => (int) ($anggotaCount ?? 0)],
                 ['label' => 'Aktifitas', 'route' => 'program-kerja.aktifitas.index', 'count' => null],
                 ['label' => 'Anggaran', 'route' => 'program-kerja.biaya.index', 'count' => null],
                 ['label' => 'Dokumen', 'route' => 'program-kerja.dokumen.index', 'count' => (int) ($dokumenCount ?? 0)],

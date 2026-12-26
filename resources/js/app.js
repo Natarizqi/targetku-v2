@@ -73,6 +73,7 @@ const initEnhancedSelect = (el) => {
     if (el.closest('.dt-container, .dt-length')) return null;
 
     const isMultiple = el.multiple;
+    const allowCreate = el.getAttribute('data-tom-create') === 'true';
     const firstEmpty = Array.from(el.options).find((o) => o.value === '');
     const placeholder =
         el.getAttribute('data-placeholder') ||
@@ -88,13 +89,20 @@ const initEnhancedSelect = (el) => {
         dropdownParent: 'body',
         allowEmptyOption: !isMultiple,
         hidePlaceholder: true,
-        create: false,
+        create: allowCreate,
+        persist: allowCreate,
         sortField: [{ field: '$order' }],
         maxOptions: 500,
         placeholder,
         plugins: isMultiple ? ['dropdown_input', 'remove_button'] : ['dropdown_input'],
         render: {
             no_results: () => '<div class="no-results">Tidak ditemukan</div>',
+            ...(allowCreate
+                ? {
+                      option_create: (data, escape) =>
+                          `<div class="create option text-primary font-medium">+ Tambah "${escape(data.input)}"</div>`,
+                  }
+                : {}),
         },
         onInitialize() {
             const searchInput = this.dropdown?.querySelector('.dropdown-input');
@@ -177,6 +185,23 @@ const initEnhancedSelect = (el) => {
         requestAnimationFrame(repositionDropdown);
     });
     ts.on('type', () => requestAnimationFrame(repositionDropdown));
+
+    // Ignore Tom Select's own DOM mutations inside updateOriginalInput so MutationObserver
+    // never wipes unselected options on multi-select addItem/removeItem
+    const origUpdateOriginalInput = ts.updateOriginalInput.bind(ts);
+    ts.updateOriginalInput = (...args) => {
+        const wasSyncing = el.__tsSyncing;
+        el.__tsSyncing = true;
+        try {
+            return origUpdateOriginalInput(...args);
+        } finally {
+            if (!wasSyncing) {
+                queueMicrotask(() => {
+                    el.__tsSyncing = false;
+                });
+            }
+        }
+    };
 
     // Observe dynamic AJAX option changes (e.g. select.innerHTML = ... / appendChild)
     let pendingRebuild = false;

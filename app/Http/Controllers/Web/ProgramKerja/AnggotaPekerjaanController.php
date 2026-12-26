@@ -53,42 +53,73 @@ class AnggotaPekerjaanController extends Controller
      */
     public function store(Request $request, $programKerjaId, $pekerjaanId)
     {
-        $anggotaId = [];
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $pekerjaanId)
+            ->with('programKerja')
+            ->first();
 
-        $anggotaPekerjaan = json_decode($request->anggotaPekerjaan);
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
+        }
+
+        // Terima array nama langsung (Tom Select) maupun format JSON Tagify [{value: "..."}]
+        $rawInput = $request->input('anggotaPekerjaan', []);
+        $names = [];
+
+        if (is_string($rawInput)) {
+            $decoded = json_decode($rawInput, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $item) {
+                    $val = is_array($item) ? ($item['value'] ?? '') : (string) $item;
+                    $val = trim($val);
+                    if ($val !== '') {
+                        $names[] = $val;
+                    }
+                }
+            } elseif (trim($rawInput) !== '') {
+                $names[] = trim($rawInput);
+            }
+        } elseif (is_array($rawInput)) {
+            foreach ($rawInput as $item) {
+                $val = is_array($item) ? ($item['value'] ?? '') : (string) $item;
+                $val = trim($val);
+                if ($val !== '') {
+                    $names[] = $val;
+                }
+            }
+        }
+
+        $names = array_values(array_unique($names));
+        $anggotaIds = [];
 
         try {
             DB::beginTransaction();
 
-            $pekerjaan = ProgramKerjaPekerjaan::where('id', $pekerjaanId)->with('programKerja')->first();
-            if ($anggotaPekerjaan != null) {
-                foreach ($anggotaPekerjaan as $anggota) {
-                    $checkAnggota = Anggota::firstOrCreate([
-                        'nama_anggota' => $anggota->value,
-                        'instansi_id' => $pekerjaan->programKerja->instansi_id
-                    ]);
-
-                    $anggotaId[] = $checkAnggota->id;
-                }
+            $instansiId = $pekerjaan->programKerja->instansi_id ?? 1;
+            foreach ($names as $nama) {
+                $anggota = Anggota::firstOrCreate([
+                    'nama_anggota' => $nama,
+                    'instansi_id' => $instansiId,
+                ]);
+                $anggotaIds[] = $anggota->id;
             }
 
-            //Sync Anggota ke Pekerjaan
-            $syncToAnggota = $pekerjaan->anggota()->sync($anggotaId);
+            $pekerjaan->anggota()->sync($anggotaIds);
 
-            //Hapus Anggota yang tidak punya pekerjaan
-            $deleteAnggota = Anggota::whereNotIn('id', $anggotaId)->whereDoesntHave('pekerjaan')->delete();
+            // Bersihkan anggota yatim yang tidak lagi terhubung ke pekerjaan mana pun
+            Anggota::where('instansi_id', $instansiId)
+                ->whereDoesntHave('pekerjaan')
+                ->delete();
 
             DB::commit();
 
-            $syncToAnggota  ?
-                $response = $this->helpers->retunJson(200, 'Anggota Berhasil ditambahkan') :
-                $response = $this->helpers->retunJson(400, 'Anggota Gagal ditambahkan');
-
-            return $response;
+            return $this->helpers->retunJson(200, 'Anggota pekerjaan berhasil disimpan', [
+                'anggota' => $names,
+            ]);
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            return $this->helpers->retunJson(400, 'Anggota Gagal ditambahkan');
+            return $this->helpers->retunJson(400, 'Anggota pekerjaan gagal disimpan');
         }
     }
 
@@ -100,11 +131,29 @@ class AnggotaPekerjaanController extends Controller
      */
     public function show($programKerjaId, $pekerjaanId)
     {
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $pekerjaanId)->with('programKerja')->first();
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $pekerjaanId)
+            ->with('programKerja')
+            ->first();
+
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
+        }
+
+        $instansiId = $pekerjaan->programKerja->instansi_id ?? 1;
         $data['pekerjaan'] = $pekerjaan;
-        $data['anggotaInstansi'] = Anggota::where('instansi_id', $pekerjaan->programKerja->instansi_id)->select('nama_anggota')->pluck('nama_anggota');
-        $data['anggotaPekerjaan'] = $pekerjaan->anggota()->pluck('nama_anggota');
-        $data['leaderPekerjaan'] = DataManajemen::where('id', $pekerjaan->leader_id)->select('id', 'nama_lengkap')->first();
+        $data['anggotaInstansi'] = Anggota::where('instansi_id', $instansiId)
+            ->orderBy('nama_anggota')
+            ->pluck('nama_anggota')
+            ->values();
+        $data['anggotaPekerjaan'] = $pekerjaan->anggota()
+            ->orderBy('nama_anggota')
+            ->pluck('nama_anggota')
+            ->values();
+        $data['leaderPekerjaan'] = DataManajemen::where('id', $pekerjaan->leader_id)
+            ->select('id', 'nama_lengkap')
+            ->first();
+
         return $this->helpers->retunJson(200, 'Anggota ditemukan', $data);
     }
 

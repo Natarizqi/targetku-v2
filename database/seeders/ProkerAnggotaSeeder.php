@@ -107,5 +107,20 @@ class ProkerAnggotaSeeder extends Seeder
         $permission4 = Permission::where('name', 'Hapus Data Anggota Program Kerja')->first();
         $routePermission4 = RoutePermission::whereIn('keterangan', ['Hapus Data Anggota Program Kerja'])->get()->pluck('id');
         $permission4->routePermissions()->syncWithoutDetaching($routePermission4);
+
+        // Pastikan Super Admin mendapatkan semua permission Anggota Program Kerja
+        $superAdmin = \Spatie\Permission\Models\Role::where('name', 'Super Admin')->first();
+        if ($superAdmin) {
+            $permNames = [
+                'Halaman Data Anggota Program Kerja',
+                'Simpan Data Anggota Program Kerja',
+                'Edit Data Anggota Program Kerja',
+                'Hapus Data Anggota Program Kerja',
+            ];
+            $superAdmin->givePermissionTo($permNames);
+        }
+
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        \Illuminate\Support\Facades\Cache::flush();
     }
 }

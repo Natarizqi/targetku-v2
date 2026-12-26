@@ -400,7 +400,7 @@ class PekerjaanController extends Controller
     {
         $now = date('Y-m-d');
         $items = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
-            ->with(['prioritas', 'leader', 'kpiPekerjaan.namaKpi'])
+            ->with(['prioritas', 'leader', 'kpiPekerjaan.namaKpi', 'anggota'])
             ->when($request->filled('prioritasId'), fn ($q) => $q->where('prioritas_id', $request->input('prioritasId')))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $term = trim((string) $request->input('search'));
@@ -426,6 +426,7 @@ class PekerjaanController extends Controller
                     'batas_waktu' => $p->batas_waktu ? date('d M Y', strtotime($p->batas_waktu)) : '-',
                     'is_late' => $isLate,
                     'leader' => $p->leader?->nama_lengkap ?? '-',
+                    'anggota' => $p->anggota->pluck('nama_anggota')->values()->all(),
                     'prioritas' => $p->prioritas?->nama ?? '-',
                     'kpi' => $kpiName,
                     'anggaran' => (float) ($p->anggaran ?? 0),

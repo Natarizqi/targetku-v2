@@ -2,6 +2,9 @@
     :editOnClick="'editPekerjaan(' . $pekerjaan->id . ')'"
     :deleteUrl="route('program-kerja.pekerjaan.destroy', [$pekerjaan->program_kerja_id, $pekerjaan->id])"
     deleteTable="#table_pekerjaan">
+    <button type="button" onclick="openAnggotaPekerjaanModal({{ $pekerjaan->id }})" class="kt-btn kt-btn-sm kt-btn-icon kt-btn-ghost" title="Kelola Anggota">
+        <i class="ki-filled ki-users text-sm"></i>
+    </button>
     <button type="button" onclick="openBiayaPekerjaanModal({{ $pekerjaan->id }}, {{ (float) ($pekerjaan->biaya ?? 0) }})" class="kt-btn kt-btn-sm kt-btn-icon kt-btn-ghost" title="Input Biaya">
         <i class="ki-filled ki-wallet text-sm"></i>
     </button>

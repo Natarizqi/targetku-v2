@@ -170,13 +170,13 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
         //     });
         // });
 
-        //Anggota Pekerjaan
-        // Route::group(['prefix' => 'anggota-pekerjaan'], function () {
-        //     Route::get('/', [AnggotaPekerjaanController::class, 'index'])->name('program-kerja.anggota.index');
+        // Anggota Pekerjaan
+        Route::group(['prefix' => 'anggota-pekerjaan'], function () {
+            Route::get('/', [AnggotaPekerjaanController::class, 'index'])->name('program-kerja.anggota.index');
 
-        //     Route::get('{pekerjaanId}/show', [AnggotaPekerjaanController::class, 'show'])->name('program-kerja-pekerjaan.anggota.show');
-        //     Route::post('{pekerjaanId}/store', [AnggotaPekerjaanController::class, 'store'])->name('program-kerja-pekerjaan.anggota.store');
-        //     Route::delete('{pekerjaanId}/destroy', [AnggotaPekerjaanController::class, 'destroy'])->name('program-kerja-pekerjaan.anggota.destroy');
-        // });
+            Route::get('{pekerjaanId}/show', [AnggotaPekerjaanController::class, 'show'])->name('program-kerja-pekerjaan.anggota.show');
+            Route::post('{pekerjaanId}/store', [AnggotaPekerjaanController::class, 'store'])->name('program-kerja-pekerjaan.anggota.store');
+            Route::delete('{pekerjaanId}/destroy', [AnggotaPekerjaanController::class, 'destroy'])->name('program-kerja-pekerjaan.anggota.destroy');
+        });
     });
 });

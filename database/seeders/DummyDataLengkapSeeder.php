@@ -589,6 +589,46 @@ class DummyDataLengkapSeeder extends Seeder
             );
         }
 
+        // Anggota pekerjaan (dummy tim per pekerjaan)
+        $anggotaNames = [
+            'Budi Santoso',
+            'Siti Rahmawati',
+            'Fajar Nugroho',
+            'Dewi Lestari',
+            'Hendra Wijaya',
+            'Nadia Putri',
+        ];
+        $anggotaIds = [];
+        foreach ($anggotaNames as $nama) {
+            DB::table('anggota')->updateOrInsert(
+                ['nama_anggota' => $nama, 'instansi_id' => $instansiIds[0]],
+                ['created_at' => $now, 'updated_at' => $now]
+            );
+            $anggotaIds[] = DB::table('anggota')
+                ->where('nama_anggota', $nama)
+                ->where('instansi_id', $instansiIds[0])
+                ->value('id');
+        }
+        $anggotaAssignments = [
+            0 => [0, 1, 2],
+            1 => [0, 3],
+            2 => [1, 2, 4],
+            3 => [3, 5],
+            4 => [1, 4],
+            5 => [2, 5],
+        ];
+        foreach ($anggotaAssignments as $pIdx => $memberIndices) {
+            if (! isset($pekerjaanIds[$pIdx])) {
+                continue;
+            }
+            foreach ($memberIndices as $mIdx) {
+                DB::table('program_kerja_pekerjaan_anggota')->updateOrInsert(
+                    ['pekerjaan_id' => $pekerjaanIds[$pIdx], 'anggota_id' => $anggotaIds[$mIdx]],
+                    ['created_at' => $now, 'updated_at' => $now]
+                );
+            }
+        }
+
         // 13. Setting: Pesan Sistem & Term
         $pesanRows = [
             ['nama_parameter' => 'pengumuman_singkat', 'kategori_parameter' => 'pesan_sistem', 'isi' => 'Selamat datang di TargetKu v2. Pastikan progres pekerjaan dan realisasi anggaran diperbarui setiap pekan.'],
