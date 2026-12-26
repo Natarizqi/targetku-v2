@@ -16,7 +16,7 @@ class Helpers
         return response()->json([
             'code' => $code,
             'message' => $message,
-            'response' => $response
+            'response' => $response,
         ], $code);
     }
 
@@ -25,9 +25,9 @@ class Helpers
         return 'Rp ' . number_format((float) ($angka ?? 0), 2, ',', '.');
     }
 
-    function formatBytes($bytes, $precision = 2)
+    public function formatBytes($bytes, $precision = 2)
     {
-        $units = array('B', 'KB', 'MB', 'GB', 'TB');
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
         $bytes = max($bytes, 0);
         $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
@@ -41,8 +41,9 @@ class Helpers
 
     public function generateTahun()
     {
-        $tahun = array();
+        $tahun = [];
         $maxtahun = 2100;
+
         for ($i = 2017; $i <= $maxtahun; $i++) {
             $tahun[] = $i;
         }
@@ -50,7 +51,7 @@ class Helpers
         return $tahun;
     }
 
-    function convertTanggal($tanggal, $format)
+    public function convertTanggal($tanggal, $format)
     {
         $tanggalFix = date($format, strtotime($tanggal));
 
@@ -80,28 +81,28 @@ class Helpers
             [
                 'id' => 1,
                 'code' => '<',
-                'view' => 'Kurang dari'
+                'view' => 'Kurang dari',
             ],
             [
                 'id' => 2,
                 'code' => '<=',
-                'view' => 'Kurang dari Sama dengan'
+                'view' => 'Kurang dari Sama dengan',
             ],
             [
                 'id' => 3,
                 'code' => '>',
-                'view' => 'Lebih dari'
+                'view' => 'Lebih dari',
             ],
             [
                 'id' => 4,
                 'code' => '>=',
-                'view' => 'Lebih dari Sama dengan'
+                'view' => 'Lebih dari Sama dengan',
             ],
             [
                 'id' => 5,
                 'code' => '==',
-                'view' => 'Sama Dengan'
-            ]
+                'view' => 'Sama Dengan',
+            ],
         ]);
     }
 
@@ -111,53 +112,53 @@ class Helpers
             [
                 'id' => 1,
                 'code' => '%',
-                'view' => 'Persen'
+                'view' => 'Persen',
             ],
             [
                 'id' => 2,
                 'code' => 'orang',
-                'view' => 'Orang'
+                'view' => 'Orang',
             ],
             [
                 'id' => 3,
                 'code' => 'bulan',
-                'view' => 'Bulan'
+                'view' => 'Bulan',
             ],
             [
                 'id' => 4,
                 'code' => 'hari',
-                'view' => 'Hari'
+                'view' => 'Hari',
             ],
             [
                 'id' => 5,
                 'code' => 'rupiah',
-                'view' => 'Rupiah'
+                'view' => 'Rupiah',
             ],
             [
                 'id' => 6,
                 'code' => 'skala',
-                'view' => 'Skala'
+                'view' => 'Skala',
             ],
             [
                 'id' => 7,
                 'code' => 'training',
-                'view' => 'Training'
+                'view' => 'Training',
             ],
             [
                 'id' => 8,
                 'code' => 'modul',
-                'view' => 'Modul'
+                'view' => 'Modul',
             ],
             [
                 'id' => 9,
                 'code' => 'kegiatan',
-                'view' => 'Kegiatan'
+                'view' => 'Kegiatan',
             ],
             [
                 'id' => 10,
                 'code' => 'jam',
-                'view' => 'Jam'
-            ]
+                'view' => 'Jam',
+            ],
         ]);
     }
 
@@ -167,28 +168,28 @@ class Helpers
             [
                 'id' => 1,
                 'code' => 'list',
-                'view' => 'Daftar Tunggu'
+                'view' => 'Daftar Tunggu',
             ],
             [
                 'id' => 2,
                 'code' => 'open',
-                'view' => 'Pekerjaan Bisa Dimulai'
+                'view' => 'Pekerjaan Bisa Dimulai',
             ],
             [
                 'id' => 3,
                 'code' => 'onprogress',
-                'view' => 'Sedang Dikerjakan'
+                'view' => 'Sedang Dikerjakan',
             ],
             [
                 'id' => 4,
                 'code' => 'done',
-                'view' => 'Selesai'
+                'view' => 'Selesai',
             ],
             [
                 'id' => 5,
                 'code' => 'hold',
-                'view' => 'Ditunda'
-            ]
+                'view' => 'Ditunda',
+            ],
         ]);
     }
 
@@ -198,31 +199,31 @@ class Helpers
             case '1':
                 return [
                     'code' => 'list',
-                    'view' => 'Daftar Tunggu'
+                    'view' => 'Daftar Tunggu',
                 ];
                 break;
             case '2':
                 return [
                     'code' => 'open',
-                    'view' => 'Pekerjaan Bisa Dimulai'
+                    'view' => 'Pekerjaan Bisa Dimulai',
                 ];
                 break;
             case '3':
                 return [
                     'code' => 'onprogress',
-                    'view' => 'Sedang Dikerjakan'
+                    'view' => 'Sedang Dikerjakan',
                 ];
                 break;
             case '4':
                 return [
                     'code' => 'done',
-                    'view' => 'Selesai'
+                    'view' => 'Selesai',
                 ];
                 break;
             case '5':
                 return [
                     'code' => 'hold',
-                    'view' => 'Ditunda'
+                    'view' => 'Ditunda',
                 ];
                 break;
             default:
@@ -235,12 +236,12 @@ class Helpers
         $data = [
             [
                 'kode' => 'Y',
-                'ket' => 'Aktif'
+                'ket' => 'Aktif',
             ],
             [
                 'kode' => 'N',
-                'ket' => 'Tidak Aktif'
-            ]
+                'ket' => 'Tidak Aktif',
+            ],
         ];
 
         return $data;
@@ -270,14 +271,16 @@ class Helpers
     public function randomClassColor()
     {
         $data = [
-            'primary'
+            'primary',
         ];
+
         return $data;
     }
 
     public function filterTanggal($tanggal)
     {
         $tanggal = trim((string) $tanggal);
+
         if ($tanggal === '' || ! str_contains($tanggal, ' - ')) {
             $tahun = date('Y');
 
@@ -297,7 +300,7 @@ class Helpers
         return [
             'mulai' => $mulai,
             'selesai' => $selesai,
-            'tahun' => $tahun
+            'tahun' => $tahun,
         ];
     }
 

@@ -3,11 +3,13 @@
 namespace App\Exports;
 
 use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+
+use App\Helpers\Helpers;
 
 use App\Models\DataManajemen;
-use App\Helpers\Helpers;
+
+use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
 class LaporanMonevAktifitasExport implements FromView, ShouldAutoSize
 {
@@ -30,13 +32,13 @@ class LaporanMonevAktifitasExport implements FromView, ShouldAutoSize
         $dataManajemen = DataManajemen::checkInstansiManual()
             ->withCount([
                 'programKerja as totalAnggotaProgramKerja' => function ($query) use ($mulai, $selesai) {
-                    return $query->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai, $selesai) {
+                    return $query->when(strtotime($mulai) == strtotime($selesai), function ($query) use ($mulai) {
                         return $query->whereDate('mulai_program_kerja', $mulai)->orWhereDate('batas_waktu', $mulai);
-                    }, function ($query)  use ($mulai, $selesai) {
+                    }, function ($query) use ($mulai, $selesai) {
                         return $query->whereDate('batas_waktu', '>=', $mulai)
                             ->whereDate('mulai_program_kerja', '<=', $selesai);
                     });
-                }
+                },
             ])
             ->kontribusiPekerjaanManajemenSemua($now, $filterTanggal)
             ->kontribusiProgramKerjaManajemenSemua($now, $filterTanggal)
@@ -45,7 +47,7 @@ class LaporanMonevAktifitasExport implements FromView, ShouldAutoSize
 
         return view('contents.programKerja.laporan.laporanByManajemenExport', [
             'dataManajemen' => $dataManajemen,
-            'tanggal' => $this->tanggal
+            'tanggal' => $this->tanggal,
         ]);
     }
 }

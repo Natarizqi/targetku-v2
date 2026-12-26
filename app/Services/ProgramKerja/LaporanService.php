@@ -2,10 +2,12 @@
 
 namespace App\Services\ProgramKerja;
 
+use Illuminate\Http\Request;
+
 use App\Helpers\Helpers;
+
 use App\Models\DataManajemen;
 use App\Models\ProgramKerjaData;
-use Illuminate\Http\Request;
 
 class LaporanService
 {
@@ -30,6 +32,7 @@ class LaporanService
         if ($rawStart && $rawEnd) {
             $startTs = strtotime($rawStart);
             $endTs = strtotime($rawEnd);
+
             if ($startTs && $endTs) {
                 $tanggal = date('d/m/Y', $startTs) . ' - ' . date('d/m/Y', $endTs);
             } else {

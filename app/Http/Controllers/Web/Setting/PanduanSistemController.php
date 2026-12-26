@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Setting\FileImageUpload;
-use App\Http\Requests\Setting\PanduanSistemRequest;
-use App\Models\PanduanSistem;
-use App\Models\PanduanSistemFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Setting\FileImageUpload;
+use App\Http\Requests\Setting\PanduanSistemRequest;
+
+use App\Models\PanduanSistem;
+use App\Models\PanduanSistemFile;
 
 class PanduanSistemController extends Controller
 {
@@ -110,6 +112,7 @@ class PanduanSistemController extends Controller
     public function destroy($id)
     {
         $panduanSistem = PanduanSistem::with('lampiranFile')->find($id);
+
         if (! $panduanSistem) {
             return $this->helpers->retunJson(404, 'Data Panduan Sistem tidak ditemukan');
         }
@@ -123,6 +126,7 @@ class PanduanSistemController extends Controller
         if ($thumb !== null) {
             $this->panduanSistem->hapusFile($recordId, $thumb);
         }
+
         if ($hasLampiran) {
             $this->panduanSistemFile->hapusFileLampiranAll($recordId);
         }
@@ -211,7 +215,6 @@ class PanduanSistemController extends Controller
 
             return response($file, 200)->header('Content-Type', 'image/jpeg');
         } else {
-
         }
     }
 }

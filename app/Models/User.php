@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
+
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -64,6 +65,7 @@ class User extends Authenticatable
     {
         if (! Cache::has('check-user-permission_' . $userId)) {
             $authUser = Auth::user();
+
             if (! $authUser) {
                 return collect([]);
             }
@@ -80,6 +82,7 @@ class User extends Authenticatable
     {
         if (! Cache::has('check-user-permission_' . $userId)) {
             $authUser = Auth::user();
+
             if (! $authUser) {
                 return collect([]);
             }
@@ -96,6 +99,7 @@ class User extends Authenticatable
     {
         if (! Cache::has('check-route-permission_' . $userId)) {
             $authUser = Auth::user();
+
             if (! $authUser) {
                 return collect([]);
             }
@@ -115,6 +119,7 @@ class User extends Authenticatable
         }
 
         $routePerms = $this->checkRoutePermission($this->id, [$routeName]);
+
         if ($routePerms->isEmpty()) {
             return false;
         }

@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\DataKaryawanRequest;
-use App\Models\Anggota;
-use App\Models\DataInstansi;
-use App\Models\MasterUnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\DataKaryawanRequest;
+
+use App\Models\Anggota;
+use App\Models\DataInstansi;
+use App\Models\MasterUnitKerja;
 
 class DataKaryawanController extends Controller
 {
@@ -76,6 +78,7 @@ class DataKaryawanController extends Controller
     public function edit($id)
     {
         $karyawan = Anggota::with(['jabatan', 'unitKerja'])->find($id);
+
         if (! $karyawan) {
             return $this->helpers->retunJson(404, 'Data Karyawan tidak ditemukan');
         }
@@ -96,6 +99,7 @@ class DataKaryawanController extends Controller
     public function update(DataKaryawanRequest $request, $id)
     {
         $karyawan = Anggota::find($id);
+
         if (! $karyawan) {
             return $this->helpers->retunJson(404, 'Data Karyawan tidak ditemukan');
         }
@@ -119,6 +123,7 @@ class DataKaryawanController extends Controller
     public function destroy($id)
     {
         $karyawan = Anggota::withCount('pekerjaan')->find($id);
+
         if (! $karyawan) {
             return $this->helpers->retunJson(400, 'Data Karyawan tidak ditemukan');
         }

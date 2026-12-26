@@ -2,8 +2,9 @@
 
 namespace App\Services\User;
 
-use App\Models\Role;
 use Illuminate\Support\Facades\DB;
+
+use App\Models\Role;
 
 class RoleService
 {
@@ -27,6 +28,7 @@ class RoleService
     public function updateRole(int $id, array $data): ?Role
     {
         $role = Role::find($id);
+
         if (! $role) {
             return null;
         }
@@ -46,6 +48,7 @@ class RoleService
     public function deleteRole(int $id): bool
     {
         $role = Role::find($id);
+
         if (! $role) {
             return false;
         }
@@ -59,6 +62,7 @@ class RoleService
     public function syncPermissions(int $roleId, ?array $permissions): bool
     {
         $role = Role::find($roleId);
+
         if (! $role) {
             return false;
         }

@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use App\Helpers\Helpers;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+
+use App\Helpers\Helpers;
 
 class PanduanSistem extends Model
 {

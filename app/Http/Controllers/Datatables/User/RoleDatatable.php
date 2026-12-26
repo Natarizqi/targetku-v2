@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Role;
 use Illuminate\Http\Request;
+
+use App\Models\Role;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class RoleDatatable extends Controller

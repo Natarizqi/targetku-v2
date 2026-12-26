@@ -3,6 +3,7 @@
 namespace App\Livewire\Instansi\Forum;
 
 use App\Models\Forum as ForumInstansi;
+
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;

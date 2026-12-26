@@ -4,20 +4,24 @@ namespace App\Exports;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+
+use App\Helpers\Helpers;
+
+use App\Models\ProgramKerjaData;
+
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use App\Models\ProgramKerjaData;
-use App\Helpers\Helpers;
 
 class SemuaProgramKerjaExport implements FromView, ShouldAutoSize
 {
     protected $request;
+
     protected $helpers;
 
     public function __construct(Request $request)
     {
         $this->request = $request ?: request();
-        $this->helpers = new Helpers();
+        $this->helpers = new Helpers;
     }
 
     public function view(): View
@@ -34,6 +38,7 @@ class SemuaProgramKerjaExport implements FromView, ShouldAutoSize
 
         if ($batasWaktuParam) {
             $batasWaktu = explode(' - ', $batasWaktuParam);
+
             if (isset($batasWaktu[0]) && isset($batasWaktu[1])) {
                 $batasWaktuMulai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[0])));
                 $batasWaktuSelesai = date('Y-m-d', strtotime(str_replace('/', '-', $batasWaktu[1])));
@@ -43,7 +48,7 @@ class SemuaProgramKerjaExport implements FromView, ShouldAutoSize
         $programKerja = ProgramKerjaData::with(['totalBiaya', 'kategori', 'leader', 'instansi'])
             ->withCount([
                 'pekerjaan as totalPekerjaan',
-                'pekerjaan as selesai' => function ($query) use ($now) {
+                'pekerjaan as selesai' => function ($query) {
                     return $query->where('status_pekerjaan', 'done');
                 },
                 'pekerjaan as terlambat' => function ($query) use ($now) {

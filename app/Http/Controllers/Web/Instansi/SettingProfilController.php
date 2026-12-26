@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\SettingProfilRequest;
-use App\Models\DataInstansi;
-use App\Models\DataManajemen;
-use App\Services\Instansi\SettingProfilService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\SettingProfilRequest;
+use App\Services\Instansi\SettingProfilService;
+
+use App\Models\DataInstansi;
+use App\Models\DataManajemen;
 
 class SettingProfilController extends Controller
 {
@@ -75,6 +77,7 @@ class SettingProfilController extends Controller
     public function delete(Request $request)
     {
         $foto = (string) $request->get('foto', '');
+
         if ($foto === '') {
             return $this->helpers->retunJson(200, 'Foto profil dihapus');
         }

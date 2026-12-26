@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+
 use App\Models\Anggota;
 use App\Models\DataManajemen;
 use App\Models\ProgramKerjaPekerjaan;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class AnggotaPekerjaanController extends Controller
 {
@@ -36,10 +38,12 @@ class AnggotaPekerjaanController extends Controller
 
         if (is_string($rawInput)) {
             $decoded = json_decode($rawInput, true);
+
             if (is_array($decoded)) {
                 foreach ($decoded as $item) {
                     $val = is_array($item) ? ($item['value'] ?? '') : (string) $item;
                     $val = trim($val);
+
                     if ($val !== '') {
                         $names[] = $val;
                     }
@@ -51,6 +55,7 @@ class AnggotaPekerjaanController extends Controller
             foreach ($rawInput as $item) {
                 $val = is_array($item) ? ($item['value'] ?? '') : (string) $item;
                 $val = trim($val);
+
                 if ($val !== '') {
                     $names[] = $val;
                 }
@@ -64,6 +69,7 @@ class AnggotaPekerjaanController extends Controller
             DB::beginTransaction();
 
             $instansiId = $pekerjaan->programKerja->instansi_id ?? 1;
+
             foreach ($names as $nama) {
                 $anggota = Anggota::firstOrCreate(
                     [
@@ -111,6 +117,7 @@ class AnggotaPekerjaanController extends Controller
         $instansiMembers = Anggota::where('instansi_id', $instansiId)
             ->where(function ($q) use ($assignedIds) {
                 $q->where('status', 'Y');
+
                 if (! empty($assignedIds)) {
                     $q->orWhereIn('id', $assignedIds);
                 }

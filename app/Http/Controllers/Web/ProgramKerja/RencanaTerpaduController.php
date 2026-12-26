@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ProgramKerja\RencanaTerpaduRequest;
-use App\Models\DataInstansi;
-use App\Models\DataKpi;
-use App\Services\ProgramKerja\RencanaTerpaduService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\ProgramKerja\RencanaTerpaduRequest;
+use App\Services\ProgramKerja\RencanaTerpaduService;
+
+use App\Models\DataInstansi;
+use App\Models\DataKpi;
 
 class RencanaTerpaduController extends Controller
 {
@@ -26,6 +28,7 @@ class RencanaTerpaduController extends Controller
         $instansi = DataInstansi::orderBy('nama_instansi')->get();
 
         $prefillKpi = null;
+
         if ($request->filled('kpi_id')) {
             $prefillKpi = DataKpi::find((int) $request->input('kpi_id'));
         }

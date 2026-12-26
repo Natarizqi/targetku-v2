@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Setting\FileImageUpload;
-use App\Http\Requests\Setting\PromosiProdukRequest;
-use App\Models\PromosiProduk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Setting\FileImageUpload;
+use App\Http\Requests\Setting\PromosiProdukRequest;
+
+use App\Models\PromosiProduk;
 
 class PromosiProdukController extends Controller
 {
@@ -70,6 +72,7 @@ class PromosiProdukController extends Controller
     public function update(PromosiProdukRequest $request, $id)
     {
         $data = PromosiProduk::find($id);
+
         if (! $data) {
             return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
         }
@@ -92,6 +95,7 @@ class PromosiProdukController extends Controller
     public function destroy($id)
     {
         $promosiProduk = PromosiProduk::find($id);
+
         if (! $promosiProduk) {
             return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
         }
@@ -189,7 +193,6 @@ class PromosiProdukController extends Controller
 
             return response($file, 200)->header('Content-Type', 'image/jpeg');
         } else {
-
         }
     }
 }

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Setting\PesanSistemRequest;
-use App\Models\SistemParameter;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Setting\PesanSistemRequest;
+
+use App\Models\SistemParameter;
 
 class PesanSistemController extends Controller
 {
@@ -78,6 +80,7 @@ class PesanSistemController extends Controller
     public function update(PesanSistemRequest $request, $id)
     {
         $pesanSistem = SistemParameter::find($id);
+
         if (! $pesanSistem) {
             return $this->helpers->retunJson(404, 'Pesan Sistem tidak ditemukan');
         }
@@ -96,6 +99,7 @@ class PesanSistemController extends Controller
     public function destroy($id)
     {
         $pesanSistem = SistemParameter::find($id);
+
         if (! $pesanSistem) {
             return $this->helpers->retunJson(404, 'Pesan Sistem tidak ditemukan');
         }

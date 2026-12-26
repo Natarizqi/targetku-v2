@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
-use App\Helpers\Helpers;
-use App\Models\Scopes\CheckInstansi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+
+use App\Helpers\Helpers;
+
+use App\Models\Scopes\CheckInstansi;
 
 class EDokumen extends Model
 {
@@ -101,6 +103,7 @@ class EDokumen extends Model
 
         if (! empty($this->nama_dokumen)) {
             $ext = pathinfo((string) $this->nama_dokumen, PATHINFO_EXTENSION);
+
             if ($ext !== '') {
                 return strtoupper($ext);
             }
@@ -116,6 +119,7 @@ class EDokumen extends Model
         }
 
         $dataStrTemp = EDokumen::where('id', $id)->first();
+
         if (! $dataStrTemp) {
             return false;
         }

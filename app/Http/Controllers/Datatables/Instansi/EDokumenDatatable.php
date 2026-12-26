@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Instansi;
 
 use App\Http\Controllers\Controller;
-use App\Models\EDokumen;
 use Illuminate\Http\Request;
+
+use App\Models\EDokumen;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class EDokumenDatatable extends Controller

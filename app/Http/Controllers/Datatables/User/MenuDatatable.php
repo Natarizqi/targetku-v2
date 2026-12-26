@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Menu;
 use Illuminate\Http\Request;
+
+use App\Models\Menu;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class MenuDatatable extends Controller

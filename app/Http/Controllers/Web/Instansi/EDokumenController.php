@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\EDokumenRequest;
-use App\Http\Requests\Setting\LampiranFileRequest;
-use App\Models\DataInstansi;
-use App\Models\EDokumen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\EDokumenRequest;
+use App\Http\Requests\Setting\LampiranFileRequest;
+
+use App\Models\DataInstansi;
+use App\Models\EDokumen;
 
 class EDokumenController extends Controller
 {
@@ -93,6 +95,7 @@ class EDokumenController extends Controller
             : $request->get('instansiId');
 
         $data = EDokumen::find($id);
+
         if (! $data) {
             return $this->helpers->retunJson(404, 'Data E-Dokumen tidak ditemukan');
         }
@@ -120,6 +123,7 @@ class EDokumenController extends Controller
     public function destroy($id)
     {
         $eDokumen = EDokumen::find($id);
+
         if (! $eDokumen) {
             return $this->helpers->retunJson(400, 'Data E-Dokumen tidak ditemukan');
         }
@@ -129,6 +133,7 @@ class EDokumenController extends Controller
 
             if ($eDokumen->nama_dokumen) {
                 $hapusLampiran = $this->eDokumen->hapusLampiran($eDokumen->id, $eDokumen->nama_dokumen);
+
                 if (($hapusLampiran['code'] ?? 200) != 200) {
                     DB::rollBack();
 
@@ -170,6 +175,7 @@ class EDokumenController extends Controller
         }
 
         $deleted = Storage::delete($folderLampiranTemp);
+
         if (count(Storage::files($this->pathLampiranTemp . $folderFileTemp)) === 0) {
             Storage::deleteDirectory($this->pathLampiranTemp . $folderFileTemp);
         }
@@ -182,6 +188,7 @@ class EDokumenController extends Controller
     public function hapusLampiranFileMain(Request $request, $filename)
     {
         $lampiran = EDokumen::where('nama_dokumen', $filename)->first();
+
         if (! $lampiran) {
             return $this->helpers->retunJson(400, 'Lampiran tidak ditemukan');
         }
@@ -205,11 +212,13 @@ class EDokumenController extends Controller
     public function showLampiranMain($filename)
     {
         $lampiran = EDokumen::where('nama_dokumen', $filename)->first();
+
         if (! $lampiran) {
             abort(404);
         }
 
         $path = $lampiran->lampiranDownload;
+
         if (! $path) {
             abort(404);
         }

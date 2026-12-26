@@ -17,6 +17,7 @@ class CheckAksesPekerjaan implements Scope
         }
 
         $authUser = Auth::user();
+
         if ($authUser->user_type !== 'App\Models\DataManajemen') {
             return;
         }
@@ -27,12 +28,14 @@ class CheckAksesPekerjaan implements Scope
 
         $isEditAction = in_array($lastSegment, ['edit', 'update', 'destroy'], true);
         $isListAction = $lastSegment === 'index' || $lastSegment === 'datatable' || str_contains($action, 'livewire.');
+
         if (! $isEditAction && ! $isListAction) {
             return;
         }
 
         $authUser->loadMissing(['roles', 'user']);
         $userManajemen = $authUser->user?->id;
+
         if ($userManajemen === null) {
             return;
         }

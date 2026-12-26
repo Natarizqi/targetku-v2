@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Kpi;
 
-use App\Models\DataKpi;
 use Illuminate\Support\Facades\DB;
+
+use App\Models\DataKpi;
+
 use Livewire\Attributes\On;
 use Livewire\Component;
 

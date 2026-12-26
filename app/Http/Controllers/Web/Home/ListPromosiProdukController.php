@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Web\Home;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+
+use App\Helpers\Helpers;
 
 class ListPromosiProdukController extends Controller
 {

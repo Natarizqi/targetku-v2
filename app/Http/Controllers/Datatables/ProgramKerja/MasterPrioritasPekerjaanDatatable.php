@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use App\Models\MasterPrioritasPekerjaan;
 use Illuminate\Http\Request;
+
+use App\Models\MasterPrioritasPekerjaan;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class MasterPrioritasPekerjaanDatatable extends Controller

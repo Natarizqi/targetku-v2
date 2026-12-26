@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Setting\FileImageUpload;
-use App\Http\Requests\Setting\PremiumBonusRequest;
-use App\Models\PremiumBonus;
-use App\Models\PremiumBonusFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Setting\FileImageUpload;
+use App\Http\Requests\Setting\PremiumBonusRequest;
+
+use App\Models\PremiumBonus;
+use App\Models\PremiumBonusFile;
 
 class PremiumBonusController extends Controller
 {
@@ -77,6 +79,7 @@ class PremiumBonusController extends Controller
     public function update(PremiumBonusRequest $request, $id)
     {
         $data = PremiumBonus::find($id);
+
         if (! $data) {
             return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
         }
@@ -101,6 +104,7 @@ class PremiumBonusController extends Controller
     public function destroy($id)
     {
         $premiumBonus = PremiumBonus::with('lampiranFile')->find($id);
+
         if (! $premiumBonus) {
             return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
         }
@@ -114,6 +118,7 @@ class PremiumBonusController extends Controller
         if ($thumb !== null) {
             $this->premiumBonus->hapusFile($recordId, $thumb);
         }
+
         if ($hasLampiran) {
             $this->premiumBonusFile->hapusFileLampiranAll($recordId);
         }
@@ -202,7 +207,6 @@ class PremiumBonusController extends Controller
 
             return response($file, 200)->header('Content-Type', 'image/jpeg');
         } else {
-
         }
     }
 }

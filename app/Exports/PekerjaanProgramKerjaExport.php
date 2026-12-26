@@ -3,10 +3,12 @@
 namespace App\Exports;
 
 use Illuminate\Contracts\View\View;
+
+use App\Models\ProgramKerjaData;
+use App\Models\ProgramKerjaPekerjaan;
+
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use App\Models\ProgramKerjaPekerjaan;
-use App\Models\ProgramKerjaData;
 
 class PekerjaanProgramKerjaExport implements FromView, ShouldAutoSize
 {
@@ -28,7 +30,7 @@ class PekerjaanProgramKerjaExport implements FromView, ShouldAutoSize
 
         return view('contents.programKerja.pekerjaan.export_excel_pdf', [
             'pekerjaan' => $pekerjaan,
-            'programKerja' => $programKerja
+            'programKerja' => $programKerja,
         ]);
     }
 }

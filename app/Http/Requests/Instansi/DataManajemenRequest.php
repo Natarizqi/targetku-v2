@@ -2,13 +2,15 @@
 
 namespace App\Http\Requests\Instansi;
 
-use App\Helpers\Helpers;
-use App\Models\DataManajemen;
-use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
+
+use App\Helpers\Helpers;
+
+use App\Models\DataManajemen;
+use App\Models\User;
 
 class DataManajemenRequest extends FormRequest
 {

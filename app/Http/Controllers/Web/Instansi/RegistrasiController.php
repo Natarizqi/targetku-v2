@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\RegistrasiRequest;
-use App\Models\SistemParameter;
-use App\Models\Term;
-use App\Services\Instansi\DataInstansiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\RegistrasiRequest;
+use App\Services\Instansi\DataInstansiService;
+
+use App\Models\SistemParameter;
+use App\Models\Term;
 
 class RegistrasiController extends Controller
 {

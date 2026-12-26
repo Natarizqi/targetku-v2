@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\GrupPermission;
 use Illuminate\Http\Request;
+
+use App\Models\GrupPermission;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class GrupPermissionDatatable extends Controller

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use App\Models\MasterKategoriProgramKerja;
 use Illuminate\Http\Request;
+
+use App\Models\MasterKategoriProgramKerja;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class MasterKategoriProgramKerjaDatatable extends Controller

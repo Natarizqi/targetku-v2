@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
+
+use App\Models\User;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class UserDatatable extends Controller

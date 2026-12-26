@@ -2,13 +2,20 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+
 use App\Exports\PekerjaanProgramKerjaExport;
 use App\Helpers\Helpers;
-use App\Http\Controllers\Controller;
 use App\Http\Requests\ProgramKerja\BiayaPekerjaanRequest;
 use App\Http\Requests\ProgramKerja\ImportPekerjaanRequest;
 use App\Http\Requests\ProgramKerja\PekerjaanRequest;
 use App\Imports\ProgramKerjaPekerjaanImport;
+
 use App\Models\Anggota;
 use App\Models\DataInstansi;
 use App\Models\DataKpi;
@@ -18,12 +25,8 @@ use App\Models\MasterPrioritasPekerjaan;
 use App\Models\ProgramKerjaBiaya;
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaPekerjaan;
+
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 
@@ -84,6 +87,7 @@ class PekerjaanController extends Controller
                 ->first();
 
             $forumId = null;
+
             if ($leader) {
                 $forum = Forum::create([
                     'judul' => $request->get('namaPekerjaan'),
@@ -146,6 +150,7 @@ class PekerjaanController extends Controller
         $biayaPct = $anggaran > 0 ? min(100, round(($biaya / $anggaran) * 100)) : 0;
 
         $kpi = null;
+
         if ($pekerjaan->kpiPekerjaan) {
             $kpiModel = $pekerjaan->kpiPekerjaan;
             $kpi = [
@@ -343,6 +348,7 @@ class PekerjaanController extends Controller
 
             $pekerjaan->anggota()->detach();
             $pekerjaan->filePendukung()->delete();
+
             if ($pekerjaan->forum_id) {
                 $pekerjaan->forum()->delete();
             }
@@ -361,6 +367,7 @@ class PekerjaanController extends Controller
     public function pilihLeader(Request $request, $programKerjaId)
     {
         $programKerjaData = ProgramKerjaData::find($programKerjaId);
+
         if (! $programKerjaData) {
             return $this->helpers->retunJson(404, 'Program Kerja tidak ditemukan');
         }

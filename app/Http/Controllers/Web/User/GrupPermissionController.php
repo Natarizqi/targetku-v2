@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\User\GrupPermissionRequest;
-use App\Models\GrupPermission;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\User\GrupPermissionRequest;
+
+use App\Models\GrupPermission;
 
 class GrupPermissionController extends Controller
 {
@@ -57,6 +59,7 @@ class GrupPermissionController extends Controller
     public function destroy($id)
     {
         $grupPermission = GrupPermission::find($id);
+
         if (! $grupPermission) {
             return $this->helpers->retunJson(404, 'Grup Permission tidak ditemukan');
         }

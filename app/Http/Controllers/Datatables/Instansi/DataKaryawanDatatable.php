@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Instansi;
 
 use App\Http\Controllers\Controller;
-use App\Models\Anggota;
 use Illuminate\Http\Request;
+
+use App\Models\Anggota;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class DataKaryawanDatatable extends Controller

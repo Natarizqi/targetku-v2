@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Models\SistemParameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+
+use App\Models\SistemParameter;
 
 class PengaturanTampilanController extends Controller
 {
@@ -25,9 +27,11 @@ class PengaturanTampilanController extends Controller
     {
         $tampilan = SistemParameter::where('kategori_parameter', 'tampilan')->get();
         $dataTampilan = [];
+
         foreach ($tampilan as $tampil) {
             $filebase64 = '';
             $dataTampilan[$tampil['nama_parameter']]['isi'] = $tampil['isi'];
+
             if (! empty($tampil['isi']) && Storage::exists($this->pathSetting . $tampil['isi'])) {
                 $file = Storage::get($this->pathSetting . $tampil['isi']);
                 $filebase64 = base64_encode($file);
@@ -45,6 +49,7 @@ class PengaturanTampilanController extends Controller
     public function upload(Request $request, $parameter)
     {
         $allowed = ['logo_sidebar', 'logo_menu_manajemen', 'logo_login_page', 'logo_aplikasi', 'favicon'];
+
         if (! in_array($parameter, $allowed, true)) {
             return $this->helpers->retunJson(404, 'Parameter tampilan tidak valid');
         }
@@ -85,6 +90,7 @@ class PengaturanTampilanController extends Controller
     public function delete($parameter)
     {
         $sistemParameter = SistemParameter::where('nama_parameter', $parameter)->first();
+
         if (! $sistemParameter) {
             return $this->helpers->retunJson(404, 'Parameter tampilan tidak ditemukan');
         }

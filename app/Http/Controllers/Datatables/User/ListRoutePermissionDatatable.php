@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
 use Illuminate\Http\Request;
+
+use App\Models\Permission;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class ListRoutePermissionDatatable extends Controller

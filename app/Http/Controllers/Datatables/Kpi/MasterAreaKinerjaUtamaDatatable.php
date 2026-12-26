@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Kpi;
 
 use App\Http\Controllers\Controller;
-use App\Models\MasterAreaKinerjaUtama;
 use Illuminate\Http\Request;
+
+use App\Models\MasterAreaKinerjaUtama;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class MasterAreaKinerjaUtamaDatatable extends Controller

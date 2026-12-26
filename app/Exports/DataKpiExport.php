@@ -3,15 +3,19 @@
 namespace App\Exports;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+
+use App\Models\DataKpi;
+
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use App\Models\DataKpi;
-use Illuminate\Http\Request;
 
 class DataKpiExport implements FromView, ShouldAutoSize
 {
     public $instansiId;
+
     public $tahun;
+
     public $search;
 
     public function __construct(Request $request)
@@ -47,7 +51,7 @@ class DataKpiExport implements FromView, ShouldAutoSize
 
         return view('contents.kpi.dataKpi.export_excel_pdf', [
             'dataKpi' => $dataKpi,
-            'tahun' => $tahun
+            'tahun' => $tahun,
         ]);
     }
 }

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\Setting\PaketSubscribeRequest;
+
 use App\Models\DataInstansi;
 use App\Models\MasterSubscribe;
-use Illuminate\Support\Facades\DB;
 
 class PaketSubscribeController extends Controller
 {
@@ -70,6 +72,7 @@ class PaketSubscribeController extends Controller
     public function destroy($id)
     {
         $term = MasterSubscribe::find($id);
+
         if (! $term) {
             return $this->helpers->retunJson(404, 'Paket Subscribe tidak ditemukan');
         }

@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\User\RoleRequest;
+use App\Services\User\RoleService;
+
 use App\Models\GrupPermission;
 use App\Models\Role;
-use App\Services\User\RoleService;
-use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {

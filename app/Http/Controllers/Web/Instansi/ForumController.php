@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\ForumRequest;
-use App\Models\Forum;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\ForumRequest;
+
+use App\Models\Forum;
 
 class ForumController extends Controller
 {
@@ -48,6 +50,7 @@ class ForumController extends Controller
     public function show($id)
     {
         $forum = Forum::with('penulis')->find($id);
+
         if (! $forum) {
             return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }
@@ -62,6 +65,7 @@ class ForumController extends Controller
     public function edit($id)
     {
         $forum = Forum::find($id);
+
         if (! $forum) {
             return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }
@@ -76,6 +80,7 @@ class ForumController extends Controller
     public function update(ForumRequest $request, $id)
     {
         $forum = Forum::find($id);
+
         if (! $forum) {
             return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }
@@ -97,6 +102,7 @@ class ForumController extends Controller
     public function destroy($id)
     {
         $forum = Forum::find($id);
+
         if (! $forum) {
             return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }

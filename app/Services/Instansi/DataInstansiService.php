@@ -2,17 +2,19 @@
 
 namespace App\Services\Instansi;
 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
 use App\Models\DataInstansi;
 use App\Models\DataInstansiSubscribeLog;
 use App\Models\DataManajemen;
 use App\Models\MasterPrioritasPekerjaan;
 use App\Models\MasterSubscribe;
 use App\Models\User;
+
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class DataInstansiService
 {
@@ -108,6 +110,7 @@ class DataInstansiService
     {
         return DB::transaction(function () use ($id, $data) {
             $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
             if (! $instansi) {
                 return false;
             }
@@ -129,8 +132,10 @@ class DataInstansiService
             }
 
             $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
+
             if (! $user) {
                 $username = preg_replace('/[^a-z0-9]/', '', Str::lower($data['namaInstansi'])) ?: 'instansi' . $id;
+
                 if (User::where('username', $username)->exists()) {
                     $username .= Str::lower(Str::random(4));
                 }
@@ -159,6 +164,7 @@ class DataInstansiService
     public function updateSubscribe(int $id, int $paketId, string $mode = 'extend', ?string $catatan = null): ?Carbon
     {
         $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
         if (! $instansi) {
             return null;
         }
@@ -169,6 +175,7 @@ class DataInstansiService
 
         $today = Carbon::today();
         $baseDate = $today;
+
         if ($mode === 'extend' && $expiredSebelum && $expiredSebelum->gt($today)) {
             $baseDate = $expiredSebelum;
         }
@@ -232,6 +239,7 @@ class DataInstansiService
     public function updateStatusRegistrasi(int $id, string $statusReg, ?int $paketId = null, ?string $kodeInstansi = null): bool
     {
         $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
         if (! $instansi) {
             return false;
         }
@@ -243,6 +251,7 @@ class DataInstansiService
         $isApproved = $statusReg === 'Setuju';
 
         $finalKode = $kodeInstansi ?: $instansi->kode_instansi;
+
         if ($isApproved && empty($finalKode)) {
             $slug = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $instansi->nama_instansi), 0, 4) ?: 'INS');
             $finalKode = $slug . '-' . str_pad((string) $id, 2, '0', STR_PAD_LEFT) . '-';
@@ -301,11 +310,13 @@ class DataInstansiService
     {
         return DB::transaction(function () use ($id, $username, $password) {
             $payload = ['username' => $username];
+
             if (! empty($password)) {
                 $payload['password'] = Hash::make($password);
             }
 
             $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
+
             if (! $user) {
                 return false;
             }
@@ -320,12 +331,14 @@ class DataInstansiService
     public function destroy(int $id): bool
     {
         $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
         if (! $instansi) {
             return false;
         }
 
         return DB::transaction(function () use ($instansi, $id) {
             $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
+
             if ($user) {
                 $user->roles()->detach();
                 $user->delete();
@@ -340,11 +353,13 @@ class DataInstansiService
     public function updatePrefixManajemen(int $id, ?string $prefix = null): void
     {
         $instansi = DataInstansi::withoutGlobalScope('statusAktif')->with('manajemen')->find($id);
+
         if (! $instansi) {
             return;
         }
 
         $kode = $prefix ?: $instansi->kode_instansi;
+
         if (empty($kode)) {
             return;
         }

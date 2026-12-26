@@ -2,8 +2,9 @@
 
 namespace App\Services\Kpi;
 
-use App\Models\DataKpi;
 use Illuminate\Support\Facades\DB;
+
+use App\Models\DataKpi;
 
 class DataKpiService
 {

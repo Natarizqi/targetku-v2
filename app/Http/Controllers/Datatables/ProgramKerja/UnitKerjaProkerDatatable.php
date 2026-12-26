@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
 use App\Models\MasterUnitKerja;
 use App\Models\ProgramKerjaData;
-use Illuminate\Http\Request;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class UnitKerjaProkerDatatable extends Controller

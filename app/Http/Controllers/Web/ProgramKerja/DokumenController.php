@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Web\ProgramKerja;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ProgramKerja\FileUploadRequest;
-use App\Models\ProgramKerjaData;
-use App\Models\ProgramKerjaDokumen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\ProgramKerja\FileUploadRequest;
+
+use App\Models\ProgramKerjaData;
+use App\Models\ProgramKerjaDokumen;
 
 class DokumenController extends Controller
 {
@@ -111,6 +113,7 @@ class DokumenController extends Controller
             DB::beginTransaction();
 
             $dokumenPendukung->delete();
+
             if (Storage::exists($dokumenPendukungPath)) {
                 Storage::delete($dokumenPendukungPath);
             }

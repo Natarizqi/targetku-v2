@@ -3,6 +3,7 @@
 namespace App\Livewire\Setting;
 
 use App\Models\PromosiProduk;
+
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;

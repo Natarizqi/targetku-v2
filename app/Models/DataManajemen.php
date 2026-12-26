@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\CheckInstansiManajemen;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+
+use App\Models\Concerns\CheckInstansiManajemen;
 
 class DataManajemen extends Model
 {
@@ -68,6 +69,7 @@ class DataManajemen extends Model
         }
 
         $path = 'public/manajemen/foto/' . $this->foto;
+
         if (! Storage::exists($path)) {
             return null;
         }

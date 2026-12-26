@@ -2,7 +2,7 @@
 
 use App\Helpers\Helpers;
 
-if (!function_exists('hitungAnggaranAktifitas')) {
+if (! function_exists('hitungAnggaranAktifitas')) {
     function hitungAnggaranAktifitas($data)
     {
         $helpers = new Helpers;
@@ -11,7 +11,7 @@ if (!function_exists('hitungAnggaranAktifitas')) {
     }
 }
 
-if (!function_exists('progressPekerjaanAktifitas')) {
+if (! function_exists('progressPekerjaanAktifitas')) {
     function progressPekerjaanAktifitas($data)
     {
         $helpers = new Helpers;
@@ -20,7 +20,7 @@ if (!function_exists('progressPekerjaanAktifitas')) {
     }
 }
 
-if (!function_exists('hitungPenggunaanAnggaranPekerjaan')) {
+if (! function_exists('hitungPenggunaanAnggaranPekerjaan')) {
     function hitungPenggunaanAnggaranPekerjaan($data)
     {
         $helpers = new Helpers;
@@ -29,7 +29,7 @@ if (!function_exists('hitungPenggunaanAnggaranPekerjaan')) {
     }
 }
 
-if (!function_exists('cacheGlobalData')) {
+if (! function_exists('cacheGlobalData')) {
     function cacheGlobalData($user)
     {
         // Cache Role Permission User

@@ -2,7 +2,11 @@
 
 namespace App\Services\ProgramKerja;
 
+use Illuminate\Support\Facades\DB;
+
 use App\Helpers\Helpers;
+use App\Services\Kpi\DataKpiService;
+
 use App\Models\DataKpi;
 use App\Models\DataManajemen;
 use App\Models\Forum;
@@ -11,8 +15,6 @@ use App\Models\MasterPrioritasPekerjaan;
 use App\Models\ProgramKerjaBiaya;
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaPekerjaan;
-use App\Services\Kpi\DataKpiService;
-use Illuminate\Support\Facades\DB;
 
 class RencanaTerpaduService
 {
@@ -148,6 +150,7 @@ class RencanaTerpaduService
 
             // 1. Resolve / Create KPI
             $kpi = null;
+
             if ($modeKpi === 'new') {
                 $kpi = $this->kpiService->createKpi([
                     'instansiId' => $instansiId,
@@ -189,6 +192,7 @@ class RencanaTerpaduService
                 ]);
             } else {
                 $proker = ProgramKerjaData::with('totalBiaya')->findOrFail((int) $data['existingProkerId']);
+
                 // Pastikan record program_kerja_biaya selalu ada
                 if (! $proker->totalBiaya) {
                     ProgramKerjaBiaya::create([
@@ -209,6 +213,7 @@ class RencanaTerpaduService
             $defaultJenisId = (int) (DB::table('master_jenis_pekerjaan')->orderBy('id')->value('id') ?? 1);
 
             $createdPekerjaanCount = 0;
+
             foreach ($pekerjaanItems as $row) {
                 $leaderId = (int) $row['leader_id'];
                 $leader = $leadersMap->get($leaderId);
@@ -216,6 +221,7 @@ class RencanaTerpaduService
                 $catatan = trim((string) ($row['catatan'] ?? ''));
 
                 $forumId = null;
+
                 if ($leader) {
                     $forum = Forum::create([
                         'judul' => $judul,

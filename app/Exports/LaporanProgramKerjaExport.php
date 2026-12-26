@@ -3,13 +3,16 @@
 namespace App\Exports;
 
 use Illuminate\Contracts\View\View;
+
+use App\Models\ProgramKerjaData;
+
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use App\Models\ProgramKerjaData;
 
 class LaporanProgramKerjaExport implements FromView, ShouldAutoSize
 {
     public $batasWaktuMulai;
+
     public $batasWaktuSelesai;
 
     public function __construct($batasWaktuMulai, $batasWaktuSelesai)
@@ -28,12 +31,12 @@ class LaporanProgramKerjaExport implements FromView, ShouldAutoSize
             ->with([
                 'kpi' => function ($query) {
                     return $query->with(['namaKpi']);
-                }, 'totalBiaya', 'instansi', 'leader'
+                }, 'totalBiaya', 'instansi', 'leader',
             ])
             ->withSum('pekerjaan as total_biaya_pekerjaan', 'biaya')
-            ->when(strtotime($batasWaktuMulai) == strtotime($batasWaktuSelesai), function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
+            ->when(strtotime($batasWaktuMulai) == strtotime($batasWaktuSelesai), function ($query) use ($batasWaktuMulai) {
                 return $query->whereDate('mulai_program_kerja', $batasWaktuMulai)->orWhereDate('batas_waktu', $batasWaktuMulai);
-            }, function ($query)  use ($batasWaktuMulai, $batasWaktuSelesai) {
+            }, function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
                 return $query->whereDate('batas_waktu', '>=', $batasWaktuMulai)
                     ->whereDate('mulai_program_kerja', '<=', $batasWaktuSelesai);
             })
@@ -44,7 +47,7 @@ class LaporanProgramKerjaExport implements FromView, ShouldAutoSize
 
         return view('contents.programKerja.laporan.laporanByProgramKerjaExport', [
             'programKerja' => $programKerja,
-            'tanggal' => $tanggalVisual
+            'tanggal' => $tanggalVisual,
         ]);
     }
 }

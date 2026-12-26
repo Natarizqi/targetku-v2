@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\User\MenuStoreRequest;
 use App\Http\Requests\User\MenuUpdateRequest;
+use App\Services\User\MenuService;
+
 use App\Models\Menu;
 use App\Models\Permission;
-use App\Services\User\MenuService;
 
 class MenuController extends Controller
 {

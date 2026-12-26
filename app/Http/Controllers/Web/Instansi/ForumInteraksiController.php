@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\ForumInteraksiRequest;
-use App\Models\Forum;
-use App\Models\ForumKomentar;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\ForumInteraksiRequest;
+
+use App\Models\Forum;
+use App\Models\ForumKomentar;
 
 class ForumInteraksiController extends Controller
 {
@@ -49,6 +51,7 @@ class ForumInteraksiController extends Controller
     public function edit($id)
     {
         $komentar = ForumKomentar::find($id);
+
         if (! $komentar) {
             return $this->helpers->retunJson(404, 'Data komentar tidak ditemukan');
         }
@@ -63,6 +66,7 @@ class ForumInteraksiController extends Controller
     public function update(ForumInteraksiRequest $request, $id)
     {
         $komentar = ForumKomentar::find($id);
+
         if (! $komentar) {
             return $this->helpers->retunJson(404, 'Data komentar tidak ditemukan');
         }
@@ -81,6 +85,7 @@ class ForumInteraksiController extends Controller
     public function destroy($id)
     {
         $komentar = ForumKomentar::find($id);
+
         if (! $komentar) {
             return $this->helpers->retunJson(404, 'Data komentar tidak ditemukan');
         }

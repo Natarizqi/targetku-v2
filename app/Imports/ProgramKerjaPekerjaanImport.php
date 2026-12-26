@@ -2,28 +2,24 @@
 
 namespace App\Imports;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
+
+use App\Models\DataManajemen;
+use App\Models\MasterPrioritasPekerjaan;
+use App\Models\ProgramKerjaBiaya;
+use App\Models\ProgramKerjaData;
+use App\Models\ProgramKerjaPekerjaan;
 
 use Maatwebsite\Excel\Concerns\ToModel;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
-use Maatwebsite\Excel\Concerns\WithMultipleSheets;
-use Maatwebsite\Excel\Concerns\WithLimit;
 use Maatwebsite\Excel\Concerns\WithEvents;
-
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithLimit;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Events\BeforeImport;
 
-use App\Helpers\Helpers;
-
-use App\Models\ProgramKerjaData;
-use App\Models\ProgramKerjaBiaya;
-use App\Models\ProgramKerjaPekerjaan;
-use App\Models\MasterPrioritasPekerjaan;
-use App\Models\DataManajemen;
-
-class ProgramKerjaPekerjaanImport implements ToModel, WithHeadingRow, WithChunkReading, WithMultipleSheets, WithLimit, WithEvents, ShouldQueue
+class ProgramKerjaPekerjaanImport implements ShouldQueue, ToModel, WithChunkReading, WithEvents, WithHeadingRow, WithLimit, WithMultipleSheets
 {
     public $totalData = 0;
 
@@ -40,18 +36,16 @@ class ProgramKerjaPekerjaanImport implements ToModel, WithHeadingRow, WithChunkR
             BeforeImport::class => function (BeforeImport $event) {
                 $totalRows = $event->getReader()->getTotalRows();
 
-                if (!empty($totalRows)) {
-                    $this->totalData =  $totalRows['Sheet1'];
+                if (! empty($totalRows)) {
+                    $this->totalData = $totalRows['Sheet1'];
                 }
             },
         ];
     }
 
     /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
+     * @return Model|null
+     */
     public function model(array $row)
     {
         $modeImport = $this->modeImport;
@@ -59,7 +53,7 @@ class ProgramKerjaPekerjaanImport implements ToModel, WithHeadingRow, WithChunkR
 
         if ($modeImport == 1) {
             $proker = ProgramKerjaData::where('id', $programKerjaId)->with('user')->first();
-            
+
             if ($proker->user->isNotEmpty()) {
                 foreach ($proker->user as $itemLeader) {
                     // Hitung Sisa Biaya
@@ -82,17 +76,17 @@ class ProgramKerjaPekerjaanImport implements ToModel, WithHeadingRow, WithChunkR
                         'biaya' => $row['biaya'],
                         'batas_waktu' => $row['batas_waktu'],
                         'status_pekerjaan' => 1,
-                        'leader_id' => $itemLeader->id
+                        'leader_id' => $itemLeader->id,
                     ]);
                 }
             }
         } else {
             // Hitung Sisa Biaya
             $dataLeader = DataManajemen::where('noreg', $row['leader'])
-                                            ->whereHas('programKerja', function ($query) use ($programKerjaId) {
-                                                $query->where('program_kerja_data.id', $programKerjaId);
-                                            })
-                                            ->first();
+                ->whereHas('programKerja', function ($query) use ($programKerjaId) {
+                    $query->where('program_kerja_data.id', $programKerjaId);
+                })
+                ->first();
 
             if ($dataLeader) {
                 $biayaTotal = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first()->total_biaya;
@@ -114,7 +108,7 @@ class ProgramKerjaPekerjaanImport implements ToModel, WithHeadingRow, WithChunkR
                     'biaya' => $row['biaya'],
                     'batas_waktu' => $row['batas_waktu'],
                     'status_pekerjaan' => 1,
-                    'leader_id' => $dataLeader->id
+                    'leader_id' => $dataLeader->id,
                 ]);
             }
         }

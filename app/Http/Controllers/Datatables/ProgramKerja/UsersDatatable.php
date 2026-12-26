@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use App\Models\ProgramKerjaData;
 use Illuminate\Http\Request;
+
+use App\Models\ProgramKerjaData;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class UsersDatatable extends Controller

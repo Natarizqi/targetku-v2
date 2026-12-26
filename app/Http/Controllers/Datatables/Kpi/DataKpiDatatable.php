@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Kpi;
 
 use App\Http\Controllers\Controller;
-use App\Models\DataKpi;
 use Illuminate\Http\Request;
+
+use App\Models\DataKpi;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class DataKpiDatatable extends Controller

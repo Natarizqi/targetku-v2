@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\User\RoutePermissionRequest;
-use App\Models\RoutePermission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\User\RoutePermissionRequest;
+
+use App\Models\RoutePermission;
 
 class RoutePermissionController extends Controller
 {
@@ -88,11 +90,13 @@ class RoutePermissionController extends Controller
 
         foreach (Route::getRoutes() as $route) {
             $name = $route->getName();
+
             if (! $name || isset($registered[$name])) {
                 continue;
             }
 
             $middlewares = $route->gatherMiddleware();
+
             if (! in_array('checkpermission', $middlewares, true)) {
                 continue;
             }

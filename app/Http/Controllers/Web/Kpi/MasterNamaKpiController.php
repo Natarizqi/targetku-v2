@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Web\Kpi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Kpi\MasterNamaKpiRequest;
-use App\Models\MasterAreaKinerjaUtama;
-use App\Models\MasterNamaKpi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Kpi\MasterNamaKpiRequest;
+
+use App\Models\MasterAreaKinerjaUtama;
+use App\Models\MasterNamaKpi;
 
 class MasterNamaKpiController extends Controller
 {
@@ -80,6 +82,7 @@ class MasterNamaKpiController extends Controller
         }
 
         $namaKpi = MasterNamaKpi::find($id);
+
         if (! $namaKpi) {
             return $this->helpers->retunJson(404, 'Data Nama KPI tidak ditemukan');
         }

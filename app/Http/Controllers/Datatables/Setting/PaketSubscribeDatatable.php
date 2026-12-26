@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
-use App\Models\MasterSubscribe;
 use Illuminate\Http\Request;
+
+use App\Models\MasterSubscribe;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class PaketSubscribeDatatable extends Controller

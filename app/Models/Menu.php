@@ -67,6 +67,7 @@ class Menu extends Model
         $walk = function (string $key, int $depth) use (&$walk, &$result, $grouped): void {
             /** @var Collection<int, self> $nodes */
             $nodes = $grouped->get($key, collect());
+
             foreach ($nodes as $node) {
                 $node->setAttribute('tree_depth', $depth);
                 $result[] = $node;
@@ -107,6 +108,7 @@ class Menu extends Model
     public function syncParentPermissions($parentMenu): bool
     {
         $parent = self::with('children.permissions')->find($parentMenu);
+
         if (! $parent) {
             return false;
         }

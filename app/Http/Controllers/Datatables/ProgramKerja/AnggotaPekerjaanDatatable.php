@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use App\Models\ProgramKerjaPekerjaan;
 use Illuminate\Http\Request;
+
+use App\Models\ProgramKerjaPekerjaan;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class AnggotaPekerjaanDatatable extends Controller

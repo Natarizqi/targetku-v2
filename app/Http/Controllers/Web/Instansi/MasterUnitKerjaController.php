@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\MasterUnitKerjaRequest;
-use App\Models\DataInstansi;
-use App\Models\MasterUnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\MasterUnitKerjaRequest;
+
+use App\Models\DataInstansi;
+use App\Models\MasterUnitKerja;
 
 class MasterUnitKerjaController extends Controller
 {
@@ -47,6 +49,7 @@ class MasterUnitKerjaController extends Controller
     public function show($id)
     {
         $unitKerja = MasterUnitKerja::withoutGlobalScope('cekStatus')->find($id);
+
         if (! $unitKerja) {
             return $this->helpers->retunJson(404, 'Unit Kerja tidak ditemukan');
         }
@@ -70,6 +73,7 @@ class MasterUnitKerjaController extends Controller
             : $request->get('instansiId');
 
         $unitKerja = MasterUnitKerja::withoutGlobalScope('cekStatus')->find($id);
+
         if (! $unitKerja) {
             return $this->helpers->retunJson(404, 'Unit Kerja tidak ditemukan');
         }
@@ -86,6 +90,7 @@ class MasterUnitKerjaController extends Controller
     public function destroy($id)
     {
         $unitKerja = MasterUnitKerja::withoutGlobalScope('cekStatus')->find($id);
+
         if (! $unitKerja) {
             return $this->helpers->retunJson(400, 'Unit Kerja tidak ditemukan');
         }

@@ -2,19 +2,22 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\DataManajemenRequest;
-use App\Imports\DataManajemenImport;
-use App\Models\DataInstansi;
-use App\Models\DataManajemen;
-use App\Models\MasterUnitKerja;
-use App\Services\Instansi\DataManajemenService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\DataManajemenRequest;
+use App\Imports\DataManajemenImport;
+use App\Services\Instansi\DataManajemenService;
+
+use App\Models\DataInstansi;
+use App\Models\DataManajemen;
+use App\Models\MasterUnitKerja;
+
+use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
 class DataManajemenController extends Controller
@@ -167,6 +170,7 @@ class DataManajemenController extends Controller
         session(['instansi_id_temp' => $instansiId]);
 
         $jumlahPeserta = DataManajemen::where('instansi_id', $instansiId)->count();
+
         if ($jumlahPeserta >= DataManajemenService::MAX_QUOTA_PER_INSTANSI) {
             return $this->helpers->retunJson(400, 'Kuota instansi sudah mencapai batas maksimal 50 SDM');
         }
@@ -190,6 +194,7 @@ class DataManajemenController extends Controller
         }
 
         $userBaru = [];
+
         for ($i = 1; $i <= $getRowCount; $i++) {
             $userBaru['id'][] = session('new_user_' . $i);
         }

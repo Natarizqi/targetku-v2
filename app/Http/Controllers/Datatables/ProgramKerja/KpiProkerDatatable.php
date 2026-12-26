@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
 use App\Models\DataKpi;
 use App\Models\ProgramKerjaData;
-use Illuminate\Http\Request;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class KpiProkerDatatable extends Controller
@@ -32,6 +34,7 @@ class KpiProkerDatatable extends Controller
                     . '<span>' . $judul . '</span>'
                     . '<i class="ki-filled ki-arrow-up-right text-xs text-muted-foreground"></i>'
                     . '</a>';
+
                 if ($area) {
                     $html .= '<span class="text-xs text-muted-foreground">' . e($area) . '</span>';
                 }

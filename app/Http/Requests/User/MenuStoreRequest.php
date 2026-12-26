@@ -2,11 +2,12 @@
 
 namespace App\Http\Requests\User;
 
-use App\Helpers\Helpers;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+
+use App\Helpers\Helpers;
 
 class MenuStoreRequest extends FormRequest
 {

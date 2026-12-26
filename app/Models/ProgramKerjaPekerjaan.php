@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
-use App\Models\Scopes\CheckAksesPekerjaan;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
+use App\Models\Scopes\CheckAksesPekerjaan;
+
+use Carbon\Carbon;
 
 class ProgramKerjaPekerjaan extends Model
 {

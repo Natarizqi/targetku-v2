@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
-use App\Helpers\Helpers;
-use App\Models\Scopes\CheckAksesProker;
-use App\Models\Scopes\CheckInstansi;
-use App\Models\Scopes\CheckInstansiNullScope;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+
+use App\Models\Scopes\CheckAksesProker;
+use App\Models\Scopes\CheckInstansi;
+use App\Models\Scopes\CheckInstansiNullScope;
+
+use Carbon\Carbon;
 
 class ProgramKerjaData extends Model
 {

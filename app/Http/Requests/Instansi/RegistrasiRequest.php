@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Instansi;
 
-use App\Helpers\Helpers;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
+
+use App\Helpers\Helpers;
+
 use Validator as Validator_extends;
 
 class RegistrasiRequest extends FormRequest

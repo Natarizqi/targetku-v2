@@ -2,8 +2,9 @@
 
 namespace App\Services\ProgramKerja;
 
-use App\Models\ProgramKerjaData;
 use Illuminate\Support\Facades\DB;
+
+use App\Models\ProgramKerjaData;
 
 class ProgramKerjaService
 {

@@ -23,6 +23,7 @@ class CheckUser implements Scope
 
         $isEditAction = in_array($lastSegment, ['edit', 'update', 'destroy'], true);
         $isListAction = $lastSegment === 'index' || str_contains($action, 'livewire.');
+
         if (! $isEditAction && ! $isListAction) {
             return;
         }

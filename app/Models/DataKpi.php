@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
-use App\Helpers\Helpers;
-use App\Models\Scopes\CheckInstansi;
-use App\Models\Scopes\CheckInstansiNullScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
+use App\Helpers\Helpers;
+
+use App\Models\Scopes\CheckInstansi;
+use App\Models\Scopes\CheckInstansiNullScope;
 
 class DataKpi extends Model
 {

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Web\Home;
 
 use App\Http\Controllers\Controller;
-use App\Models\SistemParameter;
-use App\Services\Home\DashboardService;
 use Illuminate\Support\Facades\Auth;
+
+use App\Services\Home\DashboardService;
+
+use App\Models\SistemParameter;
 
 class HomeController extends Controller
 {

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Term;
 use Illuminate\Http\Request;
+
+use App\Models\Term;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class TermDatatable extends Controller

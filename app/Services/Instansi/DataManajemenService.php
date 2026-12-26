@@ -2,11 +2,12 @@
 
 namespace App\Services\Instansi;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
 use App\Models\DataInstansi;
 use App\Models\DataManajemen;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class DataManajemenService
 {
@@ -53,6 +54,7 @@ class DataManajemenService
     public function create(array $data, int $instansiId): array
     {
         $jumlahPeserta = DataManajemen::where('instansi_id', $instansiId)->count();
+
         if ($jumlahPeserta >= self::MAX_QUOTA_PER_INSTANSI) {
             return ['ok' => false, 'message' => 'Kuota instansi sudah mencapai batas maksimal ' . self::MAX_QUOTA_PER_INSTANSI . ' SDM'];
         }
@@ -90,12 +92,14 @@ class DataManajemenService
     public function update(int $id, array $data, int $instansiId): array
     {
         $existing = DataManajemen::find($id);
+
         if (! $existing) {
             return ['ok' => false, 'message' => 'Data Manajemen SDM tidak ditemukan'];
         }
 
         if ((int) $existing->instansi_id !== $instansiId) {
             $jumlahPeserta = DataManajemen::where('instansi_id', $instansiId)->count();
+
             if ($jumlahPeserta >= self::MAX_QUOTA_PER_INSTANSI) {
                 return ['ok' => false, 'message' => 'Instansi tujuan sudah mencapai batas maksimal ' . self::MAX_QUOTA_PER_INSTANSI . ' SDM'];
             }
@@ -115,6 +119,7 @@ class DataManajemenService
             ]);
 
             $user = User::where('user_id', $id)->where('user_type', DataManajemen::class)->first();
+
             if ($user) {
                 $user->update([
                     'name' => $data['namaLengkap'],
@@ -139,12 +144,14 @@ class DataManajemenService
     public function destroy(int $id): bool
     {
         $manajemen = DataManajemen::find($id);
+
         if (! $manajemen) {
             return false;
         }
 
         return DB::transaction(function () use ($manajemen, $id) {
             $user = User::where('user_id', $id)->where('user_type', DataManajemen::class)->first();
+
             if ($user) {
                 $user->roles()->detach();
                 $user->delete();
@@ -159,6 +166,7 @@ class DataManajemenService
     public function resetAkun(int $id): ?DataManajemen
     {
         $manajemen = DataManajemen::find($id);
+
         if (! $manajemen) {
             return null;
         }

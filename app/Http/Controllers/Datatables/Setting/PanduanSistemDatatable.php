@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
-use App\Models\PanduanSistem;
 use Illuminate\Http\Request;
+
+use App\Models\PanduanSistem;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class PanduanSistemDatatable extends Controller

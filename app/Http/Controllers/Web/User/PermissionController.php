@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\User\PermissionRequest;
 use App\Http\Requests\User\RoutePermissionPermissionRequest;
+
 use App\Models\GrupPermission;
 use App\Models\Permission;
 use App\Models\RoutePermission;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class PermissionController extends Controller
 {

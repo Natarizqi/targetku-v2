@@ -3,14 +3,17 @@
 namespace App\Exports;
 
 use Illuminate\Contracts\View\View;
+
+use App\Models\DataInstansi;
+use App\Models\DataKpi;
+
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use App\Models\DataKpi;
-use App\Models\DataInstansi;
 
 class LaporanKpiExport implements FromView, ShouldAutoSize
 {
     public $instansiId;
+
     public $tahun;
 
     public function __construct($instansiId, $tahun)
@@ -41,7 +44,7 @@ class LaporanKpiExport implements FromView, ShouldAutoSize
         return view('contents.programKerja.laporan.laporanByKpiExport', [
             'kpi' => $kpi,
             'instansi' => $instansi,
-            'tahun' => $tahun
+            'tahun' => $tahun,
         ]);
     }
 }

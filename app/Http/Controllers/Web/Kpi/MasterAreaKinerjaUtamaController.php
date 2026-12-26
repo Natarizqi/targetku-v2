@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Web\Kpi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Kpi\MasterAreaKinerjaUtamaRequest;
-use App\Models\DataInstansi;
-use App\Models\MasterAreaKinerjaUtama;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Kpi\MasterAreaKinerjaUtamaRequest;
+
+use App\Models\DataInstansi;
+use App\Models\MasterAreaKinerjaUtama;
 
 class MasterAreaKinerjaUtamaController extends Controller
 {
@@ -63,6 +65,7 @@ class MasterAreaKinerjaUtamaController extends Controller
     public function update(MasterAreaKinerjaUtamaRequest $request, $id)
     {
         $areaKinerjaUtama = MasterAreaKinerjaUtama::find($id);
+
         if (! $areaKinerjaUtama) {
             return $this->helpers->retunJson(404, 'Area Kinerja Utama tidak ditemukan');
         }

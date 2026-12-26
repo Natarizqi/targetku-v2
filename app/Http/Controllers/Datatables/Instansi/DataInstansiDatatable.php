@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Instansi;
 
 use App\Http\Controllers\Controller;
-use App\Models\DataInstansi;
 use Illuminate\Http\Request;
+
+use App\Models\DataInstansi;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class DataInstansiDatatable extends Controller

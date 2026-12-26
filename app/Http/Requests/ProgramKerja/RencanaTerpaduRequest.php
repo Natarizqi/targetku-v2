@@ -2,13 +2,15 @@
 
 namespace App\Http\Requests\ProgramKerja;
 
-use App\Helpers\Helpers;
-use App\Models\ProgramKerjaBiaya;
-use App\Models\ProgramKerjaPekerjaan;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
+
+use App\Helpers\Helpers;
+
+use App\Models\ProgramKerjaBiaya;
+use App\Models\ProgramKerjaPekerjaan;
 
 class RencanaTerpaduRequest extends FormRequest
 {
@@ -106,6 +108,7 @@ class RencanaTerpaduRequest extends FormRequest
     {
         $validator->after(function (Validator $v) {
             $pekerjaan = $this->input('pekerjaan', []);
+
             if (! is_array($pekerjaan) || empty($pekerjaan)) {
                 return;
             }
@@ -120,8 +123,10 @@ class RencanaTerpaduRequest extends FormRequest
 
             if ($modeProker === 'new') {
                 $autoAnggaran = filter_var($this->input('autoAnggaranProker', false), FILTER_VALIDATE_BOOLEAN);
+
                 if (! $autoAnggaran) {
                     $pagu = (float) $this->input('biayaProgramKerja', 0);
+
                     if ($totalAnggaranPekerjaan > $pagu) {
                         $v->errors()->add(
                             'biayaProgramKerja',
@@ -132,10 +137,12 @@ class RencanaTerpaduRequest extends FormRequest
             } elseif ($modeProker === 'existing' && $this->filled('existingProkerId')) {
                 $prokerId = (int) $this->input('existingProkerId');
                 $biayaRow = ProgramKerjaBiaya::where('program_kerja_id', $prokerId)->first();
+
                 if ($biayaRow) {
                     $totalBiaya = (float) $biayaRow->total_biaya;
                     $terpakai = (float) ProgramKerjaPekerjaan::where('program_kerja_id', $prokerId)->sum('anggaran');
                     $sisa = max(0, $totalBiaya - $terpakai);
+
                     if ($totalAnggaranPekerjaan > $sisa) {
                         $v->errors()->add(
                             'existingProkerId',

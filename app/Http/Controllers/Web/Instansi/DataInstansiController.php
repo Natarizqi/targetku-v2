@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\Instansi\AkunDataInstansiRequest;
 use App\Http\Requests\Instansi\DataInstansiRequest;
+use App\Services\Instansi\DataInstansiService;
+
 use App\Models\DataInstansi;
 use App\Models\MasterSubscribe;
-use App\Services\Instansi\DataInstansiService;
+
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 
 class DataInstansiController extends Controller
 {
@@ -47,11 +50,13 @@ class DataInstansiController extends Controller
     public function unduhSuratPernyataan($id)
     {
         $dataInstansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
         if (! $dataInstansi?->surat_pernyataan) {
             abort(404, 'Surat pernyataan tidak ditemukan.');
         }
 
         $filePath = $this->pathUploadSuratPernyataan . $dataInstansi->surat_pernyataan;
+
         if (! Storage::exists($filePath)) {
             abort(404, 'File surat pernyataan tidak ditemukan.');
         }
@@ -198,6 +203,7 @@ class DataInstansiController extends Controller
     public function riwayatSubscribe($id)
     {
         $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
         if (! $instansi) {
             return $this->helpers->retunJson(404, 'Data Instansi tidak ditemukan');
         }

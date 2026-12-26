@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use App\Models\Scopes\CheckInstansi;
-use App\Models\Scopes\CheckInstansiNullScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+
+use App\Models\Scopes\CheckInstansi;
+use App\Models\Scopes\CheckInstansiNullScope;
 
 class MasterKategoriProgramKerja extends Model
 {

@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\Kpi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\Kpi\DaftarProgramKerjaRequest;
 use App\Http\Requests\Kpi\HasilKpiRequest;
+use App\Services\Kpi\DataKpiService;
+
 use App\Models\DataKpi;
 use App\Models\ProgramKerjaData;
-use App\Services\Kpi\DataKpiService;
 
 class DetailKpiController extends Controller
 {

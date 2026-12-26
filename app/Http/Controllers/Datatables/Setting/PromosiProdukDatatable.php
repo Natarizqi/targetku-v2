@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
-use App\Models\PromosiProduk;
 use Illuminate\Http\Request;
+
+use App\Models\PromosiProduk;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class PromosiProdukDatatable extends Controller

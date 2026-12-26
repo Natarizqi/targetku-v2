@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Instansi;
 
 use App\Http\Controllers\Controller;
-use App\Models\MasterUnitKerja;
 use Illuminate\Http\Request;
+
+use App\Models\MasterUnitKerja;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class MasterUnitKerjaDatatable extends Controller

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Support\Facades\DB;
+
 use Spatie\Permission\Models\Role as RoleMain;
 
 class Role extends RoleMain

@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests\Instansi;
 
-use App\Helpers\Helpers;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+
+use App\Helpers\Helpers;
+
 use Validator as Validator_extends;
 
 class DataInstansiRequest extends FormRequest
@@ -36,6 +38,7 @@ class DataInstansiRequest extends FormRequest
                 $rules = [
                     'statusReg' => 'required|in:Setuju,Ditolak,Menunggu',
                 ];
+
                 if ($this->statusReg === 'Setuju') {
                     $rules['paketId'] = 'required|integer|exists:master_subscribe,id';
                     $rules['kodeInstansi'] = 'required|string|max:50|without_spaces|unique:data_instansi,kode_instansi,' . $id;

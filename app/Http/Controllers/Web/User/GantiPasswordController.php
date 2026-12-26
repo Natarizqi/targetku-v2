@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\User\GantiPasswordRequest;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\User\GantiPasswordRequest;
+
+use App\Models\User;
 
 class GantiPasswordController extends Controller
 {

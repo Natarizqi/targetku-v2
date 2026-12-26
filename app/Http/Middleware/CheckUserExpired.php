@@ -2,10 +2,11 @@
 
 namespace App\Http\Middleware;
 
-use Carbon\Carbon;
-use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
+use Carbon\Carbon;
+use Closure;
 
 class CheckUserExpired
 {

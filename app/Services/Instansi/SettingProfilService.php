@@ -2,11 +2,12 @@
 
 namespace App\Services\Instansi;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
 use App\Models\DataInstansi;
 use App\Models\DataManajemen;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class SettingProfilService
 {
@@ -26,6 +27,7 @@ class SettingProfilService
             if ($authUser->user_type === DataInstansi::class) {
                 $instansiId = (int) $authUser->user_id;
                 $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($instansiId);
+
                 if (! $instansi) {
                     return false;
                 }
@@ -40,6 +42,7 @@ class SettingProfilService
                 ];
 
                 $foto = $data['foto'] ?? null;
+
                 if (! empty($foto)) {
                     if (! Storage::exists(self::PATH_LOGO_INSTANSI . $foto) && Storage::exists(self::PATH_LOGO_INSTANSI_TEMP . $foto)) {
                         Storage::copy(self::PATH_LOGO_INSTANSI_TEMP . $foto, self::PATH_LOGO_INSTANSI . $foto);
@@ -65,6 +68,7 @@ class SettingProfilService
 
             if ($authUser->user_type === DataManajemen::class) {
                 $manajemen = DataManajemen::find($authUser->user_id);
+
                 if (! $manajemen) {
                     return false;
                 }
@@ -82,6 +86,7 @@ class SettingProfilService
                 }
 
                 $foto = $data['foto'] ?? null;
+
                 if (! empty($foto)) {
                     if (! Storage::exists(self::PATH_FOTO_SDM . $foto) && Storage::exists(self::PATH_FOTO_SDM_TEMP . $foto)) {
                         Storage::copy(self::PATH_FOTO_SDM_TEMP . $foto, self::PATH_FOTO_SDM . $foto);

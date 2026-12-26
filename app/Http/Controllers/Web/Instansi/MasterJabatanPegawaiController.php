@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Instansi\MasterJabatanPegawaiRequest;
-use App\Models\DataInstansi;
-use App\Models\MasterJabatan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\MasterJabatanPegawaiRequest;
+
+use App\Models\DataInstansi;
+use App\Models\MasterJabatan;
 
 class MasterJabatanPegawaiController extends Controller
 {
@@ -47,6 +49,7 @@ class MasterJabatanPegawaiController extends Controller
     public function show($id)
     {
         $jabatan = MasterJabatan::withoutGlobalScope('cekStatus')->find($id);
+
         if (! $jabatan) {
             return $this->helpers->retunJson(404, 'Jabatan Pegawai tidak ditemukan');
         }
@@ -70,6 +73,7 @@ class MasterJabatanPegawaiController extends Controller
             : $request->get('instansiId');
 
         $jabatan = MasterJabatan::withoutGlobalScope('cekStatus')->find($id);
+
         if (! $jabatan) {
             return $this->helpers->retunJson(404, 'Jabatan Pegawai tidak ditemukan');
         }
@@ -86,6 +90,7 @@ class MasterJabatanPegawaiController extends Controller
     public function destroy($id)
     {
         $jabatan = MasterJabatan::withoutGlobalScope('cekStatus')->find($id);
+
         if (! $jabatan) {
             return $this->helpers->retunJson(400, 'Jabatan Pegawai tidak ditemukan');
         }

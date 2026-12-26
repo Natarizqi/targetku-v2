@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Web\User;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+
+use App\Helpers\Helpers;
 use App\Http\Requests\User\GantiPasswordRequest;
 use App\Http\Requests\User\GantiRoleUserRequest;
 use App\Http\Requests\User\UserStoreRequest;
 use App\Http\Requests\User\UserUpdateRequest;
+use App\Services\User\UserService;
+
 use App\Models\Role;
 use App\Models\User;
-use App\Services\User\UserService;
-use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {

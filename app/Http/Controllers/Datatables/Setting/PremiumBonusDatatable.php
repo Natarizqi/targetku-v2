@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
-use App\Models\PremiumBonus;
 use Illuminate\Http\Request;
+
+use App\Models\PremiumBonus;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class PremiumBonusDatatable extends Controller

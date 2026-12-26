@@ -2,9 +2,10 @@
 
 namespace App\Services\User;
 
-use App\Models\Menu;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+use App\Models\Menu;
 
 class MenuService
 {
@@ -127,6 +128,7 @@ class MenuService
 
         foreach (Route::getRoutes() as $route) {
             $name = $route->getName();
+
             if (! $name || ! in_array('GET', $route->methods(), true)) {
                 continue;
             }
@@ -136,12 +138,14 @@ class MenuService
             }
 
             $skip = false;
+
             foreach ($excludedPrefixes as $prefix) {
                 if (str_starts_with($name, $prefix)) {
                     $skip = true;
                     break;
                 }
             }
+
             if ($skip) {
                 continue;
             }

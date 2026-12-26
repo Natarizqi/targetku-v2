@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Datatables\Setting;
 
 use App\Http\Controllers\Controller;
-use App\Models\DataInstansiSubscribeLog;
 use Illuminate\Http\Request;
+
+use App\Models\DataInstansiSubscribeLog;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class RiwayatSubscribeDatatable extends Controller

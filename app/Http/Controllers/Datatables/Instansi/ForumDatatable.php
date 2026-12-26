@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Datatables\Instansi;
 
 use App\Http\Controllers\Controller;
-use App\Models\Forum;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
+use App\Models\Forum;
+
 use Yajra\DataTables\Facades\DataTables;
 
 class ForumDatatable extends Controller

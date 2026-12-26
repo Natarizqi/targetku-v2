@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Instansi;
 
-use App\Helpers\Helpers;
-use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
+
+use App\Helpers\Helpers;
+
+use App\Models\User;
+
 use Validator as Validator_extends;
 
 class AkunDataInstansiRequest extends FormRequest
@@ -64,7 +67,6 @@ class AkunDataInstansiRequest extends FormRequest
                 ],
             ];
         }
-
     }
 
     /**
@@ -81,7 +83,6 @@ class AkunDataInstansiRequest extends FormRequest
             'password.min' => 'Password minimal 8 karakter ',
             'password.confirmed' => 'Password dan Konfirmasi Password Tidak Sama ',
         ];
-
     }
 
     /**

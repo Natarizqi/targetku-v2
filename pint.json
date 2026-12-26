@@ -1,10 +1,37 @@
 {
     "preset": "laravel",
     "rules": {
+        "blank_line_before_statement": {
+            "statements": [
+                "return",
+                "if",
+                "try",
+                "foreach",
+                "for",
+                "while",
+                "switch",
+                "throw"
+            ]
+        },
         "concat_space": {
             "spacing": "one"
         },
         "no_empty_phpdoc": true,
+        "no_extra_blank_lines": {
+            "tokens": [
+                "attribute",
+                "case",
+                "continue",
+                "curly_brace_block",
+                "default",
+                "extra",
+                "parenthesis_brace_block",
+                "return",
+                "square_brace_block",
+                "switch",
+                "throw"
+            ]
+        },
         "no_unused_imports": true,
         "ordered_class_elements": {
             "order": [
@@ -18,9 +45,7 @@
                 "construct"
             ]
         },
-        "ordered_imports": {
-            "sort_algorithm": "alpha"
-        },
+        "ordered_imports": false,
         "single_quote": true,
         "trailing_comma_in_multiline": {
             "elements": [

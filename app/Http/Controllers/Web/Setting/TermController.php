@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
-use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Setting\TermRequest;
-use App\Models\Term;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+
+use App\Helpers\Helpers;
+use App\Http\Requests\Setting\TermRequest;
+
+use App\Models\Term;
 
 class TermController extends Controller
 {
@@ -63,6 +65,7 @@ class TermController extends Controller
     public function update(TermRequest $request, $id)
     {
         $term = Term::find($id);
+
         if (! $term) {
             return $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
         }
@@ -82,6 +85,7 @@ class TermController extends Controller
     public function destroy($id)
     {
         $term = Term::find($id);
+
         if (! $term) {
             return $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
         }
