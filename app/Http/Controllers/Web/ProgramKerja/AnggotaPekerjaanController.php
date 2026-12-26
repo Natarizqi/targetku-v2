@@ -30,22 +30,6 @@ class AnggotaPekerjaanController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index($programKerjaId)
-    {
-        $data['programKerja'] = $this->programKerjaData->dataHeaderProgramKerja($programKerjaId);
-        $data['programKerjaData'] = $this->programKerjaData->where('id', $programKerjaId)->first();
-        $data['jumlahAnggota'] = Anggota::whereHas('pekerjaan', function ($query) use ($programKerjaId) {
-            $query->where('program_kerja_pekerjaan.program_kerja_id', $programKerjaId);
-        })->count();
-
-        return view('contents.programKerja.anggota.index', $data);
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request

@@ -76,6 +76,7 @@ class StatusKanbanRoutePermissionSeeder extends Seeder
             'project.pekerjaan.datatable',
             'program-kerja.aktifitas.index',
             'program-kerja.unit-kerja.index',
+            'program-kerja.anggota.index',
         ];
 
         RoutePermission::whereIn('name', $obsoleteRoutes)->get()->each(function (RoutePermission $rp) {
