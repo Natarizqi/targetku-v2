@@ -9,7 +9,7 @@
 
     <div class="max-w-2xl">
         <x-card title="Pengaturan Program Kerja" subtitle="Perbarui informasi umum, penanggung jawab, tenggat, dan status program kerja">
-            <form id="form_pengaturan_proker" class="flex flex-col gap-4">
+            <form id="form_pengaturan_proker" class="flex flex-col gap-4" novalidate>
                 @csrf
 
                 @if($isAdmin)
@@ -75,16 +75,5 @@
 @endsection
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('form_pengaturan_proker').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await App.submitAjaxForm(e.target, {
-            url: '{{ route('program-kerja.pengaturan.store', $programKerja->id) }}',
-            method: 'POST',
-            onSuccess: () => { if (window.Livewire) window.Livewire.dispatch('updateData'); },
-        });
-    });
-});
-</script>
+    @include('contents.programKerja.pengaturan.js.form')
 @endpush

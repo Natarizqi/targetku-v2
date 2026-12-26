@@ -2,41 +2,32 @@
 
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Models\ProgramKerjaData;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\Auth;
-
-use App\Helpers\Helpers;
-
-use App\Models\ProgramKerjaData;
 
 class SemuaProgramKerjaDatatable extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request)
     {
-        // Filter
         $now = date('Y-m-d');
+        $instansiId = $request->get('instansiId');
+        $tahun = $request->get('tahun');
         $statusProgramKerja = $request->get('filterStatusProgramKerja');
-        $statusPengerjaan = $this->helpers->mappingStatusPengerjaan($request->get('filterStatusPengerjaan'));
+
+        $rawStatus = $request->get('statusPengerjaan') ?: $request->get('filterStatusPengerjaan');
+        $statusPengerjaan = in_array($rawStatus, ['berjalan', 'pending', 'selesai'], true)
+            ? $rawStatus
+            : $this->helpers->mappingStatusPengerjaan($rawStatus);
 
         $filterBatasWaktu = trim((string) $request->get('filterBatasWaktu', ''));
         $batasWaktuMulai = null;
@@ -48,25 +39,21 @@ class SemuaProgramKerjaDatatable extends Controller
             $batasWaktuSelesai = date('Y-m-d', strtotime(str_replace('/', '-', trim($batasWaktu[1]))));
         }
 
-        // Query
-        $programKerja = ProgramKerjaData::with(['totalBiaya', 'kategori', 'leader'])
-            ->with('instansi')
+        $programKerja = ProgramKerjaData::with(['totalBiaya', 'kategori', 'leader', 'instansi'])
             ->withCount([
                 'pekerjaan as totalPekerjaan',
-                'pekerjaan as selesai' => function ($query) use ($now) {
-                    return $query->where('status_pekerjaan', 'done');
-                },
-                'pekerjaan as terlambat' => function ($query) use ($now) {
-                    return $query->where('status_pekerjaan', '!=', 'done')
-                        ->whereDate('batas_waktu', '<', $now);
-                },
+                'pekerjaan as selesai' => fn ($q) => $q->where('status_pekerjaan', 'done'),
+                'pekerjaan as terlambat' => fn ($q) => $q->where('status_pekerjaan', '!=', 'done')->whereDate('batas_waktu', '<', $now),
             ])
-            ->when($statusProgramKerja, function ($query) use ($statusProgramKerja) {
-                $query->where('status_program_kerja', $statusProgramKerja);
+            ->when($instansiId, fn ($q) => $q->where('instansi_id', $instansiId))
+            ->when($tahun, function ($q) use ($tahun) {
+                $q->where(function ($sub) use ($tahun) {
+                    $sub->whereYear('mulai_program_kerja', $tahun)
+                        ->orWhereYear('batas_waktu', $tahun);
+                });
             })
-            ->when($statusPengerjaan, function ($query) use ($statusPengerjaan) {
-                $query->where('status_pengerjaan', $statusPengerjaan);
-            })
+            ->when($statusProgramKerja, fn ($q) => $q->where('status_program_kerja', $statusProgramKerja))
+            ->when($statusPengerjaan, fn ($q) => $q->where('status_pengerjaan', $statusPengerjaan))
             ->when($batasWaktuMulai && $batasWaktuSelesai, function ($query) use ($batasWaktuMulai, $batasWaktuSelesai) {
                 if (strtotime($batasWaktuMulai) === strtotime($batasWaktuSelesai)) {
                     return $query->where(function ($subQuery) use ($batasWaktuMulai) {
@@ -80,42 +67,23 @@ class SemuaProgramKerjaDatatable extends Controller
             });
 
         return DataTables::of($programKerja)
-            ->addColumn('namaProgramKerja', function ($programKerja) {
-                return view('contents.programKerja.semuaProgramKerja.customColumn.namaProgramKerja', \compact('programKerja'));
-            })
-            ->addColumn('batasWaktu', function ($programKerja) {
-                return view('contents.programKerja.semuaProgramKerja.customColumn.waktuPengerjaan', \compact('programKerja'));
-            })
-            ->addColumn('biaya', function ($programKerja) {
-                return $programKerja->totalBiaya?->totalBiayaFormatHuman ?? 'Rp 0';
-            })
-            ->addColumn('kategoriProker', function ($programKerja) {
-                return $programKerja->kategori ? $programKerja->kategori->nama : '-';
-            })
-            ->addColumn('leaderProker', function ($programKerja) {
-                return $programKerja->leader?->nama_lengkap ?? '-';
-            })
+            ->addColumn('namaProgramKerja', fn ($programKerja) => view('contents.programKerja.semuaProgramKerja.customColumn.namaProgramKerja', compact('programKerja')))
+            ->addColumn('batasWaktu', fn ($programKerja) => view('contents.programKerja.semuaProgramKerja.customColumn.waktuPengerjaan', compact('programKerja')))
+            ->addColumn('biaya', fn ($programKerja) => $programKerja->totalBiaya?->totalBiayaFormatHuman ?? 'Rp 0')
+            ->addColumn('kategoriProker', fn ($programKerja) => $programKerja->kategori ? $programKerja->kategori->nama : '-')
+            ->addColumn('leaderProker', fn ($programKerja) => $programKerja->leader?->nama_lengkap ?? '-')
             ->addColumn('progressProgramKerja', function ($programKerja) {
-                if ($programKerja->totalPekerjaan != 0) {
-                    $dataProgress = round(($programKerja->selesai / $programKerja->totalPekerjaan) * 100, 1);
-                } else {
-                    $dataProgress = 0;
-                }
+                $dataProgress = $programKerja->totalPekerjaan != 0
+                    ? round(($programKerja->selesai / $programKerja->totalPekerjaan) * 100, 1)
+                    : 0;
 
-                return view('contents.programKerja.semuaProgramKerja.customColumn.progress', \compact('programKerja', 'dataProgress'));
+                return view('contents.programKerja.semuaProgramKerja.customColumn.progress', compact('programKerja', 'dataProgress'));
             })
-            ->addColumn('namaInstansi', function ($programKerja) {
-                return $programKerja->instansi?->nama_instansi ?? '-';
-            })
-            ->addColumn('statusPengerjaan', function ($programKerja) {
-                return view('contents.programKerja.semuaProgramKerja.customColumn.statusPengerjaan', \compact('programKerja'));
-            })
-            ->addColumn('action', function ($programKerja) {
-                return view('contents.programKerja.semuaProgramKerja.customColumn.action', \compact('programKerja'));
-            })
-            ->addColumn('lihatProgramKerja', function ($programKerja) {
-                return view('contents.programKerja.semuaProgramKerja.customColumn.lihatProject', \compact('programKerja'));
-            })
+            ->addColumn('namaInstansi', fn ($programKerja) => $programKerja->instansi?->nama_instansi ?? '-')
+            ->addColumn('statusPengerjaan', fn ($programKerja) => view('contents.programKerja.semuaProgramKerja.customColumn.statusPengerjaan', compact('programKerja')))
+            ->addColumn('action', fn ($programKerja) => view('contents.programKerja.semuaProgramKerja.customColumn.action', compact('programKerja')))
+            ->addColumn('lihatProgramKerja', fn ($programKerja) => view('contents.programKerja.semuaProgramKerja.customColumn.lihatProject', compact('programKerja')))
+            ->rawColumns(['namaProgramKerja', 'batasWaktu', 'progressProgramKerja', 'statusPengerjaan', 'action', 'lihatProgramKerja'])
             ->toJson();
     }
 }

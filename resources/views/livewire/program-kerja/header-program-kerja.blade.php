@@ -2,15 +2,19 @@
     @if(!empty($programKerja))
         @php
             $id = $programKerja->id;
+            $totalPekerjaan = (int) ($programKerja->pekerjaan_count ?? 0);
+            $selesaiPekerjaan = (int) ($programKerja->pekerjaan_selesai_count ?? 0);
+            $progressPct = $totalPekerjaan > 0 ? round(($selesaiPekerjaan / $totalPekerjaan) * 100) : 0;
+
             $tabs = [
-                ['label' => 'Ringkasan', 'route' => 'program-kerja.lihat.index'],
-                ['label' => 'Pekerjaan', 'route' => 'program-kerja.pekerjaan.index'],
-                ['label' => 'Aktifitas', 'route' => 'program-kerja.aktifitas.index'],
-                ['label' => 'Anggaran', 'route' => 'program-kerja.biaya.index'],
-                ['label' => 'Dokumen', 'route' => 'program-kerja.dokumen.index'],
-                ['label' => 'KPI', 'route' => 'program-kerja.kpi.index'],
-                ['label' => 'Unit Kerja', 'route' => 'program-kerja.unit-kerja.index'],
-                ['label' => 'Pengaturan', 'route' => 'program-kerja.pengaturan.index'],
+                ['label' => 'Ringkasan', 'route' => 'program-kerja.lihat.index', 'count' => null],
+                ['label' => 'Pekerjaan', 'route' => 'program-kerja.pekerjaan.index', 'count' => $totalPekerjaan],
+                ['label' => 'Aktifitas', 'route' => 'program-kerja.aktifitas.index', 'count' => null],
+                ['label' => 'Anggaran', 'route' => 'program-kerja.biaya.index', 'count' => null],
+                ['label' => 'Dokumen', 'route' => 'program-kerja.dokumen.index', 'count' => (int) ($dokumenCount ?? 0)],
+                ['label' => 'KPI', 'route' => 'program-kerja.kpi.index', 'count' => (int) ($programKerja->kpi_count ?? 0)],
+                ['label' => 'Unit Kerja', 'route' => 'program-kerja.unit-kerja.index', 'count' => (int) ($programKerja->unit_kerja_count ?? 0)],
+                ['label' => 'Pengaturan', 'route' => 'program-kerja.pengaturan.index', 'count' => null],
             ];
         @endphp
 
@@ -34,30 +38,39 @@
                     </a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-6 text-xs text-secondary-foreground pt-1">
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-secondary-foreground pt-1">
                     <div>
                         <span class="text-muted-foreground">Periode:</span>
                         <span class="font-medium text-foreground tabular-nums">{{ $programKerja->mulai_program_kerja_human }} – {{ $programKerja->batas_waktu_human }}</span>
                     </div>
                     <div>
-                        <span class="text-muted-foreground">Total Pekerjaan:</span>
-                        <span class="font-medium text-foreground tabular-nums">{{ $programKerja->pekerjaan_count ?? 0 }}</span>
+                        <span class="text-muted-foreground">Pekerjaan:</span>
+                        <span class="font-medium text-foreground tabular-nums">{{ $selesaiPekerjaan }} / {{ $totalPekerjaan }} selesai</span>
                     </div>
                     <div>
                         <span class="text-muted-foreground">Anggaran:</span>
                         <span class="font-medium text-foreground tabular-nums">{{ $programKerja->totalBiaya->totalBiayaFormatHuman ?? 'Rp 0,00' }}</span>
                     </div>
+                    <div class="flex items-center gap-2 min-w-[160px]">
+                        <div class="w-24 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <div class="h-full bg-primary rounded-full transition-all" style="width: {{ $progressPct }}%"></div>
+                        </div>
+                        <span class="font-semibold text-foreground tabular-nums">{{ $progressPct }}%</span>
+                    </div>
                 </div>
             </div>
 
             <div class="px-5 border-t border-border overflow-x-auto">
-                <nav class="flex items-center gap-6 -mb-px text-sm">
+                <nav class="flex items-center gap-5 -mb-px text-sm">
                     @foreach($tabs as $tab)
                         @if(Route::has($tab['route']))
                             @php $active = request()->routeIs($tab['route']); @endphp
                             <a href="{{ route($tab['route'], $id) }}"
-                               class="py-3 border-b-2 whitespace-nowrap transition-colors {{ $active ? 'border-primary text-primary font-medium' : 'border-transparent text-secondary-foreground hover:text-foreground' }}">
-                                {{ $tab['label'] }}
+                               class="py-3 border-b-2 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors {{ $active ? 'border-primary text-primary font-medium' : 'border-transparent text-secondary-foreground hover:text-foreground' }}">
+                                <span>{{ $tab['label'] }}</span>
+                                @if($tab['count'] !== null)
+                                    <span class="kt-badge kt-badge-xs kt-badge-light {{ $active ? 'kt-badge-primary' : 'kt-badge-secondary' }} tabular-nums">{{ $tab['count'] }}</span>
+                                @endif
                             </a>
                         @endif
                     @endforeach

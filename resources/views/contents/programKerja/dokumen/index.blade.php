@@ -16,15 +16,5 @@
 @endsection
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    let t = null;
-    document.getElementById('search_dokumen_proker')?.addEventListener('input', (e) => {
-        clearTimeout(t);
-        t = setTimeout(() => {
-            if (window.Livewire) window.Livewire.dispatch('cariData', { term: e.target.value });
-        }, 300);
-    });
-});
-</script>
+    @include('contents.programKerja.dokumen.js.search')
 @endpush

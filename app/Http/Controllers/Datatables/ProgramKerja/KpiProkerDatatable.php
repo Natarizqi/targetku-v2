@@ -3,75 +3,51 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
+use App\Models\DataKpi;
+use App\Models\ProgramKerjaData;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
-use App\Models\DataKpi;
-use App\Models\ProgramKerjaData;
-
 class KpiProkerDatatable extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct() {}
-
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request, $programKerjaId)
     {
-        $programKerja = ProgramKerjaData::where('id', $programKerjaId)->first();
-
+        $programKerja = ProgramKerjaData::find($programKerjaId);
         $instansiId = $programKerja?->instansi_id;
-        $tahun = $request->get('tahun');
 
         $dataKpi = DataKpi::query()
-            ->with(['namaKpi'])
+            ->with(['namaKpi', 'areaKinerjaUtama'])
             ->withCount('kpiPekerjaan as jumlahPekerjaan')
-            ->when($instansiId, function ($query) use ($instansiId) {
-                $query->where('instansi_id', $instansiId);
-            })
-            ->when($tahun, function ($query) use ($tahun) {
-                $query->where('tahun', $tahun);
-            })
-            ->whereHas('programKerja', function ($query) use ($programKerjaId) {
-                $query->where('program_kerja_data.id', $programKerjaId);
-            });
+            ->when($instansiId, fn ($q) => $q->where('instansi_id', $instansiId))
+            ->whereHas('programKerja', fn ($q) => $q->where('program_kerja_data.id', $programKerjaId));
 
         return DataTables::of($dataKpi)
             ->addColumn('namaKpi', function ($dataKpi) {
-                return $dataKpi->namaKpi ? $dataKpi->namaKpi->nama : $dataKpi->nama;
+                $judul = e($dataKpi->namaKpi ? $dataKpi->namaKpi->nama : $dataKpi->nama);
+                $area = $dataKpi->areaKinerjaUtama?->nama;
+                $url = route('data-kpi.detail.index', $dataKpi->id);
+
+                $html = '<div class="flex flex-col gap-0.5">'
+                    . '<a href="' . $url . '" class="font-medium text-foreground hover:text-primary inline-flex items-center gap-1 transition-colors">'
+                    . '<span>' . $judul . '</span>'
+                    . '<i class="ki-filled ki-arrow-up-right text-xs text-muted-foreground"></i>'
+                    . '</a>';
+                if ($area) {
+                    $html .= '<span class="text-xs text-muted-foreground">' . e($area) . '</span>';
+                }
+                $html .= '</div>';
+
+                return $html;
             })
-            ->addColumn('targetKpi', function ($dataKpi) {
-                return view('contents.programKerja.kpi.customColumn.target', \compact('dataKpi'));
-            })
-            ->addColumn('skorKpi', function ($dataKpi) {
-                return $dataKpi->skor == null ? '-' : $dataKpi->skor;
-            })
-            ->addColumn('skorAkhirKpi', function ($dataKpi) {
-                return $dataKpi->skor_akhir == null ? '-' : $dataKpi->skor_akhir;
-            })
-            ->addColumn('tahunKpi', function ($dataKpi) {
-                return $dataKpi->tahun;
-            })
-            ->addColumn('jumlahPekerjaan', function ($dataKpi) {
-                return $dataKpi->jumlahPekerjaan;
-            })
-            ->addColumn('bobotKpi', function ($dataKpi) {
-                return view('contents.programKerja.kpi.customColumn.bobot', \compact('dataKpi'));
-            })
-            ->addColumn('action', function ($dataKpi) {
-                return view('contents.programKerja.kpi.customColumn.action', \compact('dataKpi'));
-            })
-            ->addColumn('detailKpi', function ($dataKpi) {
-                return view('contents.programKerja.kpi.customColumn.detailKpi', \compact('dataKpi'));
-            })
+            ->addColumn('targetKpi', fn ($dataKpi) => view('contents.programKerja.kpi.customColumn.target', compact('dataKpi')))
+            ->addColumn('skorKpi', fn ($dataKpi) => $dataKpi->skor === null ? '-' : $dataKpi->skor)
+            ->addColumn('skorAkhirKpi', fn ($dataKpi) => $dataKpi->skor_akhir === null ? '-' : $dataKpi->skor_akhir)
+            ->addColumn('tahunKpi', fn ($dataKpi) => $dataKpi->tahun)
+            ->addColumn('jumlahPekerjaan', fn ($dataKpi) => $dataKpi->jumlahPekerjaan)
+            ->addColumn('bobotKpi', fn ($dataKpi) => view('contents.programKerja.kpi.customColumn.bobot', compact('dataKpi')))
+            ->addColumn('action', fn ($dataKpi) => view('contents.programKerja.kpi.customColumn.action', compact('dataKpi')))
+            ->addColumn('detailKpi', fn ($dataKpi) => view('contents.programKerja.kpi.customColumn.detailKpi', compact('dataKpi')))
+            ->rawColumns(['namaKpi', 'targetKpi', 'bobotKpi', 'action', 'detailKpi'])
             ->toJson();
     }
 }

@@ -12,7 +12,7 @@
 
         <div class="lg:col-span-5">
             <x-card title="Pengaturan Anggaran" subtitle="Ubah pagu total anggaran dan catatan biaya program kerja">
-                <form id="form_biaya_proker" class="flex flex-col gap-4">
+                <form id="form_biaya_proker" class="flex flex-col gap-4" novalidate>
                     @csrf
                     <div class="flex flex-col gap-1.5">
                         <label class="kt-form-label text-sm" for="totalBiaya">Total Anggaran (Rp)</label>
@@ -34,18 +34,5 @@
 @endsection
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('form_biaya_proker').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        await App.submitAjaxForm(e.target, {
-            url: '{{ route('program-kerja.biaya.store', $programKerja->id) }}',
-            method: 'POST',
-            onSuccess: () => {
-                if (window.Livewire) window.Livewire.dispatch('updateData');
-            },
-        });
-    });
-});
-</script>
+    @include('contents.programKerja.biaya.js.form')
 @endpush
