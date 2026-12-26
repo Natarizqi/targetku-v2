@@ -7,6 +7,7 @@
 @section('content')
     @php
         $lockoutSeconds = (int) session('lockout_seconds', 0);
+        $useLocalCaptcha = $useLocalCaptcha ?? ! (config('captcha.enabled', true) && config('captcha.sitekey'));
     @endphp
 
     <div class="kt-card">
@@ -87,7 +88,41 @@
                 @enderror
             </div>
 
-            @if(config('captcha.enabled', true) && config('captcha.sitekey'))
+            @if($useLocalCaptcha)
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <label class="kt-form-label text-sm font-normal text-mono mb-0" for="captcha_code">Kode Keamanan</label>
+                        <button type="button"
+                                id="btn_refresh_captcha"
+                                class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline whitespace-nowrap shrink-0 cursor-pointer">
+                            <i class="ki-filled ki-arrows-circle text-xs" id="captcha_refresh_icon"></i>
+                            Muat ulang kode
+                        </button>
+                    </div>
+                    <div class="flex items-stretch gap-2.5">
+                        <div class="shrink-0 rounded-lg border border-border overflow-hidden bg-[#1E2B4B] flex items-center justify-center">
+                            <img id="captcha_image"
+                                 src="{{ $captchaImage ?? '' }}"
+                                 alt="Kode keamanan"
+                                 width="180"
+                                 height="52"
+                                 class="h-[46px] w-auto block select-none" />
+                        </div>
+                        <input id="captcha_code"
+                               name="captcha_code"
+                               type="text"
+                               maxlength="6"
+                               class="kt-input h-[48px] grow uppercase tracking-widest font-mono text-center @error('captcha_code') is-invalid @enderror"
+                               placeholder="5 karakter"
+                               autocomplete="off"
+                               spellcheck="false"
+                               required />
+                    </div>
+                    @error('captcha_code')
+                        <span class="invalid-feedback">{{ $message }}</span>
+                    @enderror
+                </div>
+            @elseif(config('captcha.enabled', true) && config('captcha.sitekey'))
                 <div class="flex flex-col gap-1">
                     {!! NoCaptcha::display() !!}
                     @error('g-recaptcha-response')
@@ -109,14 +144,14 @@
 
             <div class="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground pt-1">
                 <i class="ki-filled ki-shield-tick text-xs"></i>
-                <span>Dilindungi pembatasan percobaan masuk &amp; audit sesi otomatis</span>
+                <span>Dilindungi verifikasi CAPTCHA, pembatasan percobaan &amp; audit sesi</span>
             </div>
         </form>
     </div>
 @endsection
 
 @push('scripts')
-    @if(config('captcha.enabled', true) && config('captcha.sitekey'))
+    @if(! $useLocalCaptcha && config('captcha.enabled', true) && config('captcha.sitekey'))
         {!! NoCaptcha::renderJs() !!}
     @endif
     <script>
@@ -125,6 +160,32 @@
             const submitBtn = document.getElementById('btn_login_submit');
             const banner = document.getElementById('login_error_banner');
             const countdownEl = document.getElementById('lockout_countdown');
+            const refreshBtn = document.getElementById('btn_refresh_captcha');
+            const refreshIcon = document.getElementById('captcha_refresh_icon');
+            const captchaImg = document.getElementById('captcha_image');
+            const captchaInput = document.getElementById('captcha_code');
+
+            refreshBtn?.addEventListener('click', async () => {
+                refreshBtn.disabled = true;
+                refreshIcon?.classList.add('animate-spin');
+                try {
+                    const res = await fetch('{{ route('login.captcha') }}', {
+                        headers: { Accept: 'application/json' },
+                        cache: 'no-store',
+                    });
+                    const data = await res.json();
+                    if (data.image && captchaImg) {
+                        captchaImg.src = data.image;
+                        if (captchaInput) {
+                            captchaInput.value = '';
+                            captchaInput.focus();
+                        }
+                    }
+                } finally {
+                    refreshBtn.disabled = false;
+                    refreshIcon?.classList.remove('animate-spin');
+                }
+            });
 
             if (banner && submitBtn) {
                 let remaining = parseInt(banner.getAttribute('data-lockout-seconds') || '0', 10);
