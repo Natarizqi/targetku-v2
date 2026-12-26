@@ -121,9 +121,8 @@
                     <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${biayaNum}, ${anggaranNum}, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Input Biaya">
                         <i class="ki-filled ki-wallet text-xs"></i>
                     </button>
-                    <button type="button" onclick="openDokumenPekerjaanModal(${item.id}, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost relative" title="Dokumen Pendukung${Number(item.dokumen_count || 0) > 0 ? ` (${item.dokumen_count} file)` : ''}">
+                    <button type="button" onclick="openDokumenPekerjaanModal(${item.id}, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Dokumen Pendukung${Number(item.dokumen_count || 0) > 0 ? ` (${item.dokumen_count} file)` : ''}">
                         <i class="ki-filled ki-document text-xs"></i>
-                        ${Number(item.dokumen_count || 0) > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center tabular-nums leading-none">${item.dokumen_count}</span>` : ''}
                     </button>
                 </div>
             </div>
