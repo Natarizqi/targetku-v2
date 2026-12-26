@@ -4,9 +4,7 @@ namespace App\Services\Instansi;
 
 use App\Models\DataInstansi;
 use App\Models\DataManajemen;
-use App\Models\MasterSubscribeManajemen;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,23 +14,21 @@ class DataManajemenService
 
     public function getSummary(?int $instansiId = null): array
     {
-        $now = Carbon::today();
-
         $query = DataManajemen::checkInstansiManual()
             ->when($instansiId, fn ($q) => $q->where('instansi_id', $instansiId));
 
-        $rows = $query->get(['id', 'status', 'expired_date', 'instansi_id']);
+        $rows = $query->get(['id', 'status', 'unit_kerja_id', 'instansi_id']);
 
         $total = $rows->count();
         $aktif = $rows->where('status', 'Y')->count();
         $nonaktif = $total - $aktif;
-        $subscribeAktif = $rows->filter(fn ($m) => $m->expired_date && Carbon::parse($m->expired_date)->gte($now))->count();
+        $unitKerjaTerisi = $rows->pluck('unit_kerja_id')->filter()->unique()->count();
 
         return [
             'total' => $total,
             'aktif' => $aktif,
             'nonaktif' => $nonaktif,
-            'subscribeAktif' => $subscribeAktif,
+            'unitKerjaTerisi' => $unitKerjaTerisi,
             'kuotaMax' => self::MAX_QUOTA_PER_INSTANSI,
             'isSingleInstansi' => $instansiId !== null,
         ];
@@ -177,26 +173,5 @@ class DataManajemenService
             ]);
 
         return $manajemen;
-    }
-
-    public function updateSubscribe(int $id, int $paketId): bool
-    {
-        $paket = MasterSubscribeManajemen::find($paketId);
-        $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
-        $expiredDate = Carbon::now()->addDays($lamaHari);
-
-        return DB::transaction(function () use ($id, $paketId, $expiredDate) {
-            $updated = DataManajemen::where('id', $id)->update([
-                'status' => 'Y',
-                'expired_date' => $expiredDate,
-                'subscribe_id' => $paketId,
-            ]);
-
-            User::where('user_id', $id)
-                ->where('user_type', DataManajemen::class)
-                ->update(['is_aktif' => 'aktif']);
-
-            return $updated > 0;
-        });
     }
 }

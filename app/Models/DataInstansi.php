@@ -14,7 +14,6 @@ class DataInstansi extends Model
     use HasFactory;
     protected $table = "data_instansi";
     protected $fillable = [
-        'instansi_id',
         'nama_instansi',
         'kode_instansi',
         'alamat',
@@ -22,9 +21,10 @@ class DataInstansi extends Model
         'telepon',
         'status',
         'status_reg',
+        'expired_date',
+        'subscribe_id',
         'surat_pernyataan',
         'logo_instansi',
-        'subscribe_id'
     ];
 
     protected static function booted()

@@ -12,11 +12,13 @@ class DataInstansiDatatable extends Controller
     public function __invoke(Request $request)
     {
         $status = $request->get('status');
+        $statusReg = $request->get('status_reg');
 
         $dataInstansi = DataInstansi::withoutGlobalScope('statusAktif')
             ->with('paketSubscribe')
             ->withCount('manajemen')
-            ->when(in_array($status, ['Y', 'N'], true), fn ($q) => $q->where('status', $status));
+            ->when(in_array($status, ['Y', 'N'], true), fn ($q) => $q->where('status', $status))
+            ->when(in_array($statusReg, ['Menunggu', 'Setuju', 'Ditolak'], true), fn ($q) => $q->where('status_reg', $statusReg));
 
         return DataTables::of($dataInstansi)
             ->addColumn('namaInstansi', fn ($dataInstansi) => view('contents.instansi.dataInstansi.customColumn.namaInstansi', compact('dataInstansi'))->render())

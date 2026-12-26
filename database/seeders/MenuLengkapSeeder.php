@@ -123,7 +123,6 @@ class MenuLengkapSeeder extends Seeder
             [
                 'nama' => 'Paket Subscribe',
                 'url' => 'setting.paket-subscribe.index',
-                'extra_perm_routes' => ['setting.paket-subscribe-manajemen.index'],
                 'icon' => 'ki-filled ki-wallet',
                 'urutan' => 16,
             ],

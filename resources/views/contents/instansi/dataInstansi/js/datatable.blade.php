@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'POST',
             data: (d) => {
                 d.status = document.getElementById('filter_status_instansi')?.value || '';
+                d.status_reg = document.getElementById('filter_status_reg_instansi')?.value || '';
             },
         },
         columns: [
@@ -17,8 +18,16 @@ document.addEventListener('DOMContentLoaded', () => {
         ],
     });
 
-    document.getElementById('filter_status_instansi')?.addEventListener('change', () => {
-        window.instansiTable?.ajax.reload();
+    ['filter_status_instansi', 'filter_status_reg_instansi'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+            window.instansiTable?.ajax.reload();
+        });
     });
 });
+
+window.filterMenungguVerifikasi = () => {
+    App.setSelectValue?.('#filter_status_instansi', '');
+    App.setSelectValue?.('#filter_status_reg_instansi', 'Menunggu');
+    window.instansiTable?.ajax.reload();
+};
 </script>

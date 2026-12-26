@@ -33,9 +33,9 @@
             :accent="true" />
 
         <x-stat-card
-            label="Subscribe Aktif"
-            :value="number_format($summary['subscribeAktif'] ?? 0, 0, ',', '.')"
-            meta="Personel dengan masa aktif berjalan" />
+            label="Unit Kerja Terisi"
+            :value="number_format($summary['unitKerjaTerisi'] ?? 0, 0, ',', '.')"
+            meta="Masa aktif SDM mengikuti langganan instansi" />
 
         <x-stat-card
             label="Kuota SDM"
@@ -80,7 +80,6 @@
                 <th>Identitas SDM</th>
                 <th>Jabatan &amp; Unit Kerja</th>
                 <th>Kontak</th>
-                <th>Subscribe</th>
                 <th>Status</th>
                 <th class="w-[155px] text-right">Aksi</th>
             </tr>
@@ -89,7 +88,6 @@
 
     @include('contents.instansi.dataManajemen.modals.form')
     @include('contents.instansi.dataManajemen.modals.preview')
-    @include('contents.instansi.dataManajemen.modals.subscribe')
     @include('contents.instansi.dataManajemen.modals.import')
 @endsection
 
@@ -97,6 +95,5 @@
     @include('contents.instansi.dataManajemen.js.datatable')
     @include('contents.instansi.dataManajemen.js.crud')
     @include('contents.instansi.dataManajemen.js.preview')
-    @include('contents.instansi.dataManajemen.js.subscribe')
     @include('contents.instansi.dataManajemen.js.import')
 @endpush

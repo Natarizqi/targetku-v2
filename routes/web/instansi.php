@@ -54,7 +54,6 @@ Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], 
         Route::get('{id}/edit', [DataManajemenController::class, 'edit'])->name('data-manajemen.edit');
         Route::get('{id}/preview', [DataManajemenController::class, 'preview'])->name('data-manajemen.preview');
         Route::put('{id}/update', [DataManajemenController::class, 'update'])->name('data-manajemen.update');
-        Route::put('{id}/update-subscribe', [DataManajemenController::class, 'updateSubscribe'])->name('data-manajemen.update-subscribe');
         Route::delete('{id}/destroy', [DataManajemenController::class, 'destroy'])->name('data-manajemen.destroy');
 
         Route::post('reset', [DataManajemenController::class, 'resetAkun'])->name('data-manajemen.reset');

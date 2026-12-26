@@ -6,7 +6,6 @@ use App\Http\Controllers\Web\Setting\PesanSistemController;
 use App\Http\Controllers\Web\Setting\PengaturanTampilanController;
 use App\Http\Controllers\Web\Setting\TermController;
 use App\Http\Controllers\Web\Setting\PaketSubscribeController;
-use App\Http\Controllers\Web\Setting\PaketSubscribeManajemenController;
 use App\Http\Controllers\Web\Setting\PromosiProdukController;
 use App\Http\Controllers\Web\Setting\PremiumBonusController;
 use App\Http\Controllers\Web\Setting\PremiumBonusFileLampiranController;
@@ -61,14 +60,6 @@ Route::group(['prefix' => 'setting', 'middleware' => ['auth', 'checkpermission',
         Route::get('{id}/edit', [PaketSubscribeController::class, 'edit'])->name('setting.paket-subscribe.edit');
         Route::put('{id}/update', [PaketSubscribeController::class, 'update'])->name('setting.paket-subscribe.update');
         Route::delete('{id}/destroy', [PaketSubscribeController::class, 'destroy'])->name('setting.paket-subscribe.destroy');
-    });
-
-    Route::group(['prefix' => 'paket-subscribe-manajemen'], function () {
-        Route::get('/', [PaketSubscribeManajemenController::class, 'index'])->name('setting.paket-subscribe-manajemen.index');
-        Route::post('store', [PaketSubscribeManajemenController::class, 'store'])->name('setting.paket-subscribe-manajemen.store');
-        Route::get('{id}/edit', [PaketSubscribeManajemenController::class, 'edit'])->name('setting.paket-subscribe-manajemen.edit');
-        Route::put('{id}/update', [PaketSubscribeManajemenController::class, 'update'])->name('setting.paket-subscribe-manajemen.update');
-        Route::delete('{id}/destroy', [PaketSubscribeManajemenController::class, 'destroy'])->name('setting.paket-subscribe-manajemen.destroy');
     });
 
     // Route Promosi

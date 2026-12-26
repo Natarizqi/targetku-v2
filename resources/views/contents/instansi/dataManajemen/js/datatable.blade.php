@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
             { data: 'identitas', name: 'identitas' },
             { data: 'jabatanUnit', name: 'jabatanUnit', orderable: false, searchable: false },
             { data: 'kontak', name: 'kontak', orderable: false, searchable: false },
-            { data: 'subscribe', name: 'expired_date', searchable: false },
             { data: 'status', name: 'status', searchable: false },
             { data: 'action', name: 'action', orderable: false, searchable: false },
         ],

@@ -63,35 +63,53 @@ class DataInstansiController extends Controller
 
     public function edit($id)
     {
-        $dataInstansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+        $dataInstansi = DataInstansi::withoutGlobalScope('statusAktif')
+            ->with(['paketSubscribe', 'user'])
+            ->find($id);
 
-        return $dataInstansi
-            ? $this->helpers->retunJson(200, 'Data Instansi ditemukan', $dataInstansi)
-            : $this->helpers->retunJson(404, 'Data Instansi tidak ditemukan');
+        if (! $dataInstansi) {
+            return $this->helpers->retunJson(404, 'Data Instansi tidak ditemukan');
+        }
+
+        $payload = $dataInstansi->toArray();
+        $payload['expired_label'] = $dataInstansi->expired_date
+            ? Carbon::parse($dataInstansi->expired_date)->translatedFormat('d M Y')
+            : null;
+        $payload['surat_download_url'] = $dataInstansi->surat_pernyataan
+            ? route('data-instansi.unduh-surat', $dataInstansi->id)
+            : null;
+
+        return $this->helpers->retunJson(200, 'Data Instansi ditemukan', $payload);
     }
 
     public function update(DataInstansiRequest $request, $id)
     {
         try {
-            if ($request->mulaiMasaSubscribe || $request->selectUpdateSubscribe) {
-                $paketId = (int) ($request->paketId ?? $request->selectUpdateSubscribe);
-                $ok = $this->service->updateSubscribe((int) $id, $paketId);
-
-                return $ok
-                    ? $this->helpers->retunJson(200, 'Paket subscribe instansi berhasil diperbarui')
-                    : $this->helpers->retunJson(400, 'Paket subscribe gagal diperbarui');
-            }
-
-            if ($request->statusReg) {
+            if ($request->filled('statusReg')) {
                 $ok = $this->service->updateStatusRegistrasi(
                     (int) $id,
                     (string) $request->statusReg,
-                    $request->paketId ? (int) $request->paketId : null
+                    $request->paketId ? (int) $request->paketId : null,
+                    $request->kodeInstansi ? (string) $request->kodeInstansi : null
                 );
 
+                $msg = $request->statusReg === 'Setuju'
+                    ? 'Registrasi instansi disetujui dan akun telah diaktifkan'
+                    : 'Status registrasi instansi diperbarui menjadi ' . $request->statusReg;
+
                 return $ok
-                    ? $this->helpers->retunJson(200, 'Status registrasi instansi berhasil diperbarui')
+                    ? $this->helpers->retunJson(200, $msg)
                     : $this->helpers->retunJson(400, 'Status registrasi gagal diperbarui');
+            }
+
+            if ($request->mulaiMasaSubscribe || $request->has('selectUpdateSubscribe')) {
+                $paketId = (int) ($request->paketId ?? $request->selectUpdateSubscribe);
+                $mode = (string) $request->get('subscribeMode', 'extend');
+                $newExpiry = $this->service->updateSubscribe((int) $id, $paketId, $mode);
+
+                return $newExpiry
+                    ? $this->helpers->retunJson(200, 'Paket subscribe aktif s/d ' . $newExpiry->translatedFormat('d M Y'))
+                    : $this->helpers->retunJson(400, 'Paket subscribe gagal diperbarui');
             }
 
             $ok = $this->service->update((int) $id, $request->validated());

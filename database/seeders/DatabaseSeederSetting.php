@@ -19,7 +19,6 @@ class DatabaseSeederSetting extends Seeder
             SettingTermSeeder::class,
             SettingTampilanSeeder::class,
             SettingPaketSubscribeSeeder::class,
-            SettingPaketSubscribeManajemenSeeder::class
         ]);
     }
 }

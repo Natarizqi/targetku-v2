@@ -32,9 +32,22 @@ class DataInstansiRequest extends FormRequest
         $id = $this->route('id') ?? $this->id;
 
         if (! empty($id)) {
-            if ($this->statusReg || $this->mulaiMasaSubscribe || $this->selectUpdateSubscribe) {
+            if ($this->filled('statusReg')) {
+                $rules = [
+                    'statusReg' => 'required|in:Setuju,Ditolak,Menunggu',
+                ];
+                if ($this->statusReg === 'Setuju') {
+                    $rules['paketId'] = 'required|integer|exists:master_subscribe,id';
+                    $rules['kodeInstansi'] = 'required|string|max:50|without_spaces|unique:data_instansi,kode_instansi,' . $id;
+                }
+
+                return $rules;
+            }
+
+            if ($this->mulaiMasaSubscribe || $this->has('selectUpdateSubscribe')) {
                 return [
-                    'selectUpdateSubscribe' => 'sometimes|required|integer',
+                    'selectUpdateSubscribe' => 'required|integer|exists:master_subscribe,id',
+                    'subscribeMode' => 'nullable|in:extend,reset',
                 ];
             }
 
@@ -75,6 +88,7 @@ class DataInstansiRequest extends FormRequest
             'status.in' => 'Status aktif tidak sesuai',
             'statusReg.required' => 'Status registrasi wajib dipilih',
             'statusReg.in' => 'Status registrasi tidak sesuai',
+            'paketId.required' => 'Paket subscribe awal wajib dipilih',
             'username.required' => 'Username tidak boleh kosong',
             'username.unique' => 'Username sudah digunakan',
             'username.without_spaces' => 'Username tidak boleh mengandung spasi',

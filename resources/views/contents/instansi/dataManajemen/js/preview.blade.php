@@ -46,9 +46,9 @@ window.previewManajemen = async (id) => {
                 <span class="text-muted-foreground block truncate">${m.user?.email || '-'}</span>
             </div>
             <div class="rounded-lg border border-border bg-muted/20 p-3">
-                <span class="text-muted-foreground block">Kontak &amp; Subscribe</span>
+                <span class="text-muted-foreground block">Kontak &amp; Langganan Instansi</span>
                 <span class="font-medium text-foreground mt-0.5 block tabular-nums">${m.no_hp || '-'}</span>
-                <span class="text-muted-foreground block">${m.paketNama ? `${m.paketNama}${m.expiredLabel ? ` · s/d ${m.expiredLabel}` : ''}` : 'Belum ada paket'}</span>
+                <span class="text-muted-foreground block">${m.paketNama ? `${m.paketNama}${m.expiredLabel ? ` · s/d ${m.expiredLabel}` : ''}` : 'Mengikuti langganan instansi'}</span>
             </div>
         </div>
     `;

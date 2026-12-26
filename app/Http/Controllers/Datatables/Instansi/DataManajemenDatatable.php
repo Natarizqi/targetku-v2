@@ -19,7 +19,7 @@ class DataManajemenDatatable extends Controller
             ->when($instansiId, fn ($q) => $q->where('instansi_id', $instansiId))
             ->when($unitKerjaId, fn ($q) => $q->where('unit_kerja_id', $unitKerjaId))
             ->when(in_array($status, ['Y', 'N'], true), fn ($q) => $q->where('status', $status))
-            ->with(['paketSubscribe', 'instansiManajemen', 'unitKerja', 'jabatanPegawai', 'user']);
+            ->with(['instansiManajemen', 'unitKerja', 'jabatanPegawai', 'user']);
 
         return DataTables::of($manajemen)
             ->addColumn('identitas', fn ($manajemen) => view('contents.instansi.dataManajemen.customColumn.identitas', compact('manajemen'))->render())
@@ -35,10 +35,9 @@ class DataManajemenDatatable extends Controller
             ->orderColumn('identitas', 'data_manajemen.nama_lengkap $1')
             ->addColumn('jabatanUnit', fn ($manajemen) => view('contents.instansi.dataManajemen.customColumn.jabatanUnit', compact('manajemen'))->render())
             ->addColumn('kontak', fn ($manajemen) => view('contents.instansi.dataManajemen.customColumn.kontak', compact('manajemen'))->render())
-            ->addColumn('subscribe', fn ($dataInstansi) => view('contents.instansi.dataManajemen.customColumn.subscribe', compact('dataInstansi'))->render())
             ->addColumn('status', fn ($manajemen) => view('contents.instansi.dataManajemen.customColumn.status', compact('manajemen'))->render())
             ->addColumn('action', fn ($manajemen) => view('contents.instansi.dataManajemen.customColumn.action', compact('manajemen'))->render())
-            ->rawColumns(['identitas', 'jabatanUnit', 'kontak', 'subscribe', 'status', 'action'])
+            ->rawColumns(['identitas', 'jabatanUnit', 'kontak', 'status', 'action'])
             ->toJson();
     }
 }

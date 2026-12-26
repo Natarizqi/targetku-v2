@@ -21,11 +21,12 @@ class DataInstansiService
 
         $all = DataInstansi::withoutGlobalScope('statusAktif')
             ->withCount('manajemen')
-            ->get(['id', 'status', 'expired_date']);
+            ->get(['id', 'status', 'status_reg', 'expired_date']);
 
         $total = $all->count();
         $aktif = $all->where('status', 'Y')->count();
         $nonaktif = $total - $aktif;
+        $menungguVerifikasi = $all->where('status_reg', 'Menunggu')->count();
         $subscribeAktif = $all->filter(fn ($i) => $i->expired_date && Carbon::parse($i->expired_date)->gte($now))->count();
         $segeraHabis = $all->filter(fn ($i) => $i->expired_date && Carbon::parse($i->expired_date)->between($now, $soonThreshold))->count();
         $totalSdm = (int) $all->sum('manajemen_count');
@@ -34,17 +35,44 @@ class DataInstansiService
             'total' => $total,
             'aktif' => $aktif,
             'nonaktif' => $nonaktif,
+            'menungguVerifikasi' => $menungguVerifikasi,
             'subscribeAktif' => $subscribeAktif,
             'segeraHabis' => $segeraHabis,
             'totalSdm' => $totalSdm,
         ];
     }
 
+    public function registerPublic(array $data): DataInstansi
+    {
+        return DB::transaction(function () use ($data) {
+            $instansi = DataInstansi::create([
+                'nama_instansi' => $data['nama_instansi'],
+                'telepon' => $data['telepon'] ?? null,
+                'surat_pernyataan' => $data['filename'] ?? null,
+                'email' => $data['email'],
+                'status' => 'N',
+                'alamat' => '',
+                'status_reg' => 'Menunggu',
+            ]);
+
+            $user = $instansi->user()->create([
+                'username' => $data['username_regis'],
+                'name' => $data['nama_instansi'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'is_aktif' => 'tidak',
+            ]);
+
+            $user->roles()->sync(['2']);
+
+            return $instansi;
+        });
+    }
+
     public function create(array $data): DataInstansi
     {
         return DB::transaction(function () use ($data) {
             $instansi = DataInstansi::create([
-                'instansi_id' => 99999,
                 'nama_instansi' => $data['namaInstansi'],
                 'alamat' => $data['alamat'] ?? null,
                 'kode_instansi' => $data['kodeInstansi'],
@@ -53,8 +81,6 @@ class DataInstansiService
                 'status' => $data['status'],
                 'status_reg' => $data['statusReg'],
             ]);
-
-            $instansi->update(['instansi_id' => $instansi->id]);
 
             $user = $instansi->user()->create([
                 'username' => $data['username'],
@@ -128,17 +154,33 @@ class DataInstansiService
         });
     }
 
-    public function updateSubscribe(int $id, int $paketId): bool
+    public function updateSubscribe(int $id, int $paketId, string $mode = 'extend'): ?Carbon
     {
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+        if (! $instansi) {
+            return null;
+        }
+
         $paket = MasterSubscribe::find($paketId);
         $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
-        $expiredDate = Carbon::now()->addDays($lamaHari);
 
-        return DB::transaction(function () use ($id, $paketId, $expiredDate) {
-            $updated = DataInstansi::withoutGlobalScope('statusAktif')
+        $today = Carbon::today();
+        $baseDate = $today;
+        if ($mode === 'extend' && $instansi->expired_date) {
+            $currentExp = Carbon::parse($instansi->expired_date);
+            if ($currentExp->gt($today)) {
+                $baseDate = $currentExp;
+            }
+        }
+
+        $expiredDate = $baseDate->copy()->addDays($lamaHari);
+
+        DB::transaction(function () use ($id, $paketId, $expiredDate) {
+            DataInstansi::withoutGlobalScope('statusAktif')
                 ->where('id', $id)
                 ->update([
                     'status' => 'Y',
+                    'status_reg' => 'Setuju',
                     'expired_date' => $expiredDate,
                     'subscribe_id' => $paketId,
                 ]);
@@ -146,27 +188,47 @@ class DataInstansiService
             User::where('user_id', $id)
                 ->where('user_type', DataInstansi::class)
                 ->update(['is_aktif' => 'aktif']);
-
-            return $updated > 0;
         });
+
+        return $expiredDate;
     }
 
-    public function updateStatusRegistrasi(int $id, string $statusReg, ?int $paketId = null): bool
+    public function updateStatusRegistrasi(int $id, string $statusReg, ?int $paketId = null, ?string $kodeInstansi = null): bool
     {
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+        if (! $instansi) {
+            return false;
+        }
+
         $paket = $paketId ? MasterSubscribe::find($paketId) : MasterSubscribe::orderBy('id')->first();
         $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
-        $expiredDate = Carbon::now()->addDays($lamaHari);
+        $expiredDate = Carbon::today()->addDays($lamaHari);
         $isApproved = $statusReg === 'Setuju';
 
-        return DB::transaction(function () use ($id, $statusReg, $isApproved, $paket, $expiredDate) {
-            $updated = DataInstansi::withoutGlobalScope('statusAktif')
+        $finalKode = $kodeInstansi ?: $instansi->kode_instansi;
+        if ($isApproved && empty($finalKode)) {
+            $slug = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $instansi->nama_instansi), 0, 4) ?: 'INS');
+            $finalKode = $slug . '-' . str_pad((string) $id, 2, '0', STR_PAD_LEFT) . '-';
+        }
+
+        return DB::transaction(function () use ($id, $statusReg, $isApproved, $paket, $expiredDate, $finalKode) {
+            $payload = [
+                'status_reg' => $statusReg,
+                'status' => $isApproved ? 'Y' : 'N',
+            ];
+
+            if ($isApproved) {
+                $payload['kode_instansi'] = $finalKode;
+                $payload['subscribe_id'] = $paket?->id;
+                $payload['expired_date'] = $expiredDate;
+            } else {
+                $payload['subscribe_id'] = null;
+                $payload['expired_date'] = null;
+            }
+
+            DataInstansi::withoutGlobalScope('statusAktif')
                 ->where('id', $id)
-                ->update([
-                    'status_reg' => $statusReg,
-                    'status' => $isApproved ? 'Y' : 'N',
-                    'subscribe_id' => $isApproved ? $paket?->id : null,
-                    'expired_date' => $isApproved ? $expiredDate : null,
-                ]);
+                ->update($payload);
 
             User::where('user_id', $id)
                 ->where('user_type', DataInstansi::class)
@@ -180,7 +242,7 @@ class DataInstansiService
                 ]);
             }
 
-            return $updated > 0;
+            return true;
         });
     }
 

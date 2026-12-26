@@ -2,64 +2,44 @@
 
 namespace App\Http\Requests\Setting;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PaketSubscribeRequest extends FormRequest
 {
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
+    public Helpers $helpers;
+
     public function __construct()
     {
+        parent::__construct();
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'namaPaket' => 'required',
-            'lamaMasaSubscribe' => 'required'
+            'namaPaket' => 'required|string|max:150',
+            'lamaMasaSubscribe' => 'required|integer|min:1|max:3650',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'namaPaket.required' => 'Nama Paket tidak boleh kosong',
-            'lamaMasaSubscribe.required' => 'Lama Masa Subscribe tidak boleh kosong'
+            'namaPaket.required' => 'Nama paket tidak boleh kosong',
+            'lamaMasaSubscribe.required' => 'Durasi masa aktif tidak boleh kosong',
+            'lamaMasaSubscribe.integer' => 'Durasi harus berupa angka hari bulat',
+            'lamaMasaSubscribe.min' => 'Durasi minimal 1 hari',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));

@@ -81,12 +81,6 @@ class InstansiDataManajemenSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
-            [
-                'name' => 'data-manajemen.update-subscribe',
-                'keterangan' => 'Update Subscribe Manajemen',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ],
         ], ['name'], ['keterangan', 'created_at', 'updated_at']);
 
         $grupPermission = GrupPermission::where('name', 'Data Manajemen')->first();

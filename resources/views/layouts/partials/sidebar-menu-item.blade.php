@@ -26,7 +26,7 @@
                 'list-promosi-produk.index' => ['list-promosi-produk.*', 'promosi-produk.*'],
                 'list-premium-bonus.index' => ['list-premium-bonus.*', 'premium-bonus.*'],
                 'list-panduan-sistem.index' => ['list-panduan-sistem.*', 'panduan-sistem.*'],
-                'setting.paket-subscribe.index' => ['setting.paket-subscribe.*', 'setting.paket-subscribe-manajemen.*'],
+                'setting.paket-subscribe.index' => ['setting.paket-subscribe.*'],
                 'pengaturan-tampilan.index' => ['pengaturan-tampilan.*', 'setting.pesan-sistem.*', 'setting.term.*'],
             ];
 

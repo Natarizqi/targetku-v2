@@ -2,93 +2,82 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
-
-use Validator as Validator_extends;
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
+use Validator as Validator_extends;
 
 class RegistrasiRequest extends FormRequest
 {
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
+    public Helpers $helpers;
+
     public function __construct()
     {
+        parent::__construct();
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
-        Validator_extends::extend('without_spaces', function($attr, $value){
-            return preg_match('/^\S*$/u', $value);
+        Validator_extends::extend('without_spaces', function ($attr, $value) {
+            return preg_match('/^\S*$/u', (string) $value);
         });
 
         return [
-            'nama_instansi' => 'required|string',
-             'telepon' => 'numeric',
-             'email' => 'required|email',
-             'filename' => 'required',
-             'username_regis' => [
-                 'required',
-                 'string',
-                 Rule::unique('users', 'username'),
-                 'without_spaces'
-             ],
-             'password' => 'required|min:8|confirmed'
+            'nama_instansi' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('data_instansi', 'nama_instansi'),
+            ],
+            'telepon' => 'required|string|max:30',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('data_instansi', 'email'),
+                Rule::unique('users', 'email'),
+            ],
+            'filename' => 'required|string',
+            'username_regis' => [
+                'required',
+                'string',
+                'max:100',
+                'without_spaces',
+                Rule::unique('users', 'username'),
+            ],
+            'password' => 'required|min:8|confirmed',
+            'agree_terms' => 'accepted',
         ];
-
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
             'nama_instansi.required' => 'Nama instansi tidak boleh kosong',
-            'nama_instansi.unique' => 'Nama instansi sudah pernah dimasukkan',
-            'nama_instansi.string' => 'Nama instansi harus berupa string',
-            'telepon.required' => 'Nomor telepon tidak boleh kosong ',
-            'telepon.numeric' => 'Format nomor telepon tidak benar, hanya diperbolehkan menggunakan angka',
-            'email.email' => 'Format email tidak benar',
+            'nama_instansi.unique' => 'Nama instansi sudah terdaftar',
+            'telepon.required' => 'Nomor telepon tidak boleh kosong',
             'email.required' => 'Email instansi tidak boleh kosong',
-            'username_regis.required' => 'Username peserta tidak boleh kosong',
-            'username_regis.unique' => 'Username sudah dipakai, Gunakan yang lain',
-            'username_regis.without_spaces' => 'Username tidak boleh menggunakan spasi. Gunakanya hanya huruf, angka, dan simbol',
+            'email.email' => 'Format email tidak valid',
+            'email.unique' => 'Email sudah terdaftar di sistem',
+            'username_regis.required' => 'Username akun tidak boleh kosong',
+            'username_regis.unique' => 'Username sudah digunakan, silakan pilih yang lain',
+            'username_regis.without_spaces' => 'Username tidak boleh mengandung spasi',
             'password.required' => 'Password tidak boleh kosong',
-            'password.min' => 'Password minimal 8 karakter ',
-            'password.confirmed' => 'Password dan Konfirmasi Password Tidak Sama ',
-            'filename.required' => 'Upload Surat Pernyataan ',
+            'password.min' => 'Password minimal 8 karakter',
+            'password.confirmed' => 'Konfirmasi password tidak cocok',
+            'filename.required' => 'Surat pernyataan wajib diunggah terlebih dahulu',
+            'agree_terms.accepted' => 'Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));

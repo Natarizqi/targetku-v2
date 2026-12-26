@@ -8,7 +8,6 @@ use App\Http\Requests\Instansi\DataManajemenRequest;
 use App\Imports\DataManajemenImport;
 use App\Models\DataInstansi;
 use App\Models\DataManajemen;
-use App\Models\MasterSubscribeManajemen;
 use App\Models\MasterUnitKerja;
 use App\Services\Instansi\DataManajemenService;
 use Illuminate\Http\Request;
@@ -37,7 +36,6 @@ class DataManajemenController extends Controller
 
         return view('contents.instansi.dataManajemen.index', [
             'instansiManajemen' => DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(),
-            'paketSubscribe' => MasterSubscribeManajemen::orderBy('id')->get(),
             'unitKerjas' => MasterUnitKerja::orderBy('nama')->get(['id', 'nama', 'instansi_id']),
             'selectedInstansiId' => $selectedInstansiId,
             'summary' => $this->service->getSummary($selectedInstansiId),
@@ -61,12 +59,14 @@ class DataManajemenController extends Controller
 
     public function preview($id)
     {
-        $manajemen = DataManajemen::with(['instansiManajemen', 'jabatanPegawai', 'unitKerja', 'paketSubscribe', 'user'])
+        $manajemen = DataManajemen::with(['instansiManajemen.paketSubscribe', 'jabatanPegawai', 'unitKerja', 'user'])
             ->find($id);
 
         if (! $manajemen) {
             return $this->helpers->retunJson(404, 'Data Manajemen SDM tidak ditemukan');
         }
+
+        $instansi = $manajemen->instansiManajemen;
 
         return $this->helpers->retunJson(200, 'Data Manajemen ditemukan', [
             'id' => $manajemen->id,
@@ -78,10 +78,10 @@ class DataManajemenController extends Controller
             'statusCode' => $manajemen->status,
             'jabatanNama' => $manajemen->jabatan_display,
             'unitKerjaNama' => $manajemen->unitKerja?->nama ?? '-',
-            'instansiNama' => $manajemen->instansiManajemen?->nama_instansi ?? '-',
-            'paketNama' => $manajemen->paketSubscribe?->nama_paket,
-            'expiredLabel' => $manajemen->expired_date
-                ? \Carbon\Carbon::parse($manajemen->expired_date)->translatedFormat('d M Y')
+            'instansiNama' => $instansi?->nama_instansi ?? '-',
+            'paketNama' => $instansi?->paketSubscribe?->nama_paket,
+            'expiredLabel' => $instansi?->expired_date
+                ? \Carbon\Carbon::parse($instansi->expired_date)->translatedFormat('d M Y')
                 : null,
             'base64Foto' => $manajemen->foto_base64,
             'user' => $manajemen->user ? [
@@ -205,25 +205,5 @@ class DataManajemenController extends Controller
             : 'Impor Data Manajemen SDM berhasil';
 
         return $this->helpers->retunJson(200, $msg, $data);
-    }
-
-    public function updateSubscribe(Request $request, $id)
-    {
-        $paketId = (int) $request->selectUpdateSubscribe;
-        if (! $paketId) {
-            return $this->helpers->retunJson(422, 'Paket subscribe wajib dipilih', [
-                'selectUpdateSubscribe' => ['Paket subscribe wajib dipilih'],
-            ]);
-        }
-
-        try {
-            $ok = $this->service->updateSubscribe((int) $id, $paketId);
-
-            return $ok
-                ? $this->helpers->retunJson(200, 'Paket subscribe SDM berhasil diperbarui')
-                : $this->helpers->retunJson(400, 'Paket subscribe SDM gagal diperbarui');
-        } catch (\Throwable $th) {
-            return $this->helpers->retunJson(400, 'Paket subscribe SDM gagal diperbarui');
-        }
     }
 }
