@@ -48,6 +48,7 @@ class DataInstansiRequest extends FormRequest
                 return [
                     'selectUpdateSubscribe' => 'required|integer|exists:master_subscribe,id',
                     'subscribeMode' => 'nullable|in:extend,reset',
+                    'catatan' => 'nullable|string|max:500',
                 ];
             }
 

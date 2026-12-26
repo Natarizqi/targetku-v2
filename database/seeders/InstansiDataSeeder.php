@@ -72,6 +72,12 @@ class InstansiDataSeeder extends Seeder
                 'updated_at' => Carbon::now()
             ],
             [
+                'name' => 'data-instansi.riwayat-subscribe',
+                'keterangan' => 'Riwayat Subscribe Instansi',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
+            [
                 'name' => 'data-instansi.edit-akun-user',
                 'keterangan' => 'Edit Akun User Instansi',
                 'created_at' => Carbon::now(),
@@ -134,7 +140,7 @@ class InstansiDataSeeder extends Seeder
 
         // Permission 1
         $permission1 = Permission::where('name', 'Halaman Data Instansi')->first();
-        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Data Instansi', 'Datatable Data Instansi'])->get()->pluck('id');
+        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Data Instansi', 'Datatable Data Instansi', 'Riwayat Subscribe Instansi'])->get()->pluck('id');
         $permission1->routePermissions()->syncWithoutDetaching($routePermission1);
 
         // Permission 2

@@ -105,10 +105,14 @@ class DataInstansiController extends Controller
             if ($request->mulaiMasaSubscribe || $request->has('selectUpdateSubscribe')) {
                 $paketId = (int) ($request->paketId ?? $request->selectUpdateSubscribe);
                 $mode = (string) $request->get('subscribeMode', 'extend');
-                $newExpiry = $this->service->updateSubscribe((int) $id, $paketId, $mode);
+                $catatan = $request->get('catatan');
+                $newExpiry = $this->service->updateSubscribe((int) $id, $paketId, $mode, $catatan ? (string) $catatan : null);
 
                 return $newExpiry
-                    ? $this->helpers->retunJson(200, 'Paket subscribe aktif s/d ' . $newExpiry->translatedFormat('d M Y'))
+                    ? $this->helpers->retunJson(200, 'Paket subscribe aktif s/d ' . $newExpiry->translatedFormat('d M Y'), [
+                        'expired_date' => $newExpiry->toDateString(),
+                        'expired_label' => $newExpiry->translatedFormat('d M Y'),
+                    ])
                     : $this->helpers->retunJson(400, 'Paket subscribe gagal diperbarui');
             }
 
@@ -189,5 +193,17 @@ class DataInstansiController extends Controller
     public function updatePrefixManajemen($id, $prefix = null): void
     {
         $this->service->updatePrefixManajemen((int) $id, $prefix);
+    }
+
+    public function riwayatSubscribe($id)
+    {
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+        if (! $instansi) {
+            return $this->helpers->retunJson(404, 'Data Instansi tidak ditemukan');
+        }
+
+        return $this->helpers->retunJson(200, 'Riwayat subscribe ditemukan', [
+            'logs' => $this->service->getSubscribeLogs((int) $id),
+        ]);
     }
 }

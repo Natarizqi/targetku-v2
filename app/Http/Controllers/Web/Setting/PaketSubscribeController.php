@@ -25,8 +25,9 @@ class PaketSubscribeController extends Controller
      */
     public function index()
     {
-        $data = [];
-        return view('contents.setting.paketSubscribe.index', $data);
+        return view('contents.setting.paketSubscribe.index', [
+            'instansi' => \App\Models\DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(['id', 'nama_instansi']),
+        ]);
     }
 
     public function store(PaketSubscribeRequest $request)

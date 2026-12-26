@@ -78,4 +78,9 @@ class DataInstansi extends Model
     {
         return $this->belongsTo(MasterSubscribe::class, 'subscribe_id', 'id');
     }
+
+    public function subscribeLogs()
+    {
+        return $this->hasMany(DataInstansiSubscribeLog::class, 'instansi_id', 'id')->latest('id');
+    }
 }

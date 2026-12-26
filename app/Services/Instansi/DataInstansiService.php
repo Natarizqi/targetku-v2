@@ -3,11 +3,13 @@
 namespace App\Services\Instansi;
 
 use App\Models\DataInstansi;
+use App\Models\DataInstansiSubscribeLog;
 use App\Models\DataManajemen;
 use App\Models\MasterPrioritasPekerjaan;
 use App\Models\MasterSubscribe;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -154,7 +156,7 @@ class DataInstansiService
         });
     }
 
-    public function updateSubscribe(int $id, int $paketId, string $mode = 'extend'): ?Carbon
+    public function updateSubscribe(int $id, int $paketId, string $mode = 'extend', ?string $catatan = null): ?Carbon
     {
         $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
         if (! $instansi) {
@@ -163,19 +165,18 @@ class DataInstansiService
 
         $paket = MasterSubscribe::find($paketId);
         $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
+        $expiredSebelum = $instansi->expired_date ? Carbon::parse($instansi->expired_date) : null;
 
         $today = Carbon::today();
         $baseDate = $today;
-        if ($mode === 'extend' && $instansi->expired_date) {
-            $currentExp = Carbon::parse($instansi->expired_date);
-            if ($currentExp->gt($today)) {
-                $baseDate = $currentExp;
-            }
+        if ($mode === 'extend' && $expiredSebelum && $expiredSebelum->gt($today)) {
+            $baseDate = $expiredSebelum;
         }
 
         $expiredDate = $baseDate->copy()->addDays($lamaHari);
+        $logMode = $expiredSebelum === null ? 'aktivasi' : ($mode === 'reset' ? 'reset' : 'extend');
 
-        DB::transaction(function () use ($id, $paketId, $expiredDate) {
+        DB::transaction(function () use ($id, $paketId, $paket, $lamaHari, $logMode, $expiredSebelum, $expiredDate, $catatan) {
             DataInstansi::withoutGlobalScope('statusAktif')
                 ->where('id', $id)
                 ->update([
@@ -188,9 +189,44 @@ class DataInstansiService
             User::where('user_id', $id)
                 ->where('user_type', DataInstansi::class)
                 ->update(['is_aktif' => 'aktif']);
+
+            DataInstansiSubscribeLog::create([
+                'instansi_id' => $id,
+                'subscribe_id' => $paket?->id ?? $paketId,
+                'nama_paket' => $paket?->nama_paket ?? 'Paket Subscribe',
+                'lama_hari' => $lamaHari,
+                'mode' => $logMode,
+                'expired_sebelum' => $expiredSebelum?->toDateString(),
+                'expired_sesudah' => $expiredDate->toDateString(),
+                'catatan' => $catatan ?: null,
+                'created_by' => Auth::id(),
+            ]);
         });
 
         return $expiredDate;
+    }
+
+    public function getSubscribeLogs(int $instansiId, int $limit = 15): array
+    {
+        return DataInstansiSubscribeLog::with('creator')
+            ->where('instansi_id', $instansiId)
+            ->latest('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (DataInstansiSubscribeLog $log) => [
+                'id' => $log->id,
+                'nama_paket' => $log->nama_paket,
+                'lama_hari' => $log->lama_hari,
+                'mode' => $log->mode,
+                'mode_label' => $log->mode_label,
+                'mode_badge' => $log->mode_badge,
+                'expired_sebelum' => $log->expired_sebelum ? $log->expired_sebelum->translatedFormat('d M Y') : null,
+                'expired_sesudah' => $log->expired_sesudah ? $log->expired_sesudah->translatedFormat('d M Y') : '-',
+                'catatan' => $log->catatan,
+                'creator_name' => $log->creator?->name ?? 'Sistem',
+                'created_at' => $log->created_at ? $log->created_at->translatedFormat('d M Y, H:i') : '-',
+            ])
+            ->all();
     }
 
     public function updateStatusRegistrasi(int $id, string $statusReg, ?int $paketId = null, ?string $kodeInstansi = null): bool
@@ -202,6 +238,7 @@ class DataInstansiService
 
         $paket = $paketId ? MasterSubscribe::find($paketId) : MasterSubscribe::orderBy('id')->first();
         $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
+        $expiredSebelum = $instansi->expired_date ? Carbon::parse($instansi->expired_date) : null;
         $expiredDate = Carbon::today()->addDays($lamaHari);
         $isApproved = $statusReg === 'Setuju';
 
@@ -211,7 +248,7 @@ class DataInstansiService
             $finalKode = $slug . '-' . str_pad((string) $id, 2, '0', STR_PAD_LEFT) . '-';
         }
 
-        return DB::transaction(function () use ($id, $statusReg, $isApproved, $paket, $expiredDate, $finalKode) {
+        return DB::transaction(function () use ($id, $statusReg, $isApproved, $paket, $lamaHari, $expiredSebelum, $expiredDate, $finalKode) {
             $payload = [
                 'status_reg' => $statusReg,
                 'status' => $isApproved ? 'Y' : 'N',
@@ -234,11 +271,25 @@ class DataInstansiService
                 ->where('user_type', DataInstansi::class)
                 ->update(['is_aktif' => $isApproved ? 'aktif' : 'tidak']);
 
-            if ($isApproved && ! MasterPrioritasPekerjaan::where('instansi_id', $id)->exists()) {
-                MasterPrioritasPekerjaan::insert([
-                    ['instansi_id' => $id, 'nama' => 'Rendah'],
-                    ['instansi_id' => $id, 'nama' => 'Medium'],
-                    ['instansi_id' => $id, 'nama' => 'Tinggi'],
+            if ($isApproved) {
+                if (! MasterPrioritasPekerjaan::where('instansi_id', $id)->exists()) {
+                    MasterPrioritasPekerjaan::insert([
+                        ['instansi_id' => $id, 'nama' => 'Rendah'],
+                        ['instansi_id' => $id, 'nama' => 'Medium'],
+                        ['instansi_id' => $id, 'nama' => 'Tinggi'],
+                    ]);
+                }
+
+                DataInstansiSubscribeLog::create([
+                    'instansi_id' => $id,
+                    'subscribe_id' => $paket?->id,
+                    'nama_paket' => $paket?->nama_paket ?? 'Paket Subscribe Awal',
+                    'lama_hari' => $lamaHari,
+                    'mode' => 'aktivasi',
+                    'expired_sebelum' => $expiredSebelum?->toDateString(),
+                    'expired_sesudah' => $expiredDate->toDateString(),
+                    'catatan' => 'Aktivasi paket awal saat verifikasi registrasi disetujui',
+                    'created_by' => Auth::id(),
                 ]);
             }
 

@@ -63,6 +63,12 @@ class SettingPaketSubscribeSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
+            [
+                'name' => 'setting.paket-subscribe.riwayat-datatable',
+                'keterangan' => 'Datatable Riwayat Subscribe',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
         ], ['name'], ['keterangan', 'created_at', 'updated_at']);
 
         $grupPermission = GrupPermission::where('name', 'Paket Subscribe')->first();
@@ -100,7 +106,7 @@ class SettingPaketSubscribeSeeder extends Seeder
 
         // Permission 1
         $permission1 = Permission::where('name', 'Halaman Paket Subscribe')->first();
-        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Paket Subscribe', 'Datatable Paket Subscribe'])->get()->pluck('id');
+        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Paket Subscribe', 'Datatable Paket Subscribe', 'Datatable Riwayat Subscribe'])->get()->pluck('id');
         $permission1->routePermissions()->syncWithoutDetaching($routePermission1);
 
         // Permission 2

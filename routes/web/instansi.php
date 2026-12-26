@@ -43,6 +43,7 @@ Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], 
         Route::delete('{id}/destroy', [DataInstansiController::class, 'destroy'])->name('data-instansi.destroy');
 
         Route::get('{id}/unduh-surat', [DataInstansiController::class, 'unduhSuratPernyataan'])->name('data-instansi.unduh-surat');
+        Route::get('{id}/riwayat-subscribe', [DataInstansiController::class, 'riwayatSubscribe'])->name('data-instansi.riwayat-subscribe');
         Route::get('{id}/edit/akun-user', [DataInstansiController::class, 'editAkunUser'])->name('data-instansi.edit-akun-user');
         Route::put('{id}/update/akun-user', [DataInstansiController::class, 'updateAkunUser'])->name('data-instansi.update-akun-user');
     });

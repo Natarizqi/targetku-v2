@@ -33,6 +33,50 @@
         box.classList.add('flex');
     };
 
+    const loadSubscribeLogs = async (id) => {
+        const tbody = document.getElementById('sub_logs_tbody');
+        const countEl = document.getElementById('sub_logs_count');
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-muted-foreground">Memuat riwayat...</td></tr>';
+        if (countEl) countEl.textContent = '';
+
+        try {
+            const res = await fetch(`{{ url('data-instansi') }}/${id}/riwayat-subscribe`, {
+                headers: { Accept: 'application/json' },
+            });
+            const data = await res.json();
+            const logs = data?.response?.logs || [];
+
+            if (countEl) countEl.textContent = `${logs.length} catatan`;
+
+            if (!logs.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-muted-foreground">Belum ada riwayat subscribe tercatat.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map((log) => `
+                <tr class="hover:bg-accent/30">
+                    <td class="px-3 py-2 whitespace-nowrap tabular-nums text-muted-foreground">${log.created_at}</td>
+                    <td class="px-3 py-2">
+                        <div class="font-medium text-foreground">${log.nama_paket} <span class="text-muted-foreground font-normal">(+${log.lama_hari} hr)</span></div>
+                        <div class="mt-0.5">${log.mode_badge}</div>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap tabular-nums">
+                        <span class="text-muted-foreground">${log.expired_sebelum || 'Baru'}</span>
+                        <span class="mx-1 text-muted-foreground">&rarr;</span>
+                        <strong class="font-semibold text-foreground">${log.expired_sesudah}</strong>
+                    </td>
+                    <td class="px-3 py-2">
+                        <div class="font-medium text-foreground">${log.creator_name}</div>
+                        ${log.catatan ? `<div class="text-[11px] text-muted-foreground">${log.catatan}</div>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        } catch {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-destructive">Gagal memuat riwayat subscribe.</td></tr>';
+        }
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
         const formSub = document.getElementById('form_instansi_subscribe');
         formSub?.addEventListener('submit', async (e) => {
@@ -55,6 +99,8 @@
         App.clearFormErrors(formSub);
         currentExpiredIso = expiredIso || '';
         document.getElementById('sub_instansi_id').value = id;
+        const catatanEl = document.getElementById('subscribeCatatan');
+        if (catatanEl) catatanEl.value = '';
 
         const summaryEl = document.getElementById('sub_instansi_summary');
         if (summaryEl) {
@@ -67,6 +113,7 @@
         App.setSelectValue?.('#selectUpdateSubscribe', currentSubId ? String(currentSubId) : '');
         App.setSelectValue?.('#subscribeMode', 'extend');
         updateExpiryPreview();
+        loadSubscribeLogs(id);
         App.openModal('modal_instansi_subscribe');
     };
 })();
