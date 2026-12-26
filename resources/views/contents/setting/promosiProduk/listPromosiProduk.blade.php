@@ -4,7 +4,16 @@
 
 @section('content')
     <x-page-header title="Promosi Produk"
-                   subtitle="Penawaran produk dan layanan terbaru dari Jaya Institute Indonesia" />
+                   subtitle="Penawaran produk dan layanan terbaru dari Jaya Institute Indonesia">
+        @if(auth()->user()?->canAccessRoute('promosi-produk.index'))
+            <x-slot:actions>
+                <a href="{{ route('promosi-produk.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
+                    <i class="ki-filled ki-setting-2 text-sm"></i>
+                    Kelola Promosi
+                </a>
+            </x-slot:actions>
+        @endif
+    </x-page-header>
 
     @livewire('setting.promosi-produk-list-show', ['mode' => 'list'])
 

@@ -6,6 +6,8 @@
     <x-page-header title="Pengaturan Tampilan"
                    subtitle="Atur logo aplikasi, sidebar, halaman login, dan favicon platform" />
 
+    @include('contents.setting.partials.systemTabs', ['activeTab' => 'tampilan'])
+
     @php
         $items = [
             'logo_sidebar' => [

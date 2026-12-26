@@ -13,6 +13,8 @@
         </x-slot:actions>
     </x-page-header>
 
+    @include('contents.setting.partials.systemTabs', ['activeTab' => 'term'])
+
     <x-datatable-card title="Daftar Dokumen Term" table-id="term-table">
         <x-slot:thead>
             <tr>

@@ -6,6 +6,10 @@
     <x-page-header title="Premium Bonus"
                    subtitle="Kelola materi bonus premium, thumbnail, dan file lampiran untuk pengguna aktif">
         <x-slot:actions>
+            <a href="{{ route('list-premium-bonus.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
+                <i class="ki-filled ki-eye text-sm"></i>
+                Lihat Katalog
+            </a>
             <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openBonusModal()">
                 <i class="ki-filled ki-plus text-sm"></i>
                 Tambah Bonus

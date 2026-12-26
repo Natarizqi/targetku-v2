@@ -4,7 +4,16 @@
 
 @section('content')
     <x-page-header title="Premium Bonus"
-                   subtitle="Akses materi eksklusif, template, dan bonus pendukung untuk pengguna terdaftar" />
+                   subtitle="Akses materi eksklusif, template, dan bonus pendukung untuk pengguna terdaftar">
+        @if(auth()->user()?->canAccessRoute('premium-bonus.index'))
+            <x-slot:actions>
+                <a href="{{ route('premium-bonus.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
+                    <i class="ki-filled ki-setting-2 text-sm"></i>
+                    Kelola Bonus
+                </a>
+            </x-slot:actions>
+        @endif
+    </x-page-header>
 
     @livewire('setting.premium-bonus-list-show', ['mode' => 'list'])
 

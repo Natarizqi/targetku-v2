@@ -22,7 +22,8 @@ class MenuLengkapSeeder extends Seeder
         $allPermissionIds = DB::table('permissions')->pluck('id')->all();
 
         $structure = [
-            ['nama' => 'Operasional', 'section' => 1, 'urutan' => 1],
+            // 1. Organisasi & Kolaborasi
+            ['nama' => 'Organisasi & Kolaborasi', 'section' => 1, 'urutan' => 1],
             [
                 'nama' => 'Instansi & SDM',
                 'icon' => 'ki-filled ki-office-bag',
@@ -30,37 +31,52 @@ class MenuLengkapSeeder extends Seeder
                 'children' => [
                     ['nama' => 'Data Instansi', 'url' => 'data-instansi.index'],
                     ['nama' => 'Data Manajemen / SDM', 'url' => 'data-manajemen.index'],
-                    ['nama' => 'Setting Profil', 'url' => 'setting-profil.index'],
-                    ['nama' => 'Master Jabatan', 'url' => 'data-pegawai.jabatan.index'],
-                    ['nama' => 'Master Unit Kerja', 'url' => 'data-pegawai.unit-kerja.index'],
-                    ['nama' => 'E-Dokumen', 'url' => 'e-dokumen.index'],
-                    ['nama' => 'Forum Diskusi', 'url' => 'forum.index'],
-                    ['nama' => 'Semua Bahasan Forum', 'url' => 'forum.semua-bahasan'],
+                ],
+            ],
+            [
+                'nama' => 'E-Dokumen',
+                'url' => 'e-dokumen.index',
+                'icon' => 'ki-filled ki-folder',
+                'urutan' => 3,
+            ],
+            [
+                'nama' => 'Forum Diskusi',
+                'url' => 'forum.semua-bahasan',
+                'extra_perm_routes' => ['forum.index'],
+                'icon' => 'ki-filled ki-messages',
+                'urutan' => 4,
+            ],
+
+            // 2. Operasional
+            ['nama' => 'Operasional', 'section' => 1, 'urutan' => 5],
+            [
+                'nama' => 'Master Data',
+                'icon' => 'ki-filled ki-category',
+                'urutan' => 6,
+                'children' => [
+                    ['nama' => 'Area Kinerja & Nama KPI', 'url' => 'area-kinerja-utama.index'],
+                    ['nama' => 'Jabatan Pegawai', 'url' => 'data-pegawai.jabatan.index'],
+                    ['nama' => 'Unit Kerja', 'url' => 'data-pegawai.unit-kerja.index'],
+                    ['nama' => 'Jenis Pekerjaan', 'url' => 'jenis-pekerjaan.index'],
+                    ['nama' => 'Prioritas Pekerjaan', 'url' => 'prioritas-pekerjaan.index'],
                 ],
             ],
             [
                 'nama' => 'KPI',
+                'url' => 'data-kpi.index',
                 'icon' => 'ki-filled ki-chart-line-up',
-                'urutan' => 3,
-                'children' => [
-                    ['nama' => 'Data KPI', 'url' => 'data-kpi.index'],
-                    ['nama' => 'Master Area Kinerja', 'url' => 'area-kinerja-utama.index'],
-                ],
+                'urutan' => 7,
             ],
             [
                 'nama' => 'Program Kerja',
+                'url' => 'program-kerja.semua.index',
                 'icon' => 'ki-filled ki-briefcase',
-                'urutan' => 4,
-                'children' => [
-                    ['nama' => 'Semua Program Kerja', 'url' => 'program-kerja.semua.index'],
-                    ['nama' => 'Master Jenis Pekerjaan', 'url' => 'jenis-pekerjaan.index'],
-                    ['nama' => 'Master Prioritas Pekerjaan', 'url' => 'prioritas-pekerjaan.index'],
-                ],
+                'urutan' => 8,
             ],
             [
                 'nama' => 'Laporan',
                 'icon' => 'ki-filled ki-chart-simple',
-                'urutan' => 5,
+                'urutan' => 9,
                 'children' => [
                     ['nama' => 'Laporan Monev Aktifitas', 'url' => 'program-kerja.laporan-by-manajemen.index'],
                     ['nama' => 'Laporan Program Kerja', 'url' => 'program-kerja.laporan-by-program-kerja.index'],
@@ -68,43 +84,75 @@ class MenuLengkapSeeder extends Seeder
                 ],
             ],
 
-            ['nama' => 'Katalog & Informasi', 'section' => 1, 'urutan' => 6],
-            ['nama' => 'Promosi Produk', 'url' => 'list-promosi-produk.index', 'icon' => 'ki-filled ki-discount', 'urutan' => 7],
-            ['nama' => 'Premium Bonus', 'url' => 'list-premium-bonus.index', 'icon' => 'ki-filled ki-gift', 'urutan' => 8],
-            ['nama' => 'Panduan Sistem', 'url' => 'list-panduan-sistem.index', 'icon' => 'ki-filled ki-book-open', 'urutan' => 9],
+            // 3. Katalog & Bantuan
+            ['nama' => 'Katalog & Bantuan', 'section' => 1, 'urutan' => 10],
+            [
+                'nama' => 'Promosi Produk',
+                'url' => 'list-promosi-produk.index',
+                'extra_perm_routes' => ['promosi-produk.index'],
+                'icon' => 'ki-filled ki-discount',
+                'urutan' => 11,
+            ],
+            [
+                'nama' => 'Premium Bonus',
+                'url' => 'list-premium-bonus.index',
+                'extra_perm_routes' => ['premium-bonus.index'],
+                'icon' => 'ki-filled ki-gift',
+                'urutan' => 12,
+            ],
+            [
+                'nama' => 'Panduan Sistem',
+                'url' => 'list-panduan-sistem.index',
+                'extra_perm_routes' => ['panduan-sistem.index'],
+                'icon' => 'ki-filled ki-book-open',
+                'urutan' => 13,
+            ],
 
-            ['nama' => 'Manajemen Akses', 'section' => 1, 'urutan' => 10],
+            // 4. Administrasi
+            ['nama' => 'Administrasi', 'section' => 1, 'urutan' => 14],
             [
                 'nama' => 'User & Role',
                 'icon' => 'ki-filled ki-shield-tick',
-                'urutan' => 11,
+                'urutan' => 15,
                 'children' => [
                     ['nama' => 'Data User', 'url' => 'user.index'],
                     ['nama' => 'Role & Permission', 'url' => 'role.index'],
                     ['nama' => 'Menu', 'url' => 'menu.index'],
                 ],
-                'prune_other_children' => true,
             ],
-
-            ['nama' => 'Pengaturan', 'section' => 1, 'urutan' => 12],
+            [
+                'nama' => 'Paket Subscribe',
+                'url' => 'setting.paket-subscribe.index',
+                'extra_perm_routes' => ['setting.paket-subscribe-manajemen.index'],
+                'icon' => 'ki-filled ki-wallet',
+                'urutan' => 16,
+            ],
             [
                 'nama' => 'Pengaturan Sistem',
+                'url' => 'pengaturan-tampilan.index',
+                'extra_perm_routes' => ['setting.pesan-sistem.index', 'setting.term.index'],
                 'icon' => 'ki-filled ki-setting-2',
-                'urutan' => 13,
-                'children' => [
-                    ['nama' => 'Pengaturan Tampilan', 'url' => 'pengaturan-tampilan.index'],
-                    ['nama' => 'Pesan Sistem', 'url' => 'setting.pesan-sistem.index'],
-                    ['nama' => 'Syarat & Kebijakan', 'url' => 'setting.term.index'],
-                    ['nama' => 'Paket Subscribe Instansi', 'url' => 'setting.paket-subscribe.index'],
-                    ['nama' => 'Paket Subscribe Manajemen', 'url' => 'setting.paket-subscribe-manajemen.index'],
-                    ['nama' => 'Kelola Promosi Produk', 'url' => 'promosi-produk.index'],
-                    ['nama' => 'Kelola Premium Bonus', 'url' => 'premium-bonus.index'],
-                    ['nama' => 'Kelola Panduan Sistem', 'url' => 'panduan-sistem.index'],
-                ],
+                'urutan' => 17,
             ],
         ];
 
         $menuModel = new Menu;
+        $keptMenuIds = [];
+
+        $resolvePerms = function (array $item) use ($routePermMap, $allPermissionIds): array {
+            $routes = array_filter(array_merge([$item['url'] ?? null], $item['extra_perm_routes'] ?? []));
+            $permIds = [];
+            foreach ($routes as $r) {
+                $permIds = array_merge($permIds, $routePermMap[$r] ?? []);
+            }
+            $permIds = array_values(array_unique($permIds));
+
+            if (empty($permIds) && ! empty($allPermissionIds)) {
+                return [$allPermissionIds[0]];
+            }
+
+            return $permIds;
+        };
 
         foreach ($structure as $item) {
             $isSection = ! empty($item['section']);
@@ -121,10 +169,9 @@ class MenuLengkapSeeder extends Seeder
                     'urutan' => (string) $item['urutan'],
                 ]
             );
+            $keptMenuIds[] = $menu->id;
 
             if (! empty($item['children'])) {
-                $keptChildIds = [];
-
                 foreach ($item['children'] as $idx => $child) {
                     $childMenu = Menu::updateOrCreate(
                         [
@@ -139,35 +186,29 @@ class MenuLengkapSeeder extends Seeder
                             'urutan' => (string) ($idx + 1),
                         ]
                     );
+                    $keptMenuIds[] = $childMenu->id;
 
-                    $keptChildIds[] = $childMenu->id;
-
-                    $permIds = $routePermMap[$child['url']] ?? [];
-                    if (! empty($permIds)) {
-                        $childMenu->permissions()->sync($permIds);
-                    } elseif (! empty($allPermissionIds)) {
-                        $childMenu->permissions()->sync([$allPermissionIds[0]]);
-                    }
+                    $childMenu->permissions()->sync($resolvePerms($child));
                 }
-
-                if (! empty($item['prune_other_children'])) {
-                    Menu::where('parent_menu', $menu->id)
-                        ->whereNotIn('id', $keptChildIds)
-                        ->get()
-                        ->each(function (Menu $stale) {
-                            $stale->permissions()->detach();
-                            $stale->delete();
-                        });
-                }
-
-                $menuModel->syncParentPermissions($menu->id);
             } elseif (! $isSection && ! empty($item['url'])) {
-                $permIds = $routePermMap[$item['url']] ?? [];
-                if (! empty($permIds)) {
-                    $menu->permissions()->sync($permIds);
-                } elseif (! empty($allPermissionIds)) {
-                    $menu->permissions()->sync([$allPermissionIds[0]]);
-                }
+                $menu->permissions()->sync($resolvePerms($item));
+            }
+        }
+
+        // Prune stale menus that are no longer part of the structure (children first, then parents)
+        $staleMenus = Menu::whereNotIn('id', $keptMenuIds)
+            ->orderByRaw('CASE WHEN parent_menu IS NULL THEN 1 ELSE 0 END')
+            ->get();
+
+        foreach ($staleMenus as $stale) {
+            $stale->permissions()->detach();
+            $stale->delete();
+        }
+
+        // Sync parent permissions for all group menus
+        foreach (Menu::whereIn('id', $keptMenuIds)->whereNull('parent_menu')->where('section_menu', '0')->get() as $parent) {
+            if (Menu::where('parent_menu', $parent->id)->exists()) {
+                $menuModel->syncParentPermissions($parent->id);
             }
         }
     }

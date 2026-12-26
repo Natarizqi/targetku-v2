@@ -3,13 +3,15 @@
 @section('title', 'Semua Bahasan Forum')
 
 @section('content')
-    <x-page-header title="Semua Bahasan Forum" subtitle="Jelajahi seluruh diskusi aktif di lingkungan instansi Anda">
-        <x-slot:actions>
-            <a href="{{ route('forum.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
-                <i class="ki-filled ki-left text-xs"></i>
-                Kelola Bahasan Saya
-            </a>
-        </x-slot:actions>
+    <x-page-header title="Forum Diskusi" subtitle="Jelajahi seluruh diskusi aktif di lingkungan instansi Anda">
+        @if(auth()->user()?->canAccessRoute('forum.index'))
+            <x-slot:actions>
+                <a href="{{ route('forum.index') }}" class="kt-btn kt-btn-primary kt-btn-sm">
+                    <i class="ki-filled ki-notepad-edit text-sm"></i>
+                    Kelola Bahasan Saya
+                </a>
+            </x-slot:actions>
+        @endif
     </x-page-header>
 
     <div class="mb-5 max-w-md">

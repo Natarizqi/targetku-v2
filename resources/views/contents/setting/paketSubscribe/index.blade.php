@@ -13,6 +13,8 @@
         </x-slot:actions>
     </x-page-header>
 
+    @include('contents.setting.partials.subscribeTabs', ['activeTab' => 'instansi'])
+
     <x-datatable-card title="Daftar Paket Subscribe Instansi" table-id="paket-subscribe-table">
         <x-slot:thead>
             <tr>

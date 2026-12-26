@@ -6,6 +6,10 @@
     <x-page-header title="Promosi Produk"
                    subtitle="Kelola materi promosi produk dan penawaran khusus untuk pengguna">
         <x-slot:actions>
+            <a href="{{ route('list-promosi-produk.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
+                <i class="ki-filled ki-eye text-sm"></i>
+                Lihat Katalog
+            </a>
             <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openPromosiModal()">
                 <i class="ki-filled ki-plus text-sm"></i>
                 Tambah Promosi

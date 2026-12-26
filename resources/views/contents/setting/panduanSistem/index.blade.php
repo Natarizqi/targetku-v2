@@ -6,6 +6,10 @@
     <x-page-header title="Panduan Sistem"
                    subtitle="Kelola dokumentasi penggunaan, tutorial, dan lampiran panduan platform">
         <x-slot:actions>
+            <a href="{{ route('list-panduan-sistem.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
+                <i class="ki-filled ki-eye text-sm"></i>
+                Lihat Katalog
+            </a>
             <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openPanduanModal()">
                 <i class="ki-filled ki-plus text-sm"></i>
                 Tambah Panduan

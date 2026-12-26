@@ -13,6 +13,8 @@
         </x-slot:actions>
     </x-page-header>
 
+    @include('contents.setting.partials.systemTabs', ['activeTab' => 'pesan'])
+
     <x-datatable-card title="Daftar Pesan Sistem" table-id="pesan-sistem-table">
         <x-slot:thead>
             <tr>

@@ -18,7 +18,24 @@
     $checkActive = function ($menuNode) use (&$checkActive, $normalizeUrl): bool {
         $rawUrl = trim((string) ($menuNode->url ?? ''));
         if ($rawUrl !== '' && $rawUrl !== '#') {
-            if ($rawUrl === 'role.index' && request()->routeIs('role.*', 'permission.*', 'grup-permission.*', 'route-permission.*')) {
+            $routeGroups = [
+                'role.index' => ['role.*', 'permission.*', 'grup-permission.*', 'route-permission.*'],
+                'forum.semua-bahasan' => ['forum.*', 'forum-interaksi.*'],
+                'area-kinerja-utama.index' => ['area-kinerja-utama.*', 'nama-kpi.*'],
+                'data-kpi.index' => ['data-kpi.*'],
+                'list-promosi-produk.index' => ['list-promosi-produk.*', 'promosi-produk.*'],
+                'list-premium-bonus.index' => ['list-premium-bonus.*', 'premium-bonus.*'],
+                'list-panduan-sistem.index' => ['list-panduan-sistem.*', 'panduan-sistem.*'],
+                'setting.paket-subscribe.index' => ['setting.paket-subscribe.*', 'setting.paket-subscribe-manajemen.*'],
+                'pengaturan-tampilan.index' => ['pengaturan-tampilan.*', 'setting.pesan-sistem.*', 'setting.term.*'],
+            ];
+
+            if (isset($routeGroups[$rawUrl]) && request()->routeIs(...$routeGroups[$rawUrl])) {
+                return true;
+            }
+            if ($rawUrl === 'program-kerja.semua.index'
+                && request()->routeIs('program-kerja.*')
+                && ! request()->routeIs('program-kerja.laporan*')) {
                 return true;
             }
             if (\Illuminate\Support\Facades\Route::has($rawUrl) && request()->routeIs($rawUrl)) {

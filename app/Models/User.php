@@ -113,4 +113,18 @@ class User extends Authenticatable
 
         return $dataCache ? $dataCache->whereIn('route_permission', $routePermission) : collect([]);
     }
+
+    public function canAccessRoute(string $routeName): bool
+    {
+        if (! \Illuminate\Support\Facades\Route::has($routeName)) {
+            return false;
+        }
+
+        $routePerms = $this->checkRoutePermission($this->id, [$routeName]);
+        if ($routePerms->isEmpty()) {
+            return false;
+        }
+
+        return $this->checkPermissionUserCheckPermission($this->id, $routePerms->pluck('nama_permission'))->isNotEmpty();
+    }
 }
