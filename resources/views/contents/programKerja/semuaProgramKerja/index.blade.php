@@ -5,7 +5,7 @@
 @section('content')
     @php $isAdmin = (auth()->user()->user_type ?? '') === 'App\Models\Admin'; @endphp
 
-    <x-page-header title="Semua Program Kerja" subtitle="Kelola seluruh program kerja, penanggung jawab, tenggat waktu, anggaran, dan ekspor laporan">
+    <x-page-header title="Semua Program Kerja" subtitle="Pantau progres pekerjaan, status, dan serapan anggaran seluruh program kerja">
         <x-slot:actions>
             <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" onclick="exportProker('excel')">
                 <i class="ki-filled ki-file-down text-sm"></i>
@@ -66,14 +66,11 @@
         <x-slot:thead>
             <tr>
                 <th>Program Kerja</th>
-                <th>Waktu</th>
-                <th>Anggaran</th>
-                <th>Leader</th>
+                <th>Leader &amp; Periode</th>
+                <th>Realisasi &amp; Pagu</th>
                 <th>Progres</th>
-                <th>Instansi</th>
                 <th>Status</th>
-                <th>Buka</th>
-                <th class="w-[100px]">Aksi</th>
+                <th class="w-[145px]">Aksi</th>
             </tr>
         </x-slot:thead>
     </x-datatable-card>

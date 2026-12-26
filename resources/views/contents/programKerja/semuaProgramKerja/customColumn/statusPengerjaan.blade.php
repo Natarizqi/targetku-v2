@@ -8,7 +8,7 @@
     $meta = $statusMap[$current] ?? ['label' => ucfirst($current), 'cls' => 'kt-badge-secondary'];
 @endphp
 <button type="button"
-        onclick="openProkerStatusMenu(this, {{ $programKerja->id }}, '{{ e($current) }}', '{{ e($programKerja->nama_program_kerja) }}')"
+        onclick="openProkerStatusMenu(this, {{ $programKerja->id }}, {{ json_encode($current) }}, {{ json_encode($programKerja->nama_program_kerja ?? '') }})"
         class="app-status-pill kt-badge kt-badge-sm kt-badge-light {{ $meta['cls'] }}"
         title="Klik untuk ubah status pengerjaan">
     <span>{{ $meta['label'] }}</span>

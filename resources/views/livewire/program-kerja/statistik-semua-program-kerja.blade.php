@@ -1,22 +1,32 @@
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+@php
+    $total = (int) ($statProgramKerja['totalProgramKerja'] ?? 0);
+    $selesai = (int) ($statProgramKerja['selesai'] ?? 0);
+    $berjalan = (int) ($statProgramKerja['berjalan'] ?? 0);
+    $pending = (int) ($statProgramKerja['pending'] ?? 0);
+    $nonaktif = (int) ($statProgramKerja['tidak_aktif'] ?? 0);
+    $progress = (float) ($statProgramKerja['progress'] ?? 0);
+    $metaTotal = "{$berjalan} berjalan · {$pending} pending" . ($nonaktif > 0 ? " · {$nonaktif} nonaktif" : '');
+@endphp
+
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
     <x-stat-card
         label="Total Program Kerja"
-        :value="number_format((int) ($statProgramKerja['totalProgramKerja'] ?? 0), 0, ',', '.')"
-        :meta="($statProgramKerja['berjalan'] ?? 0) . ' berjalan · ' . ($statProgramKerja['pending'] ?? 0) . ' pending'" />
+        :value="number_format($total, 0, ',', '.')"
+        :meta="$metaTotal" />
 
     <x-stat-card
-        label="Selesai"
-        :value="number_format((int) ($statProgramKerja['selesai'] ?? 0), 0, ',', '.')"
-        :meta="($statProgramKerja['progress'] ?? 0) . '% dari total program kerja'"
+        label="Tingkat Penyelesaian"
+        :value="$progress . '%'"
+        :meta="$selesai . ' dari ' . $total . ' program kerja selesai'"
         :accent="true" />
 
     <x-stat-card
-        label="Total Anggaran"
-        :value="$biayaProgramKerja['biayaTotal'] ?? 'Rp 0,00'"
-        :meta="'Rata-rata ' . ($biayaProgramKerja['biayaRata'] ?? 'Rp 0,00')" />
+        label="Total Pagu Anggaran"
+        :value="'Rp ' . number_format((float) ($totalPaguRaw ?? 0), 0, ',', '.')"
+        :meta="'Rata-rata Rp ' . number_format((float) ($totalRataRaw ?? 0), 0, ',', '.') . ' / proker'" />
 
     <x-stat-card
-        label="Tidak Aktif"
-        :value="number_format((int) ($statProgramKerja['tidak_aktif'] ?? 0), 0, ',', '.')"
-        meta="Program kerja nonaktif" />
+        label="Total Realisasi Biaya"
+        :value="'Rp ' . number_format((float) ($totalRealisasiRaw ?? 0), 0, ',', '.')"
+        :meta="($persenSerapan ?? 0) . '% terserap dari total pagu'" />
 </div>

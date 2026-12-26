@@ -12,13 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         columns: [
             { data: 'namaProgramKerja', name: 'nama_program_kerja' },
-            { data: 'batasWaktu', name: 'mulai_program_kerja', orderable: false, searchable: false },
+            { data: 'leaderPeriode', name: 'mulai_program_kerja', orderable: false, searchable: false },
             { data: 'biaya', name: 'biaya', orderable: false, searchable: false },
-            { data: 'leaderProker', name: 'leaderProker', orderable: false, searchable: false },
             { data: 'progressProgramKerja', name: 'progressProgramKerja', orderable: false, searchable: false },
-            { data: 'namaInstansi', name: 'namaInstansi', orderable: false, searchable: false },
             { data: 'statusPengerjaan', name: 'status_pengerjaan', orderable: false, searchable: false },
-            { data: 'lihatProgramKerja', name: 'lihatProgramKerja', orderable: false, searchable: false },
             { data: 'action', name: 'action', orderable: false, searchable: false },
         ],
     });
