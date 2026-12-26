@@ -45,6 +45,7 @@
             });
         }
 
+        const safeTitleArg = JSON.stringify(item.judul || '').replace(/"/g, '&quot;');
         const badges = [];
         if (item.prioritas && item.prioritas !== '-') {
             badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-secondary">${escapeHtml(item.prioritas)}</span>`);
@@ -53,19 +54,16 @@
             badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-destructive">Terlambat</span>`);
         }
         if (isLocked) {
-            badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-success inline-flex items-center gap-1"><i class="ki-filled ki-check-circle text-[10px]"></i>Tervalidasi</span>`);
+            badges.push(`<span class="app-validated-chip kt-badge kt-badge-xs kt-badge-light kt-badge-success"><span class="app-validated-chip-label"><i class="ki-filled ki-check-circle text-[10px]"></i><span>Tervalidasi</span></span><button type="button" onclick="confirmValidasiPekerjaan(${item.id}, true, ${safeTitleArg})" class="app-validated-chip-cancel" title="Batalkan validasi" aria-label="Batalkan validasi"><i class="ki-filled ki-cross text-[9px]"></i></button></span>`);
         }
 
         const statusBtn = isLocked
             ? `<span class="kt-badge kt-badge-xs kt-badge-light ${meta.cls} inline-flex items-center gap-1"><i class="ki-filled ki-lock text-[10px]"></i>${meta.label}</span>`
-            : `<button type="button" onclick="openPekerjaanStatusMenu(this, ${item.id}, '${escapeHtml(item.status)}', ${JSON.stringify(item.judul || '').replace(/"/g, '&quot;')})" class="app-status-pill kt-badge kt-badge-xs kt-badge-light ${meta.cls}"><span>${meta.label}</span><i class="ki-filled ki-down app-status-caret"></i></button>`;
+            : `<button type="button" onclick="openPekerjaanStatusMenu(this, ${item.id}, '${escapeHtml(item.status)}', ${safeTitleArg})" class="app-status-pill kt-badge kt-badge-xs kt-badge-light ${meta.cls}"><span>${meta.label}</span><i class="ki-filled ki-down app-status-caret"></i></button>`;
 
-        const safeTitleArg = JSON.stringify(item.judul || '').replace(/"/g, '&quot;');
-        const validateBtn = isLocked
-            ? `<button type="button" onclick="confirmValidasiPekerjaan(${item.id}, true, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-ghost text-muted-foreground hover:text-destructive h-6 px-1.5 text-[11px]" title="Batalkan validasi">Batal</button>`
-            : (item.status === 'done'
-                ? `<button type="button" onclick="confirmValidasiPekerjaan(${item.id}, false, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5 h-6 px-2 text-[11px]" title="Validasi pekerjaan">Validasi</button>`
-                : '');
+        const validateBtn = (!isLocked && item.status === 'done')
+            ? `<button type="button" onclick="confirmValidasiPekerjaan(${item.id}, false, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5 h-6 px-2 text-[11px]" title="Validasi pekerjaan">Validasi</button>`
+            : '';
 
         card.innerHTML = `
             <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
