@@ -92,7 +92,7 @@
                     <span class="shrink-0 tabular-nums ${item.is_late ? 'text-destructive font-medium' : 'text-muted-foreground'}">${escapeHtml(item.batas_waktu)}</span>
                 </div>
                 ${anggotaSummary}
-                <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${biayaNum})" class="group flex flex-col gap-1 rounded-md border border-border bg-muted/30 hover:border-primary/50 hover:bg-primary/5 px-2 py-1.5 text-[11px] text-muted-foreground tabular-nums transition-colors text-left w-full" title="Klik untuk input/ubah realisasi biaya">
+                <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${biayaNum}, ${anggaranNum}, ${safeTitleArg})" class="group flex flex-col gap-1 rounded-md border border-border bg-muted/30 hover:border-primary/50 hover:bg-primary/5 px-2 py-1.5 text-[11px] text-muted-foreground tabular-nums transition-colors text-left w-full" title="Klik untuk input/ubah realisasi biaya">
                     <div class="flex items-center justify-between gap-2 w-full">
                         <span class="font-semibold text-foreground group-hover:text-primary truncate">${fmtRp(biayaNum)}</span>
                         <i class="ki-filled ki-notepad-edit text-[11px] shrink-0 group-hover:text-primary"></i>
@@ -118,11 +118,12 @@
                     <button type="button" onclick="editPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Ubah">
                         <i class="ki-filled ki-notepad-edit text-xs"></i>
                     </button>
-                    <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${Number(item.biaya ?? 0)})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Input Biaya">
+                    <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${biayaNum}, ${anggaranNum}, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Input Biaya">
                         <i class="ki-filled ki-wallet text-xs"></i>
                     </button>
-                    <button type="button" onclick="openDokumenPekerjaanModal(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Dokumen">
+                    <button type="button" onclick="openDokumenPekerjaanModal(${item.id}, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost relative" title="Dokumen Pendukung${Number(item.dokumen_count || 0) > 0 ? ` (${item.dokumen_count} file)` : ''}">
                         <i class="ki-filled ki-document text-xs"></i>
+                        ${Number(item.dokumen_count || 0) > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold inline-flex items-center justify-center tabular-nums leading-none">${item.dokumen_count}</span>` : ''}
                     </button>
                 </div>
             </div>

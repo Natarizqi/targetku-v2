@@ -75,7 +75,7 @@
                     <th>Batas Waktu</th>
                     <th>Realisasi Biaya</th>
                     <th>Status &amp; Validasi</th>
-                    <th class="w-[110px]">Aksi</th>
+                    <th class="w-[140px]">Aksi</th>
                 </tr>
             </x-slot:thead>
         </x-datatable-card>

@@ -31,11 +31,11 @@
 
         @if($docCount > 0)
             <button type="button"
-                    onclick="openDokumenPekerjaanModal({{ $pekerjaan->id }})"
-                    class="inline-flex items-center gap-0.5 text-muted-foreground hover:text-primary transition-colors tabular-nums"
-                    title="{{ $docCount }} dokumen pendukung — klik untuk kelola">
+                    onclick="openDokumenPekerjaanModal({{ $pekerjaan->id }}, {{ json_encode($pekerjaan->judul ?? '') }})"
+                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-muted/40 text-secondary-foreground hover:border-primary/50 hover:text-primary transition-colors tabular-nums"
+                    title="Kelola {{ $docCount }} dokumen pendukung">
                 <i class="ki-filled ki-document text-[10px]"></i>
-                <span>{{ $docCount }}</span>
+                <span>{{ $docCount }} dok</span>
             </button>
         @endif
     </div>

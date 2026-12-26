@@ -136,7 +136,7 @@ window.openDetailPekerjaanModal = async (pekerjaanId) => {
         // Quick action bindings (tutup modal detail lalu buka modal aksi tujuan)
         document.getElementById('detail_btn_biaya').onclick = () => {
             App.closeModal('modal_detail_pekerjaan');
-            window.openBiayaPekerjaanModal(d.id, Number(d.biaya || 0));
+            window.openBiayaPekerjaanModal(d.id, Number(d.biaya || 0), Number(d.anggaran || 0), d.judul || '');
         };
         document.getElementById('detail_btn_anggota').onclick = () => {
             App.closeModal('modal_detail_pekerjaan');
@@ -144,7 +144,7 @@ window.openDetailPekerjaanModal = async (pekerjaanId) => {
         };
         document.getElementById('detail_btn_dokumen').onclick = () => {
             App.closeModal('modal_detail_pekerjaan');
-            window.openDokumenPekerjaanModal(d.id);
+            window.openDokumenPekerjaanModal(d.id, d.judul || '');
         };
         document.getElementById('detail_btn_edit').onclick = () => {
             App.closeModal('modal_detail_pekerjaan');

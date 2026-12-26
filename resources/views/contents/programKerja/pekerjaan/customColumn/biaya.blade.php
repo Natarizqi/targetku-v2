@@ -6,7 +6,7 @@
 @endphp
 
 <button type="button"
-        onclick="openBiayaPekerjaanModal({{ $pekerjaan->id }}, {{ $biaya }})"
+        onclick="openBiayaPekerjaanModal({{ $pekerjaan->id }}, {{ $biaya }}, {{ $anggaran }}, {{ json_encode($pekerjaan->judul ?? '') }})"
         class="group flex flex-col gap-1 text-left w-full max-w-[195px] rounded-lg border border-border bg-muted/30 hover:border-primary/50 hover:bg-primary/5 px-2.5 py-1.5 transition-colors cursor-pointer"
         title="Klik untuk input/ubah realisasi biaya">
     <div class="flex items-center justify-between gap-2">

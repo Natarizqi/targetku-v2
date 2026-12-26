@@ -471,6 +471,7 @@ class PekerjaanController extends Controller
         $now = date('Y-m-d');
         $items = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
             ->with(['prioritas', 'leader', 'kpiPekerjaan.namaKpi', 'anggota'])
+            ->withCount('filePendukung')
             ->when($request->filled('prioritasId'), fn ($q) => $q->where('prioritas_id', $request->input('prioritasId')))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $term = trim((string) $request->input('search'));
@@ -504,6 +505,7 @@ class PekerjaanController extends Controller
                     'biaya' => $p->biaya !== null ? (float) $p->biaya : null,
                     'biaya_human' => $this->helpers->formatRupiah($p->biaya ?? 0),
                     'anggaran_human' => $this->helpers->formatRupiah($p->anggaran ?? 0),
+                    'dokumen_count' => (int) ($p->file_pendukung_count ?? 0),
                 ];
             })
             ->values();

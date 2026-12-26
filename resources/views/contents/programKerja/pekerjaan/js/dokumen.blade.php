@@ -1,6 +1,6 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('form_upload_dokumen_pekerjaan').addEventListener('submit', async (e) => {
+    document.getElementById('form_upload_dokumen_pekerjaan')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const pekId = document.getElementById('dokumen_pekerjaan_id').value;
         await App.submitAjaxForm(e.target, {
@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
             onSuccess: () => {
                 e.target.reset();
                 document.getElementById('dokumen_pekerjaan_id').value = pekId;
+                window.pekerjaanTable?.ajax.reload(null, false);
+                window.refreshKanbanBoard?.();
                 if (window.Livewire) {
                     window.Livewire.dispatch('dataPekerjaan', { pekerjaanId: pekId });
                     window.Livewire.dispatch('updateData');
@@ -18,8 +20,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-window.openDokumenPekerjaanModal = (id) => {
+window.openDokumenPekerjaanModal = (id, judul = '') => {
     document.getElementById('dokumen_pekerjaan_id').value = id;
+    const ctxEl = document.getElementById('dokumen_modal_context');
+    const judulEl = document.getElementById('dokumen_modal_judul');
+    if (ctxEl && judulEl) {
+        if (judul) {
+            judulEl.textContent = judul;
+            ctxEl.classList.remove('hidden');
+        } else {
+            ctxEl.classList.add('hidden');
+        }
+    }
     if (window.Livewire) window.Livewire.dispatch('dataPekerjaan', { pekerjaanId: id });
     App.openModal('modal_dokumen_pekerjaan');
 };
@@ -32,6 +44,8 @@ window.hapusFilePendukungPekerjaan = async (docId, pekId) => {
     });
     const data = await res.json();
     App.toast(res.ok ? 'success' : 'error', data.message || 'Status hapus dokumen');
+    window.pekerjaanTable?.ajax.reload(null, false);
+    window.refreshKanbanBoard?.();
     if (window.Livewire) {
         window.Livewire.dispatch('dataPekerjaan', { pekerjaanId: pekId });
         window.Livewire.dispatch('updateData');
