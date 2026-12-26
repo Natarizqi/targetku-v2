@@ -187,7 +187,7 @@ class ProgramKerjaData extends Model
                 return $query;
             },
             'pekerjaan as dikerjakan' => function ($query) use ($now) {
-                return $query->where('status_pekerjaan', 'on progress')
+                return $query->where('status_pekerjaan', 'doing')
                     ->whereDate('batas_waktu', '>=', $now);
             },
             'pekerjaan as selesai' => function ($query) use ($now) {
@@ -198,11 +198,11 @@ class ProgramKerjaData extends Model
                     ->whereDate('batas_waktu', '<', $now);
             },
             'pekerjaan as daftartunggu' => function ($query) use ($now) {
-                return $query->whereIn('status_pekerjaan', ['list', 'open'])
+                return $query->where('status_pekerjaan', 'todo')
                     ->whereDate('batas_waktu', '>=', $now);
             },
             'pekerjaan as ditunda' => function ($query) use ($now) {
-                return $query->where('status_pekerjaan', 'hold')
+                return $query->where('status_pekerjaan', 'pending')
                     ->whereDate('batas_waktu', '>=', $now);
             }
         ]);

@@ -16,6 +16,10 @@
         <x-stat-card label="Terlambat" :value="$programKerja->terlambat ?? 0" />
     </div>
 
+    <div class="mb-6">
+        @livewire('program-kerja.status-biaya-program-kerja', ['programKerjaId' => $prokerId])
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7">
             <x-card title="Pekerjaan Terbaru" subtitle="Daftar pekerjaan pada program kerja ini" bodyClass="p-0">

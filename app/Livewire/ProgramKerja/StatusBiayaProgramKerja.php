@@ -30,12 +30,20 @@ class StatusBiayaProgramKerja extends Component
         // Total Pekerjaan
         $data['totalPekerjaan'] = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->count();
 
-        // Persentase
+        // Persentase & Sisa
         $totalAnggaranProker = (float) ($data['biayaTotal']?->total_biaya ?? 0);
+        $realisasiNonFormat = (float) ($data['totalBiayaPekerjaan']['nonFormat'] ?? 0);
+        $alokasiNonFormat = (float) ($data['totalAnggaranPekerjaan']['nonFormat'] ?? 0);
+
+        $data['sisaAnggaran'] = $totalAnggaranProker - $realisasiNonFormat;
+        $data['persentaseAlokasi'] = $totalAnggaranProker > 0
+            ? round(($alokasiNonFormat / $totalAnggaranProker) * 100)
+            : 0;
+
         if ($totalAnggaranProker == 0) {
             $data['persentase'] = 0;
         } else {
-            $data['persentase'] = round($data['totalBiayaPekerjaan']['nonFormat'] / $totalAnggaranProker * 100);
+            $data['persentase'] = round(($realisasiNonFormat / $totalAnggaranProker) * 100);
         }
 
         if ($data['persentase'] <= 50) {
