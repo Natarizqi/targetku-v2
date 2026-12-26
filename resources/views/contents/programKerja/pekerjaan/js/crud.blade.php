@@ -99,4 +99,27 @@ window.validasiPekerjaan = async (id) => {
     window.refreshKanbanBoard?.();
     if (window.Livewire) window.Livewire.dispatch('updateData');
 };
+
+window.confirmValidasiPekerjaan = (id, isCurrentlyValidated = false, judul = '') => {
+    const d = document.createElement('div');
+    d.textContent = judul || 'pekerjaan ini';
+    const safeTitle = d.innerHTML;
+
+    if (isCurrentlyValidated) {
+        App.confirmAction({
+            title: 'Batalkan Validasi Pekerjaan?',
+            messageHtml: `<p>Batalkan validasi untuk <strong class="text-foreground">${safeTitle}</strong>?</p><p class="text-xs text-muted-foreground mt-2">Status dan detail pekerjaan akan terbuka kembali sehingga dapat diubah atau diedit.</p>`,
+            confirmText: 'Ya, Batalkan Validasi',
+            onConfirm: () => window.validasiPekerjaan(id),
+        });
+        return;
+    }
+
+    App.confirmAction({
+        title: 'Validasi Pekerjaan?',
+        messageHtml: `<p>Tandai <strong class="text-foreground">${safeTitle}</strong> sebagai <span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Tervalidasi</span>?</p><p class="text-xs text-muted-foreground mt-2">Setelah divalidasi, status &amp; detail pekerjaan akan dikunci hingga validasi dibatalkan.</p>`,
+        confirmText: 'Ya, Validasi',
+        onConfirm: () => window.validasiPekerjaan(id),
+    });
+};
 </script>

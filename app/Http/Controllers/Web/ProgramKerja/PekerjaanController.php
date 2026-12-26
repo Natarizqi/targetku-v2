@@ -339,19 +339,22 @@ class PekerjaanController extends Controller
             return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
         }
 
-        if ($pekerjaan->biaya === null || $pekerjaan->biaya === '') {
-            return $this->helpers->retunJson(400, 'Realisasi biaya belum diisi. Silakan input biaya terlebih dahulu sebelum validasi.');
-        }
-
-        if ($pekerjaan->status_pekerjaan !== 'done') {
-            return $this->helpers->retunJson(400, 'Pekerjaan belum berstatus Selesai, validasi belum dapat dilakukan.');
-        }
-
         $nextStatus = $pekerjaan->status_validasi === 'Y' ? 'N' : 'Y';
+
+        if ($nextStatus === 'Y') {
+            if ($pekerjaan->biaya === null || $pekerjaan->biaya === '') {
+                return $this->helpers->retunJson(400, 'Realisasi biaya belum diisi. Silakan input biaya terlebih dahulu sebelum validasi.');
+            }
+
+            if ($pekerjaan->status_pekerjaan !== 'done') {
+                return $this->helpers->retunJson(400, 'Pekerjaan belum berstatus Selesai, validasi belum dapat dilakukan.');
+            }
+        }
+
         $save = ProgramKerjaPekerjaan::where('id', $id)->update([
             'status_validasi' => $nextStatus,
-            'validator_id' => $userId,
-            'waktu_validasi' => date('Y-m-d H:i:s'),
+            'validator_id' => $nextStatus === 'Y' ? $userId : null,
+            'waktu_validasi' => $nextStatus === 'Y' ? date('Y-m-d H:i:s') : null,
         ]);
 
         return $save

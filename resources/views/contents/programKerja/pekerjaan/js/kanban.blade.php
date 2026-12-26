@@ -60,9 +60,12 @@
             ? `<span class="kt-badge kt-badge-xs kt-badge-light ${meta.cls} inline-flex items-center gap-1"><i class="ki-filled ki-lock text-[10px]"></i>${meta.label}</span>`
             : `<button type="button" onclick="openPekerjaanStatusMenu(this, ${item.id}, '${escapeHtml(item.status)}', ${JSON.stringify(item.judul || '').replace(/"/g, '&quot;')})" class="app-status-pill kt-badge kt-badge-xs kt-badge-light ${meta.cls}"><span>${meta.label}</span><i class="ki-filled ki-down app-status-caret"></i></button>`;
 
-        const validateBtn = (!isLocked && item.status === 'done')
-            ? `<button type="button" onclick="validasiPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5" title="Validasi pekerjaan">Validasi</button>`
-            : '';
+        const safeTitleArg = JSON.stringify(item.judul || '').replace(/"/g, '&quot;');
+        const validateBtn = isLocked
+            ? `<button type="button" onclick="confirmValidasiPekerjaan(${item.id}, true, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-ghost text-muted-foreground hover:text-destructive h-6 px-1.5 text-[11px]" title="Batalkan validasi">Batal</button>`
+            : (item.status === 'done'
+                ? `<button type="button" onclick="confirmValidasiPekerjaan(${item.id}, false, ${safeTitleArg})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5 h-6 px-2 text-[11px]" title="Validasi pekerjaan">Validasi</button>`
+                : '');
 
         card.innerHTML = `
             <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
@@ -78,9 +81,9 @@
                     <span>Pagu: ${escapeHtml(item.anggaran_human)}</span>
                 </div>
             </div>
-            <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
                 <div class="flex items-center gap-1">${statusBtn}${validateBtn}</div>
-                <div class="inline-flex items-center gap-0.5">
+                <div class="inline-flex items-center gap-0.5 shrink-0">
                     <button type="button" onclick="editPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Ubah">
                         <i class="ki-filled ki-notepad-edit text-xs"></i>
                     </button>
