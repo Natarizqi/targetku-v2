@@ -44,29 +44,37 @@ class PengaturanTampilanController extends Controller
 
     public function upload(Request $request, $parameter)
     {
-        $sistemParameter = SistemParameter::where('nama_parameter', $parameter)->first();
-
-        if ($sistemParameter->isi != '') {
-            if (Storage::exists($this->pathSetting . $sistemParameter->isi)) {
-                $hapusFileMateri = Storage::delete($this->pathSetting . $sistemParameter->isi);
-            }
+        $allowed = ['logo_sidebar', 'logo_menu_manajemen', 'logo_login_page', 'logo_aplikasi', 'favicon'];
+        if (! in_array($parameter, $allowed, true)) {
+            return $this->helpers->retunJson(404, 'Parameter tampilan tidak valid');
         }
 
-        $originalName = $request->file($sistemParameter['nama_parameter'])->getClientOriginalName();
+        $request->validate([
+            $parameter => 'required|image|mimes:png,jpg,jpeg,webp,ico,svg|max:2048',
+        ], [
+            $parameter . '.required' => 'Pilih file gambar terlebih dahulu.',
+            $parameter . '.image' => 'File harus berupa gambar yang valid.',
+            $parameter . '.max' => 'Ukuran gambar maksimal 2 MB.',
+        ]);
+
+        $sistemParameter = SistemParameter::firstOrCreate(
+            ['nama_parameter' => $parameter],
+            ['kategori_parameter' => 'tampilan', 'isi' => '']
+        );
+
+        if (! empty($sistemParameter->isi) && Storage::exists($this->pathSetting . $sistemParameter->isi)) {
+            Storage::delete($this->pathSetting . $sistemParameter->isi);
+        }
+
+        $originalName = $request->file($parameter)->getClientOriginalName();
         $filename = Str::random(15) . '-' . $originalName;
-        $path = $request->file($sistemParameter['nama_parameter'])->storeAs($this->pathSetting, $filename);
+        $request->file($parameter)->storeAs($this->pathSetting, $filename);
 
-        $saveData = SistemParameter::where('nama_parameter', $parameter)
-            ->update([
-                'isi' => $filename,
-            ]);
+        $sistemParameter->update(['isi' => $filename]);
 
-        if (Storage::exists($this->pathSetting . $filename)) {
-            $file = Storage::get($this->pathSetting . $filename);
-            $filebase64 = base64_encode($file);
-        }
-
-        $base64_image = $filebase64 ?? '';
+        $base64_image = Storage::exists($this->pathSetting . $filename)
+            ? base64_encode(Storage::get($this->pathSetting . $filename))
+            : '';
 
         return $this->helpers->retunJson(200, 'Logo / Gambar berhasil diupload', ['filename' => $filename, 'base64_image' => $base64_image]);
     }
@@ -74,18 +82,16 @@ class PengaturanTampilanController extends Controller
     public function delete($parameter)
     {
         $sistemParameter = SistemParameter::where('nama_parameter', $parameter)->first();
-
-        if ($sistemParameter->isi != '') {
-            if (Storage::exists($this->pathSetting . $sistemParameter->isi)) {
-                $hapusFileMateri = Storage::delete($this->pathSetting . $sistemParameter->isi);
-            }
+        if (! $sistemParameter) {
+            return $this->helpers->retunJson(404, 'Parameter tampilan tidak ditemukan');
         }
 
-        $saveData = SistemParameter::where('nama_parameter', $parameter)
-            ->update([
-                'isi' => '',
-            ]);
+        if (! empty($sistemParameter->isi) && Storage::exists($this->pathSetting . $sistemParameter->isi)) {
+            Storage::delete($this->pathSetting . $sistemParameter->isi);
+        }
 
-        return $this->helpers->retunJson(200, 'Gambar Berhasil di hapus');
+        $sistemParameter->update(['isi' => '']);
+
+        return $this->helpers->retunJson(200, 'Gambar berhasil dihapus');
     }
 }

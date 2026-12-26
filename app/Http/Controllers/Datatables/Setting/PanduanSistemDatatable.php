@@ -40,8 +40,9 @@ class PanduanSistemDatatable extends Controller
                 return view('contents.setting.panduanSistem.customColumn.action', \compact('panduanSistem'));
             })
             ->addColumn('detailPanduan', function ($panduanSistem) {
-                return view('contents.setting.panduanSistem.customColumn.detailPanduanSistem', \compact('panduanSistem'));
+                return view('contents.setting.panduanSistem.customColumn.detailPanduanSistem', compact('panduanSistem'));
             })
+            ->rawColumns(['deskripsi', 'detailPanduan', 'action'])
             ->toJson();
     }
 }

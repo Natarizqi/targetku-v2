@@ -2,11 +2,10 @@
 
 namespace App\Livewire\Instansi\Forum;
 
+use App\Models\Forum as ForumInstansi;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Forum as ForumInstansi;
-use App\Helpers\Helpers;
 
 class Forum extends Component
 {
@@ -14,36 +13,36 @@ class Forum extends Component
 
     public $search = null;
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
     public function render()
     {
-        $search = $this->search;
-        $forum = new ForumInstansi;
+        $search = trim((string) ($this->search ?? ''));
 
-        $dataForum = $forum
-            ->when($search, function ($query) use ($search) {
-                $query->where('judul', 'LIKE', '%' . $search . '%')
-                    ->orWhere('isi', 'LIKE', '%' . $search . '%');
-            })
+        $dataForum = ForumInstansi::query()
+            ->with('penulis')
             ->withCount('komentar')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('judul', 'LIKE', '%' . $search . '%')
+                        ->orWhere('isi', 'LIKE', '%' . $search . '%');
+                });
+            })
             ->latest()
-            ->paginate(6);
+            ->paginate(9);
 
-        $data = [
-            'forum' => $dataForum
-        ];
-
-        return view('livewire.instansi.forum.forum', $data);
+        return view('livewire.instansi.forum.forum', [
+            'forum' => $dataForum,
+        ]);
     }
 
     #[On('cariData')]
-    public function cariData($term)
+    public function cariData($term): void
     {
-        $this->updatingSearch();
         $this->search = $term;
+        $this->resetPage();
     }
 }

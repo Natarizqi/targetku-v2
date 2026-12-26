@@ -40,8 +40,9 @@ class PromosiProdukDatatable extends Controller
                 return view('contents.setting.promosiProduk.customColumn.action', \compact('promosiProduk'));
             })
             ->addColumn('detailPromosiProduk', function ($promosiProduk) {
-                return view('contents.setting.promosiProduk.customColumn.detail', \compact('promosiProduk'));
+                return view('contents.setting.promosiProduk.customColumn.detail', compact('promosiProduk'));
             })
+            ->rawColumns(['deskripsiPromosi', 'detailPromosiProduk', 'action'])
             ->toJson();
     }
 }

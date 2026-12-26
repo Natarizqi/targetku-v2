@@ -3,65 +3,27 @@
 namespace App\Http\Requests\Setting;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
-use App\Helpers\Helpers;
 
 class TermRequest extends FormRequest
 {
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->helpers = new Helpers;
-    }
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'nama_term' => 'required',
-            'isi' => 'required'
+            'nama_term' => 'required|string|max:255',
+            'isi' => 'required|string',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'nama_term.required' => 'Judul tidak boleh kosong',
-            'isi.required' => 'Isi tidak boleh kosong'
+            'nama_term.required' => 'Judul dokumen wajib dipilih.',
+            'isi.required' => 'Isi dokumen tidak boleh kosong.',
         ];
-    }
-
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
-    protected function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));
     }
 }

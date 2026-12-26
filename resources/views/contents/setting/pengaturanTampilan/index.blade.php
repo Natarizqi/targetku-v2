@@ -79,56 +79,5 @@
 @endsection
 
 @push('scripts')
-<script>
-    function uploadTampilan(param, input) {
-        if (!input.files || !input.files[0]) return;
-        const fd = new FormData();
-        fd.append(param, input.files[0]);
-
-        fetch("{{ url('setting/pengaturan-tampilan') }}/" + param + "/upload", {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': App.csrfToken(),
-                'Accept': 'application/json'
-            },
-            body: fd
-        })
-        .then(r => r.json())
-        .then(res => {
-            if (res.code === 200) {
-                const img = document.getElementById('preview_' + param);
-                const ph = document.getElementById('placeholder_' + param);
-                const btn = document.getElementById('btn_hapus_' + param);
-                if (res.response && res.response.base64_image) {
-                    img.src = 'data:image/png;base64,' + res.response.base64_image;
-                    img.classList.remove('hidden');
-                    ph.classList.add('hidden');
-                    btn.classList.remove('hidden');
-                }
-                App.toast(res.message || 'Gambar berhasil diunggah.', 'success');
-            } else {
-                App.toast(res.message || 'Gagal mengunggah gambar.', 'error');
-            }
-        })
-        .catch(() => App.toast('Terjadi kesalahan saat mengunggah.', 'error'))
-        .finally(() => { input.value = ''; });
-    }
-
-    function hapusTampilan(param) {
-        App.confirmDelete({
-            title: 'Hapus Gambar Tampilan?',
-            message: 'Gambar akan dikembalikan ke tampilan default sistem.',
-            url: "{{ url('setting/pengaturan-tampilan') }}/" + param + "/delete",
-            onSuccess: function () {
-                const img = document.getElementById('preview_' + param);
-                const ph = document.getElementById('placeholder_' + param);
-                const btn = document.getElementById('btn_hapus_' + param);
-                img.src = '';
-                img.classList.add('hidden');
-                ph.classList.remove('hidden');
-                btn.classList.add('hidden');
-            }
-        });
-    }
-</script>
+    @include('contents.setting.pengaturanTampilan.js.upload')
 @endpush

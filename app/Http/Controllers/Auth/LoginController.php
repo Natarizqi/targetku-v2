@@ -96,7 +96,7 @@ class LoginController extends Controller
 
             return redirect()->route('login')->withInput($request->except('password'))->with(
                 'error-login',
-                'Percobaan login anda sudah lebih dari ' . $this->maxAttempts . ' kali. untuk kembali login mohon tunggu selama ' . $seconds . ' detik.'
+                'Percobaan login melebihi batas (' . $this->maxAttempts . ' kali). Silakan tunggu ' . $seconds . ' detik sebelum mencoba lagi.'
             );
         }
 
@@ -118,7 +118,7 @@ class LoginController extends Controller
 
         return redirect()->route('login')->withInput($request->except('password'))->with(
             'error-login',
-            'Maaf Login Tidak Berhasil. Cek Kembali Username dan Password Anda'
+            'Username atau password tidak sesuai. Silakan periksa kembali.'
         );
     }
 

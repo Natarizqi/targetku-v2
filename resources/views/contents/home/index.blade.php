@@ -17,13 +17,19 @@
         title="Dashboard"
         subtitle="Ringkasan program kerja, progres pekerjaan, dan anggaran tahun {{ date('Y') }}">
         <x-slot:actions>
-            @if(Route::has('program-kerja.semua.index'))
+            @if(Route::has('program-kerja.rencana-terpadu.index') && auth()->user()?->canAccessRoute('program-kerja.rencana-terpadu.index'))
+                <a href="{{ route('program-kerja.rencana-terpadu.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
+                    <i class="ki-filled ki-abstract-26 text-sm"></i>
+                    Rencana Terpadu
+                </a>
+            @endif
+            @if(Route::has('program-kerja.semua.index') && auth()->user()?->canAccessRoute('program-kerja.semua.index'))
                 <a href="{{ route('program-kerja.semua.index') }}" class="kt-btn kt-btn-outline kt-btn-sm">
                     <i class="ki-filled ki-briefcase text-sm"></i>
                     Semua Program Kerja
                 </a>
             @endif
-            @if(Route::has('data-kpi.index'))
+            @if(Route::has('data-kpi.index') && auth()->user()?->canAccessRoute('data-kpi.index'))
                 <a href="{{ route('data-kpi.index') }}" class="kt-btn kt-btn-primary kt-btn-sm">
                     <i class="ki-filled ki-chart-line-up text-sm"></i>
                     Data KPI
@@ -51,10 +57,16 @@
             :meta="'Rata-rata ' . ($biayaProgramKerja['biayaRata'] ?? 'Rp 0,00')" />
 
         @if($isAdmin)
+            @php
+                $pendingVerif = (int) ($menungguVerifikasi ?? 0);
+                $instansiMeta = $pendingVerif > 0
+                    ? $pendingVerif . ' instansi menunggu verifikasi'
+                    : 'Terdaftar dan aktif di platform';
+            @endphp
             <x-stat-card
                 label="Total Instansi Aktif"
                 :value="number_format($semuaInstansi['jumlahInstansi'] ?? 0, 0, ',', '.')"
-                meta="Terdaftar dan aktif di platform" />
+                :meta="$instansiMeta" />
         @else
             <x-stat-card
                 label="Total SDM Manajemen"
@@ -254,60 +266,5 @@
 @endsection
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const chartEl = document.getElementById('dashboard_proker_chart');
-    if (!chartEl || typeof ApexCharts === 'undefined') return;
-
-    const isDark = document.documentElement.classList.contains('dark');
-    const labelColor = isDark ? '#7F8FAD' : '#6B7894';
-    const gridColor = isDark ? 'rgba(36, 49, 78, 0.7)' : 'rgba(226, 231, 240, 0.9)';
-
-    const options = {
-        chart: {
-            type: 'bar',
-            height: 250,
-            toolbar: { show: false },
-            fontFamily: 'Inter, sans-serif',
-        },
-        series: [{
-            name: 'Jumlah Program Kerja',
-            data: [{{ $berjalan }}, {{ $selesai }}, {{ $pending }}, {{ $tidakAktif }}],
-        }],
-        xaxis: {
-            categories: ['Berjalan', 'Selesai', 'Pending', 'Tidak Aktif'],
-            axisBorder: { show: false },
-            axisTicks: { show: false },
-            labels: {
-                style: { fontSize: '12px', colors: labelColor },
-            },
-        },
-        yaxis: {
-            labels: {
-                style: { fontSize: '12px', colors: labelColor },
-                formatter: (val) => Math.round(val),
-            },
-        },
-        plotOptions: {
-            bar: {
-                borderRadius: 6,
-                columnWidth: '42%',
-                distributed: true,
-            },
-        },
-        colors: isDark
-            ? ['#5E81D6', '#34D399', '#F5B818', '#64748B']
-            : ['#283860', '#15803D', '#F5B818', '#94A3B8'],
-        legend: { show: false },
-        dataLabels: { enabled: false },
-        grid: {
-            borderColor: gridColor,
-            strokeDashArray: 4,
-        },
-    };
-
-    const chart = new ApexCharts(chartEl, options);
-    chart.render();
-});
-</script>
+    @include('contents.home.js.chart')
 @endpush

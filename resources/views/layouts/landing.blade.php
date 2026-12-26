@@ -56,12 +56,18 @@
             </nav>
 
             <div class="flex items-center gap-3 shrink-0">
-                <a href="{{ route('login') }}" class="text-sm font-medium text-secondary-foreground hover:text-foreground transition-colors px-2 py-1.5">
-                    Masuk
-                </a>
-                <a href="{{ route('registrasi.form') }}" class="kt-btn kt-btn-primary kt-btn-sm">
-                    Daftar Instansi
-                </a>
+                @auth
+                    <a href="{{ route('home.index') }}" class="kt-btn kt-btn-primary kt-btn-sm">
+                        Buka Dashboard
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="text-sm font-medium text-secondary-foreground hover:text-foreground transition-colors px-2 py-1.5">
+                        Masuk
+                    </a>
+                    <a href="{{ route('registrasi.form') }}" class="kt-btn kt-btn-primary kt-btn-sm">
+                        Daftar Instansi
+                    </a>
+                @endauth
             </div>
         </div>
     </header>

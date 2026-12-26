@@ -29,19 +29,27 @@
                         TargetKu membantu instansi dan tim manajemen menyusun indikator kinerja utama, memantau progres pekerjaan per unit kerja, serta menyiapkan laporan monitoring dan evaluasi secara akurat.
                     </p>
                     <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <a href="{{ route('login') }}" class="kt-btn kt-btn-primary">
-                            Masuk ke Dashboard
-                            <i class="ki-filled ki-right text-xs"></i>
-                        </a>
-                        <a href="{{ route('registrasi.form') }}" class="kt-btn kt-btn-outline">
-                            Daftar Instansi Baru
-                        </a>
+                        @auth
+                            <a href="{{ route('home.index') }}" class="kt-btn kt-btn-primary">
+                                Buka Dashboard
+                                <i class="ki-filled ki-right text-xs"></i>
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="kt-btn kt-btn-primary">
+                                Masuk ke Dashboard
+                                <i class="ki-filled ki-right text-xs"></i>
+                            </a>
+                            <a href="{{ route('registrasi.form') }}" class="kt-btn kt-btn-outline">
+                                Daftar Instansi Baru
+                            </a>
+                        @endauth
                     </div>
                 </div>
 
                 {{-- Structured Product Preview --}}
                 <div class="lg:col-span-6">
                     <div class="kt-card overflow-hidden border border-border">
+                        <div class="h-1 w-full bg-[#F5B818]"></div>
                         <div class="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="size-2 rounded-full bg-primary"></span>

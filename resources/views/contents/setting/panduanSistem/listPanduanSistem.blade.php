@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Panduan Sistem')
+@section('title', 'Panduan Sistem')
 
 @section('content')
     <x-page-header title="Panduan Sistem"
@@ -17,12 +17,7 @@
 
     @livewire('setting.panduan-sistem-list-show', ['mode' => 'list'])
 
-    <x-modal id="modal_detail_panduan" title="Detail Panduan Sistem" size="max-w-xl">
-        @livewire('setting.detail-panduan-sistem')
-        <div class="flex justify-end pt-4 mt-4 border-t border-border">
-            <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" data-kt-modal-dismiss="true">Tutup</button>
-        </div>
-    </x-modal>
+    @include('contents.setting.panduanSistem.modals.detail')
 @endsection
 
 @push('scripts')

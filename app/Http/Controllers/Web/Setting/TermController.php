@@ -2,164 +2,100 @@
 
 namespace App\Http\Controllers\Web\Setting;
 
+use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\Setting\TermRequest;
 use App\Models\Term;
 use Illuminate\Support\Str;
-use Validator;
 
 class TermController extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
     public function __construct()
     {
-        $this->helpers = new \App\Helpers\Helpers;
+        $this->helpers = new Helpers;
     }
 
-    public function rules()
-    {
-        $rules = [
-            'nama_term' => 'required',
-            'isi' => 'required'
-        ];
-        return $rules;
-    }
-
-    public function messages()
-    {
-        $messages = [
-            'nama_term.required' => 'Judul tidak boleh kosong',
-            'isi.required' => 'Isi tidak boleh kosong'
-        ];
-        return $messages;
-    }
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $data = [
-            'judul_term' => $this->judulTerm()
-        ];
-        return view('contents.setting.term.index', $data);
+        return view('contents.setting.term.index', [
+            'judul_term' => $this->judulTerm(),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(TermRequest $request)
     {
-        $validator = Validator::make($request->all(), $this->rules(),  $this->messages());
+        $nama = $request->validated('nama_term');
+        $saved = Term::updateOrCreate(
+            ['nama_term' => $nama],
+            [
+                'nama_term' => $nama,
+                'isi' => $request->validated('isi'),
+                'slug' => Str::slug($nama),
+            ]
+        );
 
-        if ($validator->fails()) {
-            return $this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors());
-        }
-
-        $request['slug'] = Str::of($request['nama_term'])->slug('-');
-        unset($request['_token']);
-        // Save Data
-        $saveData = Term::updateOrCreate(['nama_term' => $request['nama_term']], $request->all());
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Term Of Use Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Term Of Use Gagal ditambahkan');
-
-        return $response;
+        return $saved
+            ? $this->helpers->retunJson(200, 'Dokumen syarat & kebijakan berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Dokumen syarat & kebijakan gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
-        $term = Term::where('id', $id)->first();
+        $term = Term::find($id);
 
-        $term ?
-            $response = $this->helpers->retunJson(200, 'Term Of Use ditemukan', $term) :
-            $response = $this->helpers->retunJson(404, 'Term Of Use tidak ditemukan');
-        return $response;
+        return $term
+            ? $this->helpers->retunJson(200, 'Dokumen ditemukan', $term)
+            : $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $term = Term::where('id', $id)->first();
+        $term = Term::find($id);
 
-        $term ?
-            $response = $this->helpers->retunJson(200, 'Term Of Use ditemukan', $term) :
-            $response = $this->helpers->retunJson(404, 'Term Of Use tidak ditemukan');
-
-        return $response;
+        return $term
+            ? $this->helpers->retunJson(200, 'Dokumen ditemukan', $term)
+            : $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+    public function update(TermRequest $request, $id)
     {
-        $validator = Validator::make($request->all(), $this->rules('update'),  $this->messages());
-
-        if ($validator->fails()) {
-            return $this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors());
+        $term = Term::find($id);
+        if (! $term) {
+            return $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
         }
 
+        $nama = $request->validated('nama_term');
+        $saved = $term->update([
+            'nama_term' => $nama,
+            'isi' => $request->validated('isi'),
+            'slug' => Str::slug($nama),
+        ]);
 
-        // Update Data
-
-        $saveData = Term::where('id', $id)
-            ->update([
-                'nama_term' => $request->nama_term,
-                'isi' => $request->isi,
-                'slug' => Str::of($request['nama_term'])->slug('-')
-            ]);
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Term Of Use Berhasil Diperbarui') :
-            $response = $this->helpers->retunJson(400, 'Term Of Use Gagal Diperbarui');
-
-        return $response;
+        return $saved
+            ? $this->helpers->retunJson(200, 'Dokumen syarat & kebijakan berhasil diperbarui')
+            : $this->helpers->retunJson(400, 'Dokumen syarat & kebijakan gagal diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        $term = Term::where('id', $id)->first();
-
-        if ($term) {
-            $term->destroy($id);
-            $response = $this->helpers->retunJson(200, 'Term Of Use Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Term Of Use Gagal dihapus');
+        $term = Term::find($id);
+        if (! $term) {
+            return $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
         }
 
-        return $response;
+        $term->delete();
+
+        return $this->helpers->retunJson(200, 'Dokumen syarat & kebijakan berhasil dihapus');
     }
 
-
-    public function judulTerm()
+    public function judulTerm(): array
     {
-        $judul = [
-            'Kebijakan Privasi Platform', 'Syarat dan Ketentuan Pengguna', 'Lisensi Dan Hak Akses'
+        return [
+            'Kebijakan Privasi Platform',
+            'Syarat dan Ketentuan Pengguna',
+            'Lisensi Dan Hak Akses',
         ];
-
-        return $judul;
     }
 }

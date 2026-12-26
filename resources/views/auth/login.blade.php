@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="kt-card">
-        <form action="{{ route('login') }}" method="POST" class="kt-card-content flex flex-col gap-5 p-7 sm:p-8" id="login_form">
+        <form action="{{ route('login') }}" method="POST" class="kt-card-content flex flex-col gap-5 p-7 sm:p-8" id="login_form" novalidate>
             @csrf
 
             <div class="flex flex-col gap-1">
@@ -18,18 +18,9 @@
             </div>
 
             @if(session('error-login'))
-                <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                    {{ session('error-login') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                    <ul class="list-disc ps-4 space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive flex items-start gap-2">
+                    <i class="ki-filled ki-information-2 text-base shrink-0 mt-0.5"></i>
+                    <span>{{ session('error-login') }}</span>
                 </div>
             @endif
 

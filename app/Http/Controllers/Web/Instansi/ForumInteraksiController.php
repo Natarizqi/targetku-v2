@@ -2,20 +2,16 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Requests\Instansi\ForumInteraksiRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Instansi\ForumInteraksiRequest;
 use App\Models\Forum;
 use App\Models\ForumKomentar;
-use Complex\Functions;
+use Illuminate\Support\Facades\Auth;
 
 class ForumInteraksiController extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
     public function __construct()
     {
@@ -26,72 +22,74 @@ class ForumInteraksiController extends Controller
     {
         $forum = Forum::where('id', $id)->with('penulis')->withCount('komentar')->first();
 
-        $data = [
-            'forum' => $forum
-        ];
-        return view('contents.instansi.forumInteraksi.index', $data);
+        return view('contents.instansi.forumInteraksi.index', compact('forum'));
     }
 
     public function sendKomentar(ForumInteraksiRequest $request)
     {
         $data = [
             'forum_id' => $request->forumId,
-            'user_id' => Auth::user()->id,
+            'user_id' => Auth::id(),
             'komentar' => $request->komentar,
-            'status' => 'tampil'
+            'status' => 'tampil',
         ];
 
-        if ($request->parentId) {
+        if ($request->filled('parentId')) {
             $data['parent_id'] = $request->parentId;
         }
 
         $saveData = ForumKomentar::create($data);
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Komentar Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Komentar Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Komentar berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Komentar gagal ditambahkan');
     }
-
 
     public function edit($id)
     {
-        $komentar = ForumKomentar::where('id', $id)->first();
-        $komentar ?
-            $response = $this->helpers->retunJson(200, 'Data Komentar ditemukan', $komentar) :
-            $response = $this->helpers->retunJson(404, 'Data Komentar tidak ditemukan');
-
-        return $response;
-    }
-
-
-    public function destroy($id)
-    {
-        $komentar = ForumKomentar::where('id', $id)->first();
-
-        if ($komentar) {
-            $komentar->destroy($id);
-            $response = $this->helpers->retunJson(200, 'Komentar Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Komentar Gagal dihapus');
+        $komentar = ForumKomentar::find($id);
+        if (! $komentar) {
+            return $this->helpers->retunJson(404, 'Data komentar tidak ditemukan');
         }
 
-        return $response;
+        if ($komentar->user_id !== Auth::id() && Auth::user()?->user_type !== 'App\Models\Admin') {
+            return $this->helpers->retunJson(403, 'Anda tidak memiliki akses mengubah komentar ini');
+        }
+
+        return $this->helpers->retunJson(200, 'Data komentar ditemukan', $komentar);
     }
 
     public function update(ForumInteraksiRequest $request, $id)
     {
-        $komentar = ForumKomentar::where('id', $id)->first();
+        $komentar = ForumKomentar::find($id);
+        if (! $komentar) {
+            return $this->helpers->retunJson(404, 'Data komentar tidak ditemukan');
+        }
 
-        $saveData = $komentar->update([
-            'komentar' => $request->isi
-        ]);
+        if ($komentar->user_id !== Auth::id() && Auth::user()?->user_type !== 'App\Models\Admin') {
+            return $this->helpers->retunJson(403, 'Anda tidak memiliki akses mengubah komentar ini');
+        }
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Komentar Berhasil diperbarui') :
-            $response = $this->helpers->retunJson(400, 'Komentar Gagal diperbarui');
+        $saved = $komentar->update(['komentar' => $request->isi]);
 
-        return $response;
+        return $saved
+            ? $this->helpers->retunJson(200, 'Komentar berhasil diperbarui')
+            : $this->helpers->retunJson(400, 'Komentar gagal diperbarui');
+    }
+
+    public function destroy($id)
+    {
+        $komentar = ForumKomentar::find($id);
+        if (! $komentar) {
+            return $this->helpers->retunJson(404, 'Data komentar tidak ditemukan');
+        }
+
+        if ($komentar->user_id !== Auth::id() && Auth::user()?->user_type !== 'App\Models\Admin') {
+            return $this->helpers->retunJson(403, 'Anda tidak memiliki akses menghapus komentar ini');
+        }
+
+        $komentar->delete();
+
+        return $this->helpers->retunJson(200, 'Komentar berhasil dihapus');
     }
 }

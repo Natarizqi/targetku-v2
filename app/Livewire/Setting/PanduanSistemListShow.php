@@ -2,52 +2,53 @@
 
 namespace App\Livewire\Setting;
 
+use App\Models\PanduanSistem;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-
-use App\Models\PanduanSistem;
 
 class PanduanSistemListShow extends Component
 {
     use WithPagination;
 
-
     public $search = null;
     public $mode = 'list';
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $search = $this->search;
+        $search = trim((string) ($this->search ?? ''));
         $mode = $this->mode;
+        $paginate = $mode === 'list' ? 9 : 3;
 
-        if ($mode == 'list') {
-            $paginate = 10;
-        } else {
-            $paginate = 3;
-        }
-
-        $data['panduanSistem'] = PanduanSistem::query()
-            ->when($search, function ($query) use ($search) {
-                return $query->where(function ($query) use ($search) {
-                    return $query->where('judul', 'like', '%' . $search . '%');
+        $panduanSistem = PanduanSistem::query()
+            ->with(['lampiranFile'])
+            ->withCount('lampiranFile')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('judul', 'like', '%' . $search . '%')
+                        ->orWhere('deskripsi', 'like', '%' . $search . '%');
                 });
             })
-            ->when($mode == 'homepage', function ($query) {
-                return $query->where('unggulan', 'ya');
-            })
-            ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
             ->paginate($paginate);
 
-        $data['mode'] = $this->mode;
         $this->dispatch('tampilkanDataPanduanSistem');
 
-        return view('livewire.setting.panduan-sistem-list-show', $data);
+        return view('livewire.setting.panduan-sistem-list-show', [
+            'panduanSistem' => $panduanSistem,
+            'mode' => $mode,
+        ]);
     }
 
     #[On('cariData')]
-    public function cariData($dataFilter)
+    public function cariData($dataFilter): void
     {
-        $this->search = $dataFilter['search'];
+        $this->search = $dataFilter['search'] ?? '';
+        $this->resetPage();
     }
 }

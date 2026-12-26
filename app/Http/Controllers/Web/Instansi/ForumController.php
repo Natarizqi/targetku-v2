@@ -2,31 +2,21 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use Illuminate\Http\Request;
-
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-
-use App\Http\Requests\Instansi\ForumRequest;
-
 use App\Helpers\Helpers;
-
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Instansi\ForumRequest;
 use App\Models\Forum;
+use Illuminate\Support\Facades\Auth;
 
 class ForumController extends Controller
 {
-    public $helpers;
+    public Helpers $helpers;
 
     public function __construct()
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('contents.instansi.forum.index');
@@ -37,31 +27,10 @@ class ForumController extends Controller
         return view('contents.instansi.forum.pages.semuaBahasan');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(ForumRequest $request)
     {
         $user = Auth::user();
-
-        if ($user->user_type != 'App\Models\Admin') {
-            $instansiId = $user->user->instansi_id;
-        } else {
-            $instansiId = null;
-        }
+        $instansiId = $user->user_type !== 'App\Models\Admin' ? ($user->user?->instansi_id ?? null) : null;
 
         $saveData = Forum::create([
             'judul' => $request->get('judul'),
@@ -70,117 +39,73 @@ class ForumController extends Controller
             'user_id' => $user->id,
         ]);
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Bahasan Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Bahasan Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Bahasan berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Bahasan gagal ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
-        $forum = Forum::where('id', $id)
-            ->with('penulis')
-            ->first();
+        $forum = Forum::with('penulis')->find($id);
+        if (! $forum) {
+            return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
+        }
 
-        $returnData = [
+        return $this->helpers->retunJson(200, 'Bahasan ditemukan', [
             'judul' => $forum->judul,
             'isi' => $forum->isi,
-            'penulis' => $forum->penulis->name
-        ];
-
-        $forum ?
-            $response = $this->helpers->retunJson(200, 'Bahasan ditemukan', $returnData) :
-            $response = $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
-
-        return $response;
+            'penulis' => $forum->penulis?->name ?? '-',
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $forum = Forum::where('id', $id)
-            ->first();
-
-        if (Auth::user()->user_type != 'App\Models\Admin') {
-            if ($forum->user_id != Auth::user()->id) {
-                return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
-            }
+        $forum = Forum::find($id);
+        if (! $forum) {
+            return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }
 
-        $forum ?
-            $response = $this->helpers->retunJson(200, 'Bahasan ditemukan', $forum) :
-            $response = $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
+        if (Auth::user()?->user_type !== 'App\Models\Admin' && $forum->user_id !== Auth::id()) {
+            return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
+        }
 
-        return $response;
+        return $this->helpers->retunJson(200, 'Bahasan ditemukan', $forum);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+    public function update(ForumRequest $request, $id)
     {
-
-        $forum = Forum::where('id', $id)->first();
-
-        if (Auth::user()->user_type != 'App\Models\Admin') {
-            if ($forum->user_id != Auth::user()->id) {
-                return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
-            }
+        $forum = Forum::find($id);
+        if (! $forum) {
+            return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }
 
-        $saveData = $forum->update([
+        if (Auth::user()?->user_type !== 'App\Models\Admin' && $forum->user_id !== Auth::id()) {
+            return $this->helpers->retunJson(403, 'Anda tidak memiliki akses mengubah bahasan ini');
+        }
+
+        $saved = $forum->update([
             'judul' => $request->get('judul'),
             'isi' => $request->get('isi'),
-            'user_id' => Auth::user()->id,
         ]);
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Bahasan Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Bahasan Gagal diupdate');
-
-        return $response;
+        return $saved
+            ? $this->helpers->retunJson(200, 'Bahasan berhasil diperbarui')
+            : $this->helpers->retunJson(400, 'Bahasan gagal diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        $forum = Forum::where('id', $id)->first();
-
-        if (Auth::user()->user_type != 'App\Models\Admin') {
-            if ($forum->user_id != Auth::user()->id) {
-                return $this->helpers->retunJson(404, 'Bahasan Gagal dihapus');
-            }
+        $forum = Forum::find($id);
+        if (! $forum) {
+            return $this->helpers->retunJson(404, 'Bahasan tidak ditemukan');
         }
 
-        if ($forum) {
-            $forum->destroy($id);
-
-            $response = $this->helpers->retunJson(200, 'Bahasan Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Bahasan Gagal dihapus');
+        if (Auth::user()?->user_type !== 'App\Models\Admin' && $forum->user_id !== Auth::id()) {
+            return $this->helpers->retunJson(403, 'Anda tidak memiliki akses menghapus bahasan ini');
         }
 
-        return $response;
+        $forum->delete();
+
+        return $this->helpers->retunJson(200, 'Bahasan berhasil dihapus');
     }
 }

@@ -2,84 +2,50 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class ForumInteraksiRequest extends FormRequest
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
-        if ($this->komentar) {
-            $rules = [
-                'komentar' => 'required'
-            ];
-        } else {
-            $rules = [
-                'isi' => 'required'
+        if ($this->has('komentar') || $this->routeIs('forum-interaksi.send-komentar')) {
+            return [
+                'komentar' => 'required|string',
             ];
         }
 
-
-        return $rules;
+        return [
+            'isi' => 'required|string',
+        ];
     }
 
-
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
-        if ($this->komentar) {
-            return [
-                'komentar.required' => 'Komentar tidak boleh kosong'
-            ];
-        } else {
-            return [
-                'isi.required' => 'Komentar tidak boleh kosong'
-            ];
-        }
+        return [
+            'komentar.required' => 'Komentar tidak boleh kosong.',
+            'isi.required' => 'Isi komentar tidak boleh kosong.',
+        ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));
+        throw new HttpResponseException(
+            $this->helpers->retunJson(422, 'Periksa kembali isian komentar Anda', $validator->errors())
+        );
     }
 }

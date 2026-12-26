@@ -38,8 +38,9 @@ class PesanSistemDatatable extends Controller
                  return ucwords(str_replace('_', ' ', $pesanSistem->nama_parameter));
             })
             ->addColumn('action', function ($pesanSistem) {
-                return view('contents.setting.pesanSistem.customColumn.action', \compact('pesanSistem'));
+                return view('contents.setting.pesanSistem.customColumn.action', compact('pesanSistem'));
             })
+            ->rawColumns(['action'])
             ->toJson();
     }
 }

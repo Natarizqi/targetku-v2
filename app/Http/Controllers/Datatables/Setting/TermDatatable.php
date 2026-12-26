@@ -33,8 +33,9 @@ class TermDatatable extends Controller
 
         return DataTables::of($term)
             ->addColumn('action', function ($term) {
-                return view('contents.setting.term.customColumn.action', \compact('term'));
+                return view('contents.setting.term.customColumn.action', compact('term'));
             })
+            ->rawColumns(['action'])
             ->toJson();
     }
 }
