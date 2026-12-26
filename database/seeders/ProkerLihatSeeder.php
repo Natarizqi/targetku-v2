@@ -34,12 +34,6 @@ class ProkerLihatSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
-            [
-                'name' => 'program-kerja.aktifitas.index',
-                'keterangan' => 'Halaman Aktifitas Program Kerja',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ]
         ], ['name'], ['keterangan', 'created_at', 'updated_at']);
 
         $grupPermission = GrupPermission::where('name', 'Lihat Program Kerja')->first();
@@ -77,7 +71,7 @@ class ProkerLihatSeeder extends Seeder
 
         // Permission 1
         $permission1 = Permission::where('name', 'Halaman Lihat Program Kerja')->first();
-        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Lihat Program Kerja', 'Halaman Aktifitas Program Kerja'])->get()->pluck('id');
+        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Lihat Program Kerja'])->get()->pluck('id');
         $permission1->routePermissions()->syncWithoutDetaching($routePermission1);
     }
 }

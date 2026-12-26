@@ -29,12 +29,6 @@ class ProkerAnggotaSeeder extends Seeder
 
         DB::table('route_permission')->upsert([
             [
-                'name' => 'program-kerja.anggota.index',
-                'keterangan' => 'Halaman Data Anggota Program Kerja',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ],
-            [
                 'name' => 'program-kerja-pekerjaan.anggota.show',
                 'keterangan' => 'Lihat Data Anggota Program Kerja',
                 'created_at' => Carbon::now(),
@@ -52,12 +46,6 @@ class ProkerAnggotaSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
-            [
-                'name' => 'program-kerja-pekerjaan.anggota.datatable',
-                'keterangan' => 'Datatable Data Anggota Program Kerja',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ]
         ], ['name'], ['keterangan', 'created_at', 'updated_at']);
 
         $grupPermission = GrupPermission::where('name', 'Data Anggota Program Kerja')->first();
@@ -95,7 +83,7 @@ class ProkerAnggotaSeeder extends Seeder
 
         // Permission 1
         $permission1 = Permission::where('name', 'Halaman Data Anggota Program Kerja')->first();
-        $routePermission1 = RoutePermission::whereIn('keterangan', ['Halaman Data Anggota Program Kerja', 'Datatable Data Anggota Program Kerja', 'Lihat Data Anggota Program Kerja'])->get()->pluck('id');
+        $routePermission1 = RoutePermission::whereIn('keterangan', ['Lihat Data Anggota Program Kerja'])->get()->pluck('id');
         $permission1->routePermissions()->syncWithoutDetaching($routePermission1);
 
         // Permission 2

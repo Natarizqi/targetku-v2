@@ -16,7 +16,6 @@ class DatabaseSeederProker extends Seeder
         $this->call([
             ProkerMasterJenisPekerjaanSeeder::class,
             ProkerMasterPrioritasPekerjaanSeeder::class,
-            ProkerMasterKategoriProkerSeeder::class,
             ProkerSemuaSeeder::class,
             ProkerLaporanByManajemenSeeder::class,
             ProkerLaporanByProgramKerjaSeeder::class,
@@ -25,9 +24,8 @@ class DatabaseSeederProker extends Seeder
             ProkerDokumenSeeder::class,
             ProkerPekerjaan::class,
             ProkerPengaturanSeeder::class,
-            ProkerManajemenSeeder::class,
             ProkerAnggotaSeeder::class,
-            ProkerKpiSeeder::class
+            ProkerKpiSeeder::class,
         ]);
     }
 }

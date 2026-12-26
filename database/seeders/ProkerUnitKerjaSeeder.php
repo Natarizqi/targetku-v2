@@ -29,12 +29,6 @@ class ProkerUnitKerjaSeeder extends Seeder
 
         DB::table('route_permission')->upsert([
             [
-                'name' => 'program-kerja.unit-kerja.index',
-                'keterangan' => 'Halaman Unit Kerja Program Kerja',
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ],
-            [
                 'name' => 'program-kerja.unit-kerja.datatable',
                 'keterangan' => 'Datatable Unit Kerja Program Kerja',
                 'created_at' => Carbon::now(),
@@ -103,8 +97,7 @@ class ProkerUnitKerjaSeeder extends Seeder
         // Permission 1
         $permission1 = Permission::where('name', 'Halaman Unit Kerja Program Kerja')->first();
         $routePermission1 = RoutePermission::whereIn('keterangan', [
-            'Halaman Unit Kerja Program Kerja',
-            'Datatable Unit Kerja Program Kerja'
+            'Datatable Unit Kerja Program Kerja',
         ])->get()->pluck('id');
         $permission1->routePermissions()->syncWithoutDetaching($routePermission1);
 
