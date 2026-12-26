@@ -72,28 +72,16 @@ class BiayaController extends Controller
      */
     public function store(BiayaProgramKerjaRequest $request, $programKerjaId)
     {
-        $biayaProgramKerja = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->first();
-
-        if ($biayaProgramKerja) {
-            // Update Data
-            $saveData = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)
-                ->update([
-                    'total_biaya' => $request->get('totalBiaya'),
-                    'catatan' => $request->get('catatan')
-                ]);
-        } else {
-            // Save Data
-            $saveData = ProgramKerjaBiaya::create([
-                'program_kerja_id' => $programKerjaId,
+        $saveData = DB::transaction(fn () => ProgramKerjaBiaya::updateOrCreate(
+            ['program_kerja_id' => $programKerjaId],
+            [
                 'total_biaya' => $request->get('totalBiaya'),
-                'catatan' => $request->get('catatan')
-            ]);
-        }
+                'catatan' => $request->get('catatan'),
+            ]
+        ));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Anggaran Berhasil diubah') :
-            $response = $this->helpers->retunJson(400, 'Anggaran Gagal diubah');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Anggaran Berhasil diubah')
+            : $this->helpers->retunJson(400, 'Anggaran Gagal diubah');
     }
 }

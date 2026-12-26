@@ -9,6 +9,7 @@ use App\Models\DataInstansi;
 use App\Models\MasterUnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class MasterUnitKerjaController extends Controller
 {
@@ -32,11 +33,11 @@ class MasterUnitKerjaController extends Controller
             ? Auth::user()->user->instansi_id
             : $request->get('instansiId');
 
-        $saveData = MasterUnitKerja::create([
+        $saveData = DB::transaction(fn () => MasterUnitKerja::create([
             'instansi_id' => $instansiId,
             'status' => $request->get('statusData'),
             'nama' => $request->get('namaUnitKerja'),
-        ]);
+        ]));
 
         return $saveData
             ? $this->helpers->retunJson(200, 'Unit Kerja berhasil ditambahkan')
@@ -73,11 +74,11 @@ class MasterUnitKerjaController extends Controller
             return $this->helpers->retunJson(404, 'Unit Kerja tidak ditemukan');
         }
 
-        $unitKerja->update([
+        DB::transaction(fn () => $unitKerja->update([
             'instansi_id' => $instansiId,
             'status' => $request->get('statusData'),
             'nama' => $request->get('namaUnitKerja'),
-        ]);
+        ]));
 
         return $this->helpers->retunJson(200, 'Unit Kerja berhasil diperbarui');
     }
@@ -89,7 +90,7 @@ class MasterUnitKerjaController extends Controller
             return $this->helpers->retunJson(400, 'Unit Kerja tidak ditemukan');
         }
 
-        $unitKerja->delete();
+        DB::transaction(fn () => $unitKerja->delete());
 
         return $this->helpers->retunJson(200, 'Unit Kerja berhasil dihapus');
     }

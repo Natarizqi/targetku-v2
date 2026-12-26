@@ -186,16 +186,18 @@ class EDokumenController extends Controller
             return $this->helpers->retunJson(400, 'Lampiran tidak ditemukan');
         }
 
-        $hapusLampiran = $this->eDokumen->hapusLampiran($lampiran->id, $lampiran->nama_dokumen);
-        if (($hapusLampiran['code'] ?? 200) != 200) {
-            return $this->helpers->retunJson($hapusLampiran['code'], $hapusLampiran['pesan']);
-        }
+        $docId = $lampiran->id;
+        $docName = $lampiran->nama_dokumen;
 
-        $lampiran->update([
+        DB::transaction(fn () => $lampiran->update([
             'nama_dokumen' => null,
             'type_dokumen' => null,
             'ukuran_dokumen' => null,
-        ]);
+        ]));
+
+        if ($docName) {
+            $this->eDokumen->hapusLampiran($docId, $docName);
+        }
 
         return $this->helpers->retunJson(200, 'Lampiran berhasil dihapus');
     }

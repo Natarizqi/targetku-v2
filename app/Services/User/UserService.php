@@ -14,7 +14,9 @@ class UserService
      */
     public function createUser(array $data): User
     {
-        return DB::transaction(function () use ($data) {
+        $shouldFlush = ! empty($data['role']) && is_array($data['role']);
+
+        $user = DB::transaction(function () use ($data, $shouldFlush) {
             $admin = Admin::create([
                 'username' => $data['username'],
             ]);
@@ -31,13 +33,18 @@ class UserService
                 User::where('id', $user->id)->update(['nohp' => $data['noHp']]);
             }
 
-            if (! empty($data['role']) && is_array($data['role'])) {
+            if ($shouldFlush) {
                 $user->roles()->sync($data['role']);
-                cache()->flush();
             }
 
             return $user;
         });
+
+        if ($shouldFlush) {
+            cache()->flush();
+        }
+
+        return $user;
     }
 
     /**
@@ -75,9 +82,9 @@ class UserService
      */
     public function changePassword(int $id, string $password): bool
     {
-        return User::where('id', $id)->update([
+        return DB::transaction(fn () => User::where('id', $id)->update([
             'password' => Hash::make($password),
-        ]) > 0;
+        ]) > 0);
     }
 
     /**
@@ -91,7 +98,7 @@ class UserService
             return false;
         }
 
-        $user->roles()->sync($roleIds);
+        DB::transaction(fn () => $user->roles()->sync($roleIds));
         cache()->flush();
 
         return true;

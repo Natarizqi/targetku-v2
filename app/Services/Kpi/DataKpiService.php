@@ -58,7 +58,7 @@ class DataKpiService
             $updatePayload['skor_akhir'] = $kpi->hitungSkorAkhir($data['bobotKpi'], $kpi->skor);
         }
 
-        DataKpi::where('id', $id)->update($updatePayload);
+        DB::transaction(fn () => DataKpi::where('id', $id)->update($updatePayload));
 
         return $kpi->fresh();
     }
@@ -82,7 +82,7 @@ class DataKpiService
             return ['ok' => false, 'message' => 'Data KPI gagal dihapus karena sudah ada pekerjaan di dalamnya'];
         }
 
-        $kpi->delete();
+        DB::transaction(fn () => $kpi->delete());
 
         return ['ok' => true, 'message' => 'Data KPI berhasil dihapus'];
     }
@@ -97,11 +97,11 @@ class DataKpiService
 
         $skorAkhir = $kpi->hitungSkorAkhir($kpi->bobot, $skor);
 
-        return DataKpi::where('id', $id)->update([
+        return DB::transaction(fn () => DataKpi::where('id', $id)->update([
             'realisasi' => $realisasi,
             'skor' => $skor,
             'skor_akhir' => $skorAkhir,
-        ]) > 0;
+        ]) > 0);
     }
 
     public function attachProgramKerja(int $kpiId, int $programKerjaId): bool
@@ -112,7 +112,7 @@ class DataKpiService
             return false;
         }
 
-        $kpi->programKerja()->syncWithoutDetaching($programKerjaId);
+        DB::transaction(fn () => $kpi->programKerja()->syncWithoutDetaching($programKerjaId));
 
         return true;
     }
@@ -125,7 +125,7 @@ class DataKpiService
             return false;
         }
 
-        $kpi->programKerja()->detach($programKerjaId);
+        DB::transaction(fn () => $kpi->programKerja()->detach($programKerjaId));
 
         return true;
     }

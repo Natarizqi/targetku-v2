@@ -9,6 +9,7 @@ use App\Http\Requests\ProgramKerja\MasterJenisPekerjaanRequest;
 use App\Helpers\Helpers;
 
 use App\Models\MasterJenisPekerjaan;
+use Illuminate\Support\Facades\DB;
 
 class MasterJenisPekerjaanController extends Controller
 {
@@ -42,10 +43,9 @@ class MasterJenisPekerjaanController extends Controller
      */
     public function store(MasterJenisPekerjaanRequest $request)
     {
-        // Save Data
-        $saveData = MasterJenisPekerjaan::create([
+        $saveData = DB::transaction(fn () => MasterJenisPekerjaan::create([
             'nama' => $request->get('namaJenisPekerjaan'),
-        ]);
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil ditambahkan') :
@@ -107,11 +107,9 @@ class MasterJenisPekerjaanController extends Controller
     {
         $jenisPekerjaan = MasterJenisPekerjaan::where('id', $id)->first();
 
-        // Update Data
-        $saveData = MasterJenisPekerjaan::where('id', $id)
-            ->update([
-                'nama' => $request->get('namaJenisPekerjaan'),
-            ]);
+        $saveData = DB::transaction(fn () => MasterJenisPekerjaan::where('id', $id)->update([
+            'nama' => $request->get('namaJenisPekerjaan'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil diupdate') :
@@ -135,7 +133,7 @@ class MasterJenisPekerjaanController extends Controller
                 return $this->helpers->retunJson(400, 'Data Jenis Pekerjaa gagal dihapus karena sudah digunakan untuk membuat Pekerjaan.');
             }
 
-            $jenisPekerjaan->destroy($id);
+            DB::transaction(fn () => $jenisPekerjaan->delete());
 
             $response = $this->helpers->retunJson(200, 'Jenis Pekerjaan Berhasil dihapus');
         } else {

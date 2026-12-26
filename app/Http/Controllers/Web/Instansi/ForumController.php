@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Instansi\ForumRequest;
 use App\Models\Forum;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ForumController extends Controller
 {
@@ -32,12 +33,12 @@ class ForumController extends Controller
         $user = Auth::user();
         $instansiId = $user->user_type !== 'App\Models\Admin' ? ($user->user?->instansi_id ?? null) : null;
 
-        $saveData = Forum::create([
+        $saveData = DB::transaction(fn () => Forum::create([
             'judul' => $request->get('judul'),
             'isi' => $request->get('isi'),
             'instansi_id' => $instansiId,
             'user_id' => $user->id,
-        ]);
+        ]));
 
         return $saveData
             ? $this->helpers->retunJson(200, 'Bahasan berhasil ditambahkan')
@@ -83,10 +84,10 @@ class ForumController extends Controller
             return $this->helpers->retunJson(403, 'Anda tidak memiliki akses mengubah bahasan ini');
         }
 
-        $saved = $forum->update([
+        $saved = DB::transaction(fn () => $forum->update([
             'judul' => $request->get('judul'),
             'isi' => $request->get('isi'),
-        ]);
+        ]));
 
         return $saved
             ? $this->helpers->retunJson(200, 'Bahasan berhasil diperbarui')
@@ -104,7 +105,7 @@ class ForumController extends Controller
             return $this->helpers->retunJson(403, 'Anda tidak memiliki akses menghapus bahasan ini');
         }
 
-        $forum->delete();
+        DB::transaction(fn () => $forum->delete());
 
         return $this->helpers->retunJson(200, 'Bahasan berhasil dihapus');
     }

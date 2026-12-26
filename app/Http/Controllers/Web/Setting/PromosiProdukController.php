@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Setting;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -51,20 +52,19 @@ class PromosiProdukController extends Controller
      */
     public function store(PromosiProdukRequest $request)
     {
-        // Save Data
-        $saveData = PromosiProduk::create([
-            'judul' => $request->get('judul'),
-            'deskripsi' => $request->get('deskripsi')
-        ]);
+        $saveData = DB::transaction(function () use ($request) {
+            $item = PromosiProduk::create([
+                'judul' => $request->get('judul'),
+                'deskripsi' => $request->get('deskripsi'),
+            ]);
+            $this->promosiProduk->simpanFile($item->id, $request->get('folderFile'));
 
-        // Copy Semua File Dari Directory dan Simpan Ke Database
-        $simpanFile = $this->promosiProduk->simpanFile($saveData->id, $request->get('folderFile'));
+            return $item;
+        });
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Data Promosi Produk Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Data Promosi Produk Gagal ditambahkan');
     }
 
     /**
@@ -99,51 +99,43 @@ class PromosiProdukController extends Controller
      */
     public function update(PromosiProdukRequest $request, $id)
     {
-        $data = PromosiProduk::where('id', $id)->first();
-
-        // Update Data
-        $saveData = $data->update([
-            'judul' => $request->get('judul'),
-            'deskripsi' => $request->get('deskripsi')
-        ]);
-
-        // Copy Semua File Dari Directory dan Simpan Ke Database
-        $simpanFile = $this->promosiProduk->simpanFile($id, $request->get('folderFile'));
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Data Promosi Produk Gagal diupdate');
-
-        return $response;
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $promosiProduk = PromosiProduk::where('id', $id)->first();
-
-        if ($promosiProduk) {
-            if ($promosiProduk->nama_thumbnail != null) {
-                $hapusFile = $this->promosiProduk->hapusFile($promosiProduk->id, $promosiProduk->nama_thumbnail);
-
-                if ($hapusFile['code'] != '200') {
-                    return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-                }
-            }
-
-            $promosiProduk->destroy($id);
-
-            $response = $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Data Promosi Produk Gagal dihapus');
+        $data = PromosiProduk::find($id);
+        if (! $data) {
+            return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
         }
 
-        return $response;
+        $saveData = DB::transaction(function () use ($data, $request, $id) {
+            $updated = $data->update([
+                'judul' => $request->get('judul'),
+                'deskripsi' => $request->get('deskripsi'),
+            ]);
+            $this->promosiProduk->simpanFile($id, $request->get('folderFile'));
+
+            return $updated;
+        });
+
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Data Promosi Produk Gagal diupdate');
+    }
+
+    public function destroy($id)
+    {
+        $promosiProduk = PromosiProduk::find($id);
+        if (! $promosiProduk) {
+            return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
+        }
+
+        $thumb = $promosiProduk->nama_thumbnail;
+        $recordId = $promosiProduk->id;
+
+        DB::transaction(fn () => $promosiProduk->delete());
+
+        if ($thumb !== null) {
+            $this->promosiProduk->hapusFile($recordId, $thumb);
+        }
+
+        return $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil dihapus');
     }
 
     /**
@@ -215,17 +207,18 @@ class PromosiProdukController extends Controller
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
         }
 
-        $hapusFile = $this->promosiProduk->hapusFile($promosiProduk->id, $promosiProduk->nama_thumbnail);
+        $thumb = $promosiProduk->nama_thumbnail;
+        $recordId = $promosiProduk->id;
 
-        if ($hapusFile['code'] != '200') {
-            return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-        }
-
-        $promosiProduk->update([
+        DB::transaction(fn () => $promosiProduk->update([
             'nama_thumbnail' => null,
             'type_thumbnail' => null,
             'ukuran_thumbnail' => null,
-        ]);
+        ]));
+
+        if ($thumb) {
+            $this->promosiProduk->hapusFile($recordId, $thumb);
+        }
 
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\ProgramKerja;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Requests\ProgramKerja\MasterKategoriProgramKerjaRequest;
 
@@ -53,11 +54,10 @@ class MasterKategoriProgramKerjaController extends Controller
             $instansiId = $request->get('instansiId');
         }
 
-        // Save Data
-        $saveData = MasterKategoriProgramKerja::create([
+        $saveData = DB::transaction(fn () => MasterKategoriProgramKerja::create([
             'instansi_id' => $instansiId,
             'nama' => $request->get('namaKategori'),
-        ]);
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Job Role Berhasil ditambahkan') :
@@ -128,12 +128,10 @@ class MasterKategoriProgramKerjaController extends Controller
 
         $kategoriProker = MasterKategoriProgramKerja::where('id', $id)->first();
 
-        // Update Data
-        $saveData = MasterKategoriProgramKerja::where('id', $id)
-            ->update([
-                'instansi_id' => $instansiId,
-                'nama' => $request->get('namaKategori'),
-            ]);
+        $saveData = DB::transaction(fn () => MasterKategoriProgramKerja::where('id', $id)->update([
+            'instansi_id' => $instansiId,
+            'nama' => $request->get('namaKategori'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Job Role Berhasil diupdate') :
@@ -157,7 +155,7 @@ class MasterKategoriProgramKerjaController extends Controller
                 return $this->helpers->retunJson(400, 'Data Job Role gagal dihapus karena sudah digunakan untuk membuat Program Kerja.');
             }
 
-            $kategoriProker->destroy($id);
+            DB::transaction(fn () => $kategoriProker->delete());
 
             $response = $this->helpers->retunJson(200, 'Job Role Berhasil dihapus');
         } else {

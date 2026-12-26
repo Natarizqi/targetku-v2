@@ -3,16 +3,21 @@
 namespace App\Services\User;
 
 use App\Models\Role;
+use Illuminate\Support\Facades\DB;
 
 class RoleService
 {
     public function createRole(array $data): Role
     {
-        $role = new Role;
-        $role->name = $data['namaRole'];
-        $role->ubah_data_user_lain = $data['ubahDataUserLain'];
-        $role->lihat_data_user_lain = $data['lihatDataUserLain'];
-        $role->save();
+        $role = DB::transaction(function () use ($data) {
+            $role = new Role;
+            $role->name = $data['namaRole'];
+            $role->ubah_data_user_lain = $data['ubahDataUserLain'];
+            $role->lihat_data_user_lain = $data['lihatDataUserLain'];
+            $role->save();
+
+            return $role;
+        });
 
         cache()->flush();
 
@@ -22,15 +27,16 @@ class RoleService
     public function updateRole(int $id, array $data): ?Role
     {
         $role = Role::find($id);
-
         if (! $role) {
             return null;
         }
 
-        $role->name = $data['namaRole'];
-        $role->ubah_data_user_lain = $data['ubahDataUserLain'];
-        $role->lihat_data_user_lain = $data['lihatDataUserLain'];
-        $role->save();
+        DB::transaction(function () use ($role, $data) {
+            $role->name = $data['namaRole'];
+            $role->ubah_data_user_lain = $data['ubahDataUserLain'];
+            $role->lihat_data_user_lain = $data['lihatDataUserLain'];
+            $role->save();
+        });
 
         cache()->flush();
 
@@ -40,12 +46,11 @@ class RoleService
     public function deleteRole(int $id): bool
     {
         $role = Role::find($id);
-
         if (! $role) {
             return false;
         }
 
-        $role->delete();
+        DB::transaction(fn () => $role->delete());
         cache()->flush();
 
         return true;
@@ -54,12 +59,11 @@ class RoleService
     public function syncPermissions(int $roleId, ?array $permissions): bool
     {
         $role = Role::find($roleId);
-
         if (! $role) {
             return false;
         }
 
-        $role->syncPermissions($permissions ?: []);
+        DB::transaction(fn () => $role->syncPermissions($permissions ?: []));
         cache()->flush();
 
         return true;

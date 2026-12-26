@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\User\GantiPasswordRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class GantiPasswordController extends Controller
@@ -39,9 +40,9 @@ class GantiPasswordController extends Controller
             ]);
         }
 
-        $saveData = User::where('id', $user->id)->update([
+        $saveData = DB::transaction(fn () => User::where('id', $user->id)->update([
             'password' => Hash::make((string) $request->get('password')),
-        ]);
+        ]));
 
         return $saveData
             ? $this->helpers->retunJson(200, 'Password berhasil diubah')

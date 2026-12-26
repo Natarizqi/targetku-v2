@@ -6,6 +6,7 @@ use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\RoutePermissionRequest;
 use App\Models\RoutePermission;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 class RoutePermissionController extends Controller
@@ -26,10 +27,10 @@ class RoutePermissionController extends Controller
 
     public function store(RoutePermissionRequest $request)
     {
-        $saveData = RoutePermission::create([
+        $saveData = DB::transaction(fn () => RoutePermission::create([
             'name' => $request->get('permissionRoute'),
             'keterangan' => $request->get('keterangan'),
-        ]);
+        ]));
 
         cache()->flush();
 
@@ -49,10 +50,10 @@ class RoutePermissionController extends Controller
 
     public function update(RoutePermissionRequest $request, $id)
     {
-        $saveData = RoutePermission::where('id', $id)->update([
+        $saveData = DB::transaction(fn () => RoutePermission::where('id', $id)->update([
             'name' => $request->get('permissionRoute'),
             'keterangan' => $request->get('keterangan'),
-        ]);
+        ]));
 
         cache()->flush();
 
@@ -66,7 +67,7 @@ class RoutePermissionController extends Controller
         $routePermission = RoutePermission::find($id);
 
         if ($routePermission) {
-            $routePermission->delete();
+            DB::transaction(fn () => $routePermission->delete());
             cache()->flush();
 
             return $this->helpers->retunJson(200, 'Route Permission berhasil dihapus');

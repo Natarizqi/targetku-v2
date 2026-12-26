@@ -6,6 +6,7 @@ use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Setting\TermRequest;
 use App\Models\Term;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TermController extends Controller
@@ -27,14 +28,14 @@ class TermController extends Controller
     public function store(TermRequest $request)
     {
         $nama = $request->validated('nama_term');
-        $saved = Term::updateOrCreate(
+        $saved = DB::transaction(fn () => Term::updateOrCreate(
             ['nama_term' => $nama],
             [
                 'nama_term' => $nama,
                 'isi' => $request->validated('isi'),
                 'slug' => Str::slug($nama),
             ]
-        );
+        ));
 
         return $saved
             ? $this->helpers->retunJson(200, 'Dokumen syarat & kebijakan berhasil ditambahkan')
@@ -67,11 +68,11 @@ class TermController extends Controller
         }
 
         $nama = $request->validated('nama_term');
-        $saved = $term->update([
+        $saved = DB::transaction(fn () => $term->update([
             'nama_term' => $nama,
             'isi' => $request->validated('isi'),
             'slug' => Str::slug($nama),
-        ]);
+        ]));
 
         return $saved
             ? $this->helpers->retunJson(200, 'Dokumen syarat & kebijakan berhasil diperbarui')
@@ -85,7 +86,7 @@ class TermController extends Controller
             return $this->helpers->retunJson(404, 'Dokumen tidak ditemukan');
         }
 
-        $term->delete();
+        DB::transaction(fn () => $term->delete());
 
         return $this->helpers->retunJson(200, 'Dokumen syarat & kebijakan berhasil dihapus');
     }

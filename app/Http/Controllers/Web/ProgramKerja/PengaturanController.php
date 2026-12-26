@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\ProgramKerja;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Validator;
 
 use App\Http\Requests\ProgramKerja\PengaturanProgramKerjaRequest;
@@ -91,18 +92,16 @@ class PengaturanController extends Controller
 
         $programKerja = ProgramKerjaData::where('id', $programKerjaId)->first();
 
-        // Update Data
-        $saveData = ProgramKerjaData::where('id', $programKerjaId)
-            ->update([
-                'instansi_id' => $instansiId,
-                'nama_program_kerja' => $request->get('namaProgramKerja'),
-                'deskripsi' => $request->get('deskripsi'),
-                'batas_waktu' => $request->get('batasWaktu'),
-                'status_program_kerja' => $request->get('statusProgramKerja'),
-                'status_pengerjaan' => $request->get('statusPengerjaan'),
-                'leader_id' => $request->get('leaderProgramKerja'),
-                'kategori_id' => $request->get('kategoriProker')
-            ]);
+        $saveData = DB::transaction(fn () => ProgramKerjaData::where('id', $programKerjaId)->update([
+            'instansi_id' => $instansiId,
+            'nama_program_kerja' => $request->get('namaProgramKerja'),
+            'deskripsi' => $request->get('deskripsi'),
+            'batas_waktu' => $request->get('batasWaktu'),
+            'status_program_kerja' => $request->get('statusProgramKerja'),
+            'status_pengerjaan' => $request->get('statusPengerjaan'),
+            'leader_id' => $request->get('leaderProgramKerja'),
+            'kategori_id' => $request->get('kategoriProker'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Data Program Kerja Berhasil diubah') :

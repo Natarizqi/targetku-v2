@@ -449,11 +449,11 @@ class PekerjaanController extends Controller
             }
         }
 
-        $save = ProgramKerjaPekerjaan::where('id', $id)->update([
+        $save = DB::transaction(fn () => ProgramKerjaPekerjaan::where('id', $id)->update([
             'status_validasi' => $nextStatus,
             'validator_id' => $nextStatus === 'Y' ? $userId : null,
             'waktu_validasi' => $nextStatus === 'Y' ? date('Y-m-d H:i:s') : null,
-        ]);
+        ]));
 
         return $save
             ? $this->helpers->retunJson(200, $nextStatus === 'Y' ? 'Pekerjaan berhasil divalidasi' : 'Validasi pekerjaan dibatalkan', $save)
@@ -486,7 +486,7 @@ class PekerjaanController extends Controller
             return $this->helpers->retunJson(400, 'Pekerjaan sudah divalidasi sehingga status tidak dapat diubah');
         }
 
-        $pekerjaan->update(['status_pekerjaan' => $status]);
+        DB::transaction(fn () => $pekerjaan->update(['status_pekerjaan' => $status]));
 
         return $this->helpers->retunJson(200, 'Status pekerjaan diubah menjadi ' . $allowed[$status], [
             'id' => $pekerjaan->id,
@@ -604,11 +604,9 @@ class PekerjaanController extends Controller
             return $this->helpers->retunJson(400, 'Total Biaya Pekerjaan melebihi sisa biaya Program Kerja ' . $sisaBiaya);
         }
 
-        // Update Data
-        $saveData = ProgramKerjaPekerjaan::where('id', $id)
-            ->update([
-                'biaya' => $request->get('biayaPekerjaan'),
-            ]);
+        $saveData = DB::transaction(fn () => ProgramKerjaPekerjaan::where('id', $id)->update([
+            'biaya' => $request->get('biayaPekerjaan'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Biaya Digunakan Berhasil diupdate') :

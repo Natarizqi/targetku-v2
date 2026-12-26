@@ -10,6 +10,7 @@ use App\Models\GrupPermission;
 use App\Models\Permission;
 use App\Models\RoutePermission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PermissionController extends Controller
 {
@@ -30,10 +31,10 @@ class PermissionController extends Controller
 
     public function store(PermissionRequest $request)
     {
-        $saveData = Permission::create([
+        $saveData = DB::transaction(fn () => Permission::create([
             'name' => $request->get('namaPermission'),
             'grup_permission_id' => $request->get('grupPermission'),
-        ]);
+        ]));
 
         cache()->flush();
 
@@ -53,10 +54,10 @@ class PermissionController extends Controller
 
     public function update(PermissionRequest $request, $id)
     {
-        $saveData = Permission::where('id', $id)->update([
+        $saveData = DB::transaction(fn () => Permission::where('id', $id)->update([
             'name' => $request->get('namaPermission'),
             'grup_permission_id' => $request->get('grupPermission'),
-        ]);
+        ]));
 
         cache()->flush();
 
@@ -70,7 +71,7 @@ class PermissionController extends Controller
         $permission = Permission::find($id);
 
         if ($permission) {
-            $permission->delete();
+            DB::transaction(fn () => $permission->delete());
             cache()->flush();
 
             return $this->helpers->retunJson(200, 'Permission berhasil dihapus');
@@ -87,7 +88,7 @@ class PermissionController extends Controller
             return $this->helpers->retunJson(400, 'Permission tidak ditemukan');
         }
 
-        $permission->routePermissions()->syncWithoutDetaching($request->get('routePermission'));
+        DB::transaction(fn () => $permission->routePermissions()->syncWithoutDetaching($request->get('routePermission')));
         cache()->flush();
 
         return $this->helpers->retunJson(200, 'Route Permission berhasil ditambahkan');
@@ -98,7 +99,7 @@ class PermissionController extends Controller
         $permission = Permission::find($id);
 
         if ($permission) {
-            $permission->routePermissions()->detach($routePermission);
+            DB::transaction(fn () => $permission->routePermissions()->detach($routePermission));
             cache()->flush();
 
             return $this->helpers->retunJson(200, 'Route Permission berhasil dihapus');

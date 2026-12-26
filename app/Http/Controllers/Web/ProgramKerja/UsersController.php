@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\ProgramKerja;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Validator;
 
 use App\Helpers\Helpers;
@@ -85,7 +86,7 @@ class UsersController extends Controller
             return $this->helpers->retunJson(400, 'Program Kerja tidak ditemukan');
         }
 
-        $saveData = $programKerjaData->user()->syncWithoutDetaching($request->get('usersProgramKerja'));
+        $saveData = DB::transaction(fn () => $programKerjaData->user()->syncWithoutDetaching($request->get('usersProgramKerja')));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'User Manajemen Berhasil ditambahkan') :
@@ -99,7 +100,7 @@ class UsersController extends Controller
         $programKerjaData = ProgramKerjaData::where('id', $id)->first();
 
         if ($programKerjaData) {
-            $programKerjaData->user()->detach($manajemen_id);
+            DB::transaction(fn () => $programKerjaData->user()->detach($manajemen_id));
 
             $response = $this->helpers->retunJson(200, 'User Manajemen Berhasil dihapus');
         } else {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Kpi;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Requests\Kpi\MasterAreaKinerjaUtamaRequest;
 
@@ -48,13 +49,12 @@ class MasterAreaKinerjaUtamaController extends Controller
      */
     public function store(MasterAreaKinerjaUtamaRequest $request)
     {
-        // Save Data
-        $saveData = MasterAreaKinerjaUtama::create([
+        $saveData = DB::transaction(fn () => MasterAreaKinerjaUtama::create([
             'nama' => $request->get('namaAreaKinerjaUtama'),
             'instansi_id' => $request->get('instansiId'),
             'tahun' => $request->get('tahun'),
-            'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other'
-        ]);
+            'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other',
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil ditambahkan') :
@@ -96,16 +96,17 @@ class MasterAreaKinerjaUtamaController extends Controller
      */
     public function update(MasterAreaKinerjaUtamaRequest $request, $id)
     {
-        $areaKinerjaUtama = MasterAreaKinerjaUtama::where('id', $id)->first();
+        $areaKinerjaUtama = MasterAreaKinerjaUtama::find($id);
+        if (! $areaKinerjaUtama) {
+            return $this->helpers->retunJson(404, 'Area Kinerja Utama tidak ditemukan');
+        }
 
-        // Update Data
-        $saveData = $areaKinerjaUtama
-            ->update([
-                'nama' => $request->get('namaAreaKinerjaUtama'),
-                'instansi_id' => $request->get('instansiId'),
-                'tahun' => $request->get('tahun'),
-                'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other'
-            ]);
+        $saveData = DB::transaction(fn () => $areaKinerjaUtama->update([
+            'nama' => $request->get('namaAreaKinerjaUtama'),
+            'instansi_id' => $request->get('instansiId'),
+            'tahun' => $request->get('tahun'),
+            'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other',
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil diupdate') :
@@ -122,14 +123,14 @@ class MasterAreaKinerjaUtamaController extends Controller
      */
     public function destroy($id)
     {
-        $areaKinerjaUtama = MasterAreaKinerjaUtama::where('id', $id)->with('dataKpi')->first();
+        $areaKinerjaUtama = MasterAreaKinerjaUtama::where('id', $id)->withCount('dataKpi')->first();
 
         if ($areaKinerjaUtama) {
             if ($areaKinerjaUtama->data_kpi_count != 0) {
                 return $this->helpers->retunJson(400, 'Data Area Kinerja Utama gagal dihapus karena sudah digunakan untuk membuat KPI.');
             }
 
-            $areaKinerjaUtama->destroy($id);
+            DB::transaction(fn () => $areaKinerjaUtama->delete());
 
             $response = $this->helpers->retunJson(200, 'Area Kinerja Utama Berhasil dihapus');
         } else {

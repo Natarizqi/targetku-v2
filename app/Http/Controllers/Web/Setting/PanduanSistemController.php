@@ -144,43 +144,25 @@ class PanduanSistemController extends Controller
      */
     public function destroy($id)
     {
-        $panduanSistem = PanduanSistem::where('id', $id)->with('lampiranFile')->first();
-
-        if ($panduanSistem) {
-            try {
-                DB::beginTransaction();
-
-                if ($panduanSistem->nama_thumbnail != null) {
-                    $hapusFile = $this->panduanSistem->hapusFile($panduanSistem->id, $panduanSistem->nama_thumbnail);
-
-                    if ($hapusFile['code'] != '200') {
-                        return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-                    }
-                }
-
-                if ($panduanSistem->lampiranFile->isNotEmpty()) {
-                    $hapusFile = $this->panduanSistemFile->hapusFileLampiranAll($panduanSistem->id);
-
-                    if ($hapusFile['code'] != '200') {
-                        return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-                    }
-                }
-
-                $panduanSistem->destroy($id);
-
-                DB::commit();
-            } catch (\Throwable $th) {
-                DB::rollBack();
-
-                return $this->helpers->retunJson(400, 'Data Panduan Sistem Gagal dihapus');
-            }
-
-            $response = $this->helpers->retunJson(200, 'Data Panduan Sistem Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Data Panduan Sistem Gagal dihapus');
+        $panduanSistem = PanduanSistem::with('lampiranFile')->find($id);
+        if (! $panduanSistem) {
+            return $this->helpers->retunJson(404, 'Data Panduan Sistem tidak ditemukan');
         }
 
-        return $response;
+        $recordId = $panduanSistem->id;
+        $thumb = $panduanSistem->nama_thumbnail;
+        $hasLampiran = $panduanSistem->lampiranFile->isNotEmpty();
+
+        DB::transaction(fn () => $panduanSistem->delete());
+
+        if ($thumb !== null) {
+            $this->panduanSistem->hapusFile($recordId, $thumb);
+        }
+        if ($hasLampiran) {
+            $this->panduanSistemFile->hapusFileLampiranAll($recordId);
+        }
+
+        return $this->helpers->retunJson(200, 'Data Panduan Sistem Berhasil dihapus');
     }
 
     /**
@@ -252,17 +234,18 @@ class PanduanSistemController extends Controller
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
         }
 
-        $hapusFile = $this->panduanSistem->hapusFile($panduanSistem->id, $panduanSistem->nama_thumbnail);
+        $thumb = $panduanSistem->nama_thumbnail;
+        $recordId = $panduanSistem->id;
 
-        if ($hapusFile['code'] != '200') {
-            return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-        }
-
-        $panduanSistem->update([
+        DB::transaction(fn () => $panduanSistem->update([
             'nama_thumbnail' => null,
             'type_thumbnail' => null,
             'ukuran_thumbnail' => null,
-        ]);
+        ]));
+
+        if ($thumb) {
+            $this->panduanSistem->hapusFile($recordId, $thumb);
+        }
 
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
     }

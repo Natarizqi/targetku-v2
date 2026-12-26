@@ -8,6 +8,7 @@ use App\Http\Requests\Instansi\ForumInteraksiRequest;
 use App\Models\Forum;
 use App\Models\ForumKomentar;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ForumInteraksiController extends Controller
 {
@@ -38,7 +39,7 @@ class ForumInteraksiController extends Controller
             $data['parent_id'] = $request->parentId;
         }
 
-        $saveData = ForumKomentar::create($data);
+        $saveData = DB::transaction(fn () => ForumKomentar::create($data));
 
         return $saveData
             ? $this->helpers->retunJson(200, 'Komentar berhasil ditambahkan')
@@ -70,7 +71,7 @@ class ForumInteraksiController extends Controller
             return $this->helpers->retunJson(403, 'Anda tidak memiliki akses mengubah komentar ini');
         }
 
-        $saved = $komentar->update(['komentar' => $request->isi]);
+        $saved = DB::transaction(fn () => $komentar->update(['komentar' => $request->isi]));
 
         return $saved
             ? $this->helpers->retunJson(200, 'Komentar berhasil diperbarui')
@@ -88,7 +89,7 @@ class ForumInteraksiController extends Controller
             return $this->helpers->retunJson(403, 'Anda tidak memiliki akses menghapus komentar ini');
         }
 
-        $komentar->delete();
+        DB::transaction(fn () => $komentar->delete());
 
         return $this->helpers->retunJson(200, 'Komentar berhasil dihapus');
     }

@@ -176,10 +176,10 @@ class AnggotaPekerjaanController extends Controller
      */
     public function destroy($programKerjaId, $id)
     {
-        $anggota = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $anggota = ProgramKerjaPekerjaan::find($id);
 
         if ($anggota) {
-            $anggota->destroy($id);
+            DB::transaction(fn () => $anggota->delete());
 
             $response = $this->helpers->retunJson(200, 'Pekerjaan Berhasil dihapus');
         } else {

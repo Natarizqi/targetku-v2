@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use App\Models\SistemParameter;
 use Illuminate\Support\Facades\Storage;
 use App\Helpers\Helpers;
+use Illuminate\Support\Facades\DB;
 
 class PengaturanTampilanController extends Controller
 {
@@ -57,20 +58,23 @@ class PengaturanTampilanController extends Controller
             $parameter . '.max' => 'Ukuran gambar maksimal 2 MB.',
         ]);
 
-        $sistemParameter = SistemParameter::firstOrCreate(
-            ['nama_parameter' => $parameter],
-            ['kategori_parameter' => 'tampilan', 'isi' => '']
-        );
-
-        if (! empty($sistemParameter->isi) && Storage::exists($this->pathSetting . $sistemParameter->isi)) {
-            Storage::delete($this->pathSetting . $sistemParameter->isi);
-        }
-
-        $originalName = $request->file($parameter)->getClientOriginalName();
         $filename = Str::random(15) . '-' . $originalName;
         $request->file($parameter)->storeAs($this->pathSetting, $filename);
 
-        $sistemParameter->update(['isi' => $filename]);
+        $oldFile = DB::transaction(function () use ($parameter, $filename) {
+            $sistemParameter = SistemParameter::firstOrCreate(
+                ['nama_parameter' => $parameter],
+                ['kategori_parameter' => 'tampilan', 'isi' => '']
+            );
+            $previous = $sistemParameter->isi;
+            $sistemParameter->update(['isi' => $filename]);
+
+            return $previous;
+        });
+
+        if (! empty($oldFile) && Storage::exists($this->pathSetting . $oldFile)) {
+            Storage::delete($this->pathSetting . $oldFile);
+        }
 
         $base64_image = Storage::exists($this->pathSetting . $filename)
             ? base64_encode(Storage::get($this->pathSetting . $filename))
@@ -86,11 +90,13 @@ class PengaturanTampilanController extends Controller
             return $this->helpers->retunJson(404, 'Parameter tampilan tidak ditemukan');
         }
 
-        if (! empty($sistemParameter->isi) && Storage::exists($this->pathSetting . $sistemParameter->isi)) {
-            Storage::delete($this->pathSetting . $sistemParameter->isi);
-        }
+        $oldFile = $sistemParameter->isi;
 
-        $sistemParameter->update(['isi' => '']);
+        DB::transaction(fn () => $sistemParameter->update(['isi' => '']));
+
+        if (! empty($oldFile) && Storage::exists($this->pathSetting . $oldFile)) {
+            Storage::delete($this->pathSetting . $oldFile);
+        }
 
         return $this->helpers->retunJson(200, 'Gambar berhasil dihapus');
     }

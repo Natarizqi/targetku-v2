@@ -9,6 +9,7 @@ use App\Http\Requests\User\GrupPermissionRequest;
 use App\Helpers\Helpers;
 
 use App\Models\GrupPermission;
+use Illuminate\Support\Facades\DB;
 
 class GrupPermissionController extends Controller
 {
@@ -42,16 +43,13 @@ class GrupPermissionController extends Controller
      */
     public function store(GrupPermissionRequest $request)
     {
-        // Save Data
-        $saveData = GrupPermission::create([
+        $saveData = DB::transaction(fn () => GrupPermission::create([
             'name' => $request->get('namaGrupPermission'),
-        ]);
+        ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Grup Permission Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Grup Permission Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Grup Permission Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Grup Permission Gagal ditambahkan');
     }
 
     /**
@@ -81,37 +79,24 @@ class GrupPermissionController extends Controller
      */
     public function update(GrupPermissionRequest $request, $id)
     {
-        // Update Data
-        $saveData = GrupPermission::where('id', $id)
-            ->update([
-                'name' => $request->get('namaGrupPermission'),
-            ]);
+        $saveData = DB::transaction(fn () => GrupPermission::where('id', $id)->update([
+            'name' => $request->get('namaGrupPermission'),
+        ]));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Grup Permission Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Grup Permission Gagal diupdate');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Grup Permission Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Grup Permission Gagal diupdate');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        $grupPermission = GrupPermission::where('id', $id)->first();
-
-        if ($grupPermission) {
-            $grupPermission->destroy($id);
-
-            $response = $this->helpers->retunJson(200, 'Grup Permission Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Grup Permission Gagal dihapus');
+        $grupPermission = GrupPermission::find($id);
+        if (! $grupPermission) {
+            return $this->helpers->retunJson(404, 'Grup Permission tidak ditemukan');
         }
 
-        return $response;
+        DB::transaction(fn () => $grupPermission->delete());
+
+        return $this->helpers->retunJson(200, 'Grup Permission Berhasil dihapus');
     }
 }

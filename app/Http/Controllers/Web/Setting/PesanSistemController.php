@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Setting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Validator;
 
 use App\Http\Requests\Setting\PesanSistemRequest;
@@ -47,21 +48,18 @@ class PesanSistemController extends Controller
      */
     public function store(PesanSistemRequest $request)
     {
-        // Save Data
-        $saveData = SistemParameter::updateOrCreate(
+        $saveData = DB::transaction(fn () => SistemParameter::updateOrCreate(
             ['nama_parameter' => $request['namaParameter']],
             [
                 'nama_parameter' => $request->get('namaParameter'),
                 'kategori_parameter' => $request->get('kategoriParameter'),
-                'isi' => $request->get('isi')
+                'isi' => $request->get('isi'),
             ]
-        );
+        ));
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Pesan Sistem Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Pesan Sistem Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Pesan Sistem Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Pesan Sistem Gagal ditambahkan');
     }
 
     /**
@@ -119,42 +117,32 @@ class PesanSistemController extends Controller
      */
     public function update(PesanSistemRequest $request, $id)
     {
-        $pesanSistem = SistemParameter::where('id', $id)->first();
-
-        // Update Data
-        $saveData = SistemParameter::where('id', $id)
-            ->update([
-                'nama_parameter' => $request->namaParameter,
-                'kategori_parameter' => $pesanSistem?->kategori_parameter ?? 'pesan_sistem',
-                'isi' => $request->isi
-            ]);
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Pesan Sistem Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Pesan Sistem Gagal diupdate');
-
-        return $response;
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $pesanSistem = SistemParameter::where('id', $id)->first();
-
-        if ($pesanSistem) {
-            $pesanSistem->destroy($id);
-
-            $response = $this->helpers->retunJson(200, 'Pesan Sistem Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Pesan Sistem Gagal dihapus');
+        $pesanSistem = SistemParameter::find($id);
+        if (! $pesanSistem) {
+            return $this->helpers->retunJson(404, 'Pesan Sistem tidak ditemukan');
         }
 
-        return $response;
+        $saveData = DB::transaction(fn () => $pesanSistem->update([
+            'nama_parameter' => $request->namaParameter,
+            'kategori_parameter' => $pesanSistem->kategori_parameter ?? 'pesan_sistem',
+            'isi' => $request->isi,
+        ]));
+
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Pesan Sistem Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Pesan Sistem Gagal diupdate');
+    }
+
+    public function destroy($id)
+    {
+        $pesanSistem = SistemParameter::find($id);
+        if (! $pesanSistem) {
+            return $this->helpers->retunJson(404, 'Pesan Sistem tidak ditemukan');
+        }
+
+        DB::transaction(fn () => $pesanSistem->delete());
+
+        return $this->helpers->retunJson(200, 'Pesan Sistem Berhasil dihapus');
     }
     public function listJudulPesanSistem()
     {

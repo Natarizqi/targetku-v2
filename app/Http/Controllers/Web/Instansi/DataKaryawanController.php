@@ -10,6 +10,7 @@ use App\Models\DataInstansi;
 use App\Models\MasterUnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DataKaryawanController extends Controller
 {
@@ -58,14 +59,14 @@ class DataKaryawanController extends Controller
             ? (Auth::user()->user?->instansi_id ?? Auth::user()->user_id)
             : $request->get('instansiId');
 
-        $karyawan = Anggota::create([
+        $karyawan = DB::transaction(fn () => Anggota::create([
             'instansi_id' => $instansiId,
             'nama_anggota' => trim((string) $request->get('namaAnggota')),
             'jabatan_id' => $request->filled('jabatanId') ? (int) $request->get('jabatanId') : null,
             'unit_kerja_id' => $request->filled('unitKerjaId') ? (int) $request->get('unitKerjaId') : null,
             'no_hp' => $request->get('noHp') ?: null,
             'status' => $request->get('statusData', 'Y'),
-        ]);
+        ]));
 
         return $karyawan
             ? $this->helpers->retunJson(200, 'Data Karyawan berhasil ditambahkan')
@@ -103,14 +104,14 @@ class DataKaryawanController extends Controller
             ? (Auth::user()->user?->instansi_id ?? Auth::user()->user_id)
             : $request->get('instansiId');
 
-        $karyawan->update([
+        DB::transaction(fn () => $karyawan->update([
             'instansi_id' => $instansiId,
             'nama_anggota' => trim((string) $request->get('namaAnggota')),
             'jabatan_id' => $request->filled('jabatanId') ? (int) $request->get('jabatanId') : null,
             'unit_kerja_id' => $request->filled('unitKerjaId') ? (int) $request->get('unitKerjaId') : null,
             'no_hp' => $request->get('noHp') ?: null,
             'status' => $request->get('statusData', 'Y'),
-        ]);
+        ]));
 
         return $this->helpers->retunJson(200, 'Data Karyawan berhasil diperbarui');
     }
@@ -129,7 +130,7 @@ class DataKaryawanController extends Controller
             );
         }
 
-        $karyawan->delete();
+        DB::transaction(fn () => $karyawan->delete());
 
         return $this->helpers->retunJson(200, 'Data Karyawan berhasil dihapus');
     }

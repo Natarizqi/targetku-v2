@@ -9,6 +9,7 @@ use App\Models\DataInstansi;
 use App\Models\MasterJabatan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class MasterJabatanPegawaiController extends Controller
 {
@@ -32,11 +33,11 @@ class MasterJabatanPegawaiController extends Controller
             ? Auth::user()->user->instansi_id
             : $request->get('instansiId');
 
-        $saveData = MasterJabatan::create([
+        $saveData = DB::transaction(fn () => MasterJabatan::create([
             'instansi_id' => $instansiId,
             'status' => $request->get('statusData'),
             'nama' => $request->get('namaJabatan'),
-        ]);
+        ]));
 
         return $saveData
             ? $this->helpers->retunJson(200, 'Jabatan Pegawai berhasil ditambahkan')
@@ -73,11 +74,11 @@ class MasterJabatanPegawaiController extends Controller
             return $this->helpers->retunJson(404, 'Jabatan Pegawai tidak ditemukan');
         }
 
-        $jabatan->update([
+        DB::transaction(fn () => $jabatan->update([
             'instansi_id' => $instansiId,
             'status' => $request->get('statusData'),
             'nama' => $request->get('namaJabatan'),
-        ]);
+        ]));
 
         return $this->helpers->retunJson(200, 'Jabatan Pegawai berhasil diperbarui');
     }
@@ -89,7 +90,7 @@ class MasterJabatanPegawaiController extends Controller
             return $this->helpers->retunJson(400, 'Jabatan Pegawai tidak ditemukan');
         }
 
-        $jabatan->delete();
+        DB::transaction(fn () => $jabatan->delete());
 
         return $this->helpers->retunJson(200, 'Jabatan Pegawai berhasil dihapus');
     }

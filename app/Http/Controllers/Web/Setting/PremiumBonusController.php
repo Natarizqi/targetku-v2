@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Setting;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -54,22 +55,21 @@ class PremiumBonusController extends Controller
      */
     public function store(PremiumBonusRequest $request)
     {
-        // Save Data
-        $saveData = PremiumBonus::create([
-            'judul' => $request->get('judulBonus'),
-            'deskripsi' => $request->get('deskripsiBonus'),
-            'unggulan' => $request->get('unggulanType')
-        ]);
+        $saveData = DB::transaction(function () use ($request) {
+            $item = PremiumBonus::create([
+                'judul' => $request->get('judulBonus'),
+                'deskripsi' => $request->get('deskripsiBonus'),
+                'unggulan' => $request->get('unggulanType'),
+            ]);
+            $this->premiumBonus->simpanFile($item->id, $request->get('folderFile'));
+            $this->premiumBonusFile->simpanFileLampiran($item->id, $request->get('folderLampiran'));
 
-        // Copy Semua File Dari Directory dan Simpan Ke Database
-        $simpanFile = $this->premiumBonus->simpanFile($saveData->id, $request->get('folderFile'));
-        $simpanLampiran = $this->premiumBonusFile->simpanFileLampiran($saveData->id, $request->get('folderLampiran'));
+            return $item;
+        });
 
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil ditambahkan') :
-            $response = $this->helpers->retunJson(400, 'Data Premium Bonus Gagal ditambahkan');
-
-        return $response;
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil ditambahkan')
+            : $this->helpers->retunJson(400, 'Data Premium Bonus Gagal ditambahkan');
     }
 
     /**
@@ -105,61 +105,49 @@ class PremiumBonusController extends Controller
      */
     public function update(PremiumBonusRequest $request, $id)
     {
-        $data = PremiumBonus::where('id', $id)->first();
-
-        // Update Data
-        $saveData = $data->update([
-            'judul' => $request->get('judulBonus'),
-            'deskripsi' => $request->get('deskripsiBonus'),
-            'unggulan' => $request->get('unggulanType')
-        ]);
-
-        // Copy Semua File Dari Directory dan Simpan Ke Database
-        $simpanFile = $this->premiumBonus->simpanFile($id, $request->get('folderFile'));
-        $simpanFileLampiran = $this->premiumBonusFile->simpanFileLampiran($id, $request->get('folderLampiran'));
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil diupdate') :
-            $response = $this->helpers->retunJson(400, 'Data Premium Bonus Gagal diupdate');
-
-        return $response;
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $premiumBonus = PremiumBonus::where('id', $id)->with('lampiranFile')->first();
-
-        if ($premiumBonus) {
-            if ($premiumBonus->nama_thumbnail != null) {
-                $hapusFile = $this->premiumBonus->hapusFile($premiumBonus->id, $premiumBonus->nama_thumbnail);
-
-                if ($hapusFile['code'] != '200') {
-                    return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-                }
-            }
-
-            if ($premiumBonus->lampiranFile->isNotEmpty()) {
-                $hapusFile = $this->premiumBonusFile->hapusFileLampiranAll($premiumBonus->id);
-
-                if ($hapusFile['code'] != '200') {
-                    return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-                }
-            }
-
-            $premiumBonus->destroy($id);
-
-            $response = $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Data Premium Bonus Gagal dihapus');
+        $data = PremiumBonus::find($id);
+        if (! $data) {
+            return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
         }
 
-        return $response;
+        $saveData = DB::transaction(function () use ($data, $request, $id) {
+            $updated = $data->update([
+                'judul' => $request->get('judulBonus'),
+                'deskripsi' => $request->get('deskripsiBonus'),
+                'unggulan' => $request->get('unggulanType'),
+            ]);
+            $this->premiumBonus->simpanFile($id, $request->get('folderFile'));
+            $this->premiumBonusFile->simpanFileLampiran($id, $request->get('folderLampiran'));
+
+            return $updated;
+        });
+
+        return $saveData
+            ? $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil diupdate')
+            : $this->helpers->retunJson(400, 'Data Premium Bonus Gagal diupdate');
+    }
+
+    public function destroy($id)
+    {
+        $premiumBonus = PremiumBonus::with('lampiranFile')->find($id);
+        if (! $premiumBonus) {
+            return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
+        }
+
+        $recordId = $premiumBonus->id;
+        $thumb = $premiumBonus->nama_thumbnail;
+        $hasLampiran = $premiumBonus->lampiranFile->isNotEmpty();
+
+        DB::transaction(fn () => $premiumBonus->delete());
+
+        if ($thumb !== null) {
+            $this->premiumBonus->hapusFile($recordId, $thumb);
+        }
+        if ($hasLampiran) {
+            $this->premiumBonusFile->hapusFileLampiranAll($recordId);
+        }
+
+        return $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil dihapus');
     }
 
     /**
@@ -231,17 +219,18 @@ class PremiumBonusController extends Controller
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
         }
 
-        $hapusFile = $this->premiumBonus->hapusFile($premiumBonus->id, $premiumBonus->nama_thumbnail);
+        $thumb = $premiumBonus->nama_thumbnail;
+        $recordId = $premiumBonus->id;
 
-        if ($hapusFile['code'] != '200') {
-            return $this->helpers->retunJson($hapusFile['code'], $hapusFile['pesan']);
-        }
-
-        $premiumBonus->update([
+        DB::transaction(fn () => $premiumBonus->update([
             'nama_thumbnail' => null,
             'type_thumbnail' => null,
             'ukuran_thumbnail' => null,
-        ]);
+        ]));
+
+        if ($thumb) {
+            $this->premiumBonus->hapusFile($recordId, $thumb);
+        }
 
         return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
     }

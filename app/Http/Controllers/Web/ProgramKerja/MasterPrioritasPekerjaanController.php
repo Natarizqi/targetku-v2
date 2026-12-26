@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\ProgramKerja;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Requests\ProgramKerja\MasterPrioritasPekerjaanRequest;
 
@@ -53,11 +54,10 @@ class MasterPrioritasPekerjaanController extends Controller
             $instansiId = $request->get('instansiId');
         }
 
-        // Save Data
-        $saveData = MasterPrioritasPekerjaan::create([
+        $saveData = DB::transaction(fn () => MasterPrioritasPekerjaan::create([
             'instansi_id' => $instansiId,
             'nama' => $request->get('namaPrioritasPekerjaan'),
-        ]);
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil ditambahkan') :
@@ -128,12 +128,10 @@ class MasterPrioritasPekerjaanController extends Controller
 
         $prioritasPekerjaan = MasterPrioritasPekerjaan::where('id', $id)->first();
 
-        // Update Data
-        $saveData = MasterPrioritasPekerjaan::where('id', $id)
-            ->update([
-                'instansi_id' => $instansiId,
-                'nama' => $request->get('namaPrioritasPekerjaan'),
-            ]);
+        $saveData = DB::transaction(fn () => MasterPrioritasPekerjaan::where('id', $id)->update([
+            'instansi_id' => $instansiId,
+            'nama' => $request->get('namaPrioritasPekerjaan'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil diupdate') :
@@ -157,7 +155,7 @@ class MasterPrioritasPekerjaanController extends Controller
                 return $this->helpers->retunJson(400, 'Data Prioritas gagal dihapus karena sudah digunakan untuk membuat Pekerjaan.');
             }
 
-            $prioritasPekerjaan->destroy($id);
+            DB::transaction(fn () => $prioritasPekerjaan->delete());
 
             $response = $this->helpers->retunJson(200, 'Prioritas Pekerjaan Berhasil dihapus');
         } else {

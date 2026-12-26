@@ -100,7 +100,7 @@ class ProgramKerjaService
             return ['ok' => false, 'message' => 'Program Kerja tidak ditemukan'];
         }
 
-        $proker->update(['status_pengerjaan' => $status]);
+        DB::transaction(fn () => $proker->update(['status_pengerjaan' => $status]));
 
         $labels = [
             'berjalan' => 'Berjalan',

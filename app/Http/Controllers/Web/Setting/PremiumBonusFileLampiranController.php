@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Setting;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -107,18 +108,13 @@ class PremiumBonusFileLampiranController extends Controller
 
         $lampiranPath = $this->pathLampiran . $location . '/' . $filename;
 
-        if (!(Storage::exists($lampiranPath))) {
-            return $this->helpers->retunJson(400, 'Lampiran gagal dihapus');
+        DB::transaction(fn () => $lampiran->delete());
+
+        if (Storage::exists($lampiranPath)) {
+            Storage::delete($lampiranPath);
         }
 
-        $lampiran->destroy($itemModul);
-        $hapusDokumenPendukung = Storage::delete($lampiranPath);
-
-        $hapusDokumenPendukung ?
-            $response = $this->helpers->retunJson(200, 'Lampiran berhasil dihapus') :
-            $response = $this->helpers->retunJson(400, 'Lampiran gagal dihapus');
-
-        return $response;
+        return $this->helpers->retunJson(200, 'Lampiran berhasil dihapus');
     }
 
     /**

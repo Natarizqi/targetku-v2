@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Kpi;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Requests\Kpi\MasterNamaKpiRequest;
 
@@ -57,11 +58,10 @@ class MasterNamaKpiController extends Controller
             return abort(404);
         }
 
-        // Save Data
-        $saveData = MasterNamaKpi::create([
+        $saveData = DB::transaction(fn () => MasterNamaKpi::create([
             'area_kinerja_utama_id' => $areaKinerjaUtama,
-            'nama' => $request->get('namaKpi')
-        ]);
+            'nama' => $request->get('namaKpi'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Data Nama KPI Berhasil ditambahkan') :
@@ -113,15 +113,15 @@ class MasterNamaKpiController extends Controller
             return abort(404);
         }
 
-        // Data Nama KPI
-        $namaKpi = MasterNamaKpi::where('id', $id)->first();
+        $namaKpi = MasterNamaKpi::find($id);
+        if (! $namaKpi) {
+            return $this->helpers->retunJson(404, 'Data Nama KPI tidak ditemukan');
+        }
 
-        // Update Data
-        $saveData = $namaKpi
-            ->update([
-                'area_kinerja_utama_id' => $areaKinerjaUtama,
-                'nama' => $request->get('namaKpi')
-            ]);
+        $saveData = DB::transaction(fn () => $namaKpi->update([
+            'area_kinerja_utama_id' => $areaKinerjaUtama,
+            'nama' => $request->get('namaKpi'),
+        ]));
 
         $saveData ?
             $response = $this->helpers->retunJson(200, 'Data Nama KPI Berhasil diupdate') :
@@ -153,7 +153,7 @@ class MasterNamaKpiController extends Controller
                 return $this->helpers->retunJson(400, 'Data Nama KPI gagal dihapus karena sudah digunakan untuk membuat KPI.');
             }
 
-            $namaKpi->destroy($id);
+            DB::transaction(fn () => $namaKpi->delete());
 
             $response = $this->helpers->retunJson(200, 'Data Nama KPI Berhasil dihapus');
         } else {
