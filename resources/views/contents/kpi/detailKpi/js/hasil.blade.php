@@ -1,6 +1,7 @@
 <script>
 (() => {
     const KPI_TARGET = {{ (float) ($kpi->target ?? 0) }};
+    const KPI_BOBOT = {{ (float) ($kpi->bobot ?? 0) }};
     const KPI_PEMBANDING = '{{ $kpi->pembanding_kpi ?? '>=' }}';
 
     const computeSuggestedSkor = (realisasi) => {
@@ -21,6 +22,19 @@
         const skorInput = document.getElementById('skorKpi');
         const btnApply = document.getElementById('btn_apply_suggested_skor');
         const suggestedValEl = document.getElementById('suggested_skor_val');
+        const previewSkorAkhirEl = document.getElementById('preview_skor_akhir');
+
+        const updatePreviewSkorAkhir = () => {
+            if (!previewSkorAkhirEl || !skorInput) return;
+            const raw = skorInput.value.trim();
+            const skor = Number(raw);
+            if (raw === '' || !Number.isFinite(skor)) {
+                previewSkorAkhirEl.textContent = '—';
+                return;
+            }
+            const skorAkhir = ((skor * KPI_BOBOT) / 100).toFixed(1).replace('.', ',');
+            previewSkorAkhirEl.textContent = `${skorAkhir} / ${KPI_BOBOT}`;
+        };
 
         const updateSuggestion = () => {
             if (!realisasiInput || !btnApply || !suggestedValEl) return;
@@ -39,9 +53,11 @@
             if (skorInput && skorInput.value.trim() === '') {
                 skorInput.value = String(suggested);
             }
+            updatePreviewSkorAkhir();
         };
 
         realisasiInput?.addEventListener('input', updateSuggestion);
+        skorInput?.addEventListener('input', updatePreviewSkorAkhir);
         btnApply?.addEventListener('click', () => {
             if (skorInput && suggestedValEl) {
                 skorInput.value = suggestedValEl.textContent;
@@ -71,6 +87,7 @@
             document.getElementById('realisasiKpi').value = data.response.realisasiKpi ?? '';
             document.getElementById('skorKpi').value = data.response.skorKpi ?? '';
             document.getElementById('realisasiKpi').dispatchEvent(new Event('input'));
+            document.getElementById('skorKpi').dispatchEvent(new Event('input'));
         }
         App.openModal('modal_hasil_kpi');
     };

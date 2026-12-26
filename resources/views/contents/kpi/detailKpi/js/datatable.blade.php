@@ -9,7 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         columns: [
             { data: 'namaProgramKerja', name: 'nama_program_kerja' },
-            { data: 'leaderProgramKerja', name: 'leaderProgramKerja', orderable: false, searchable: false },
+            { data: 'periode', name: 'mulai_program_kerja', searchable: false },
+            { data: 'progress', name: 'progress', orderable: false, searchable: false },
+            { data: 'biaya', name: 'biaya', orderable: false, searchable: false },
             { data: 'action', name: 'action', orderable: false, searchable: false },
         ],
     });

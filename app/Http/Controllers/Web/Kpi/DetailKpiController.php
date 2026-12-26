@@ -21,7 +21,7 @@ class DetailKpiController extends Controller
 
     public function index($kpiId)
     {
-        $kpi = DataKpi::with(['areaKinerjaUtama', 'namaKpi'])->find($kpiId);
+        $kpi = DataKpi::with(['areaKinerjaUtama', 'namaKpi', 'instansi'])->find($kpiId);
         $data['kpi'] = $kpi;
         $data['availableProgramKerja'] = ProgramKerjaData::query()
             ->when($kpi?->instansi_id, fn ($q) => $q->where('instansi_id', $kpi->instansi_id))
