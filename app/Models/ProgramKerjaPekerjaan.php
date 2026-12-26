@@ -95,11 +95,10 @@ class ProgramKerjaPekerjaan extends Model
     public function getStatusPekerjaanHumanAttribute()
     {
         return match ($this->status_pekerjaan) {
-            'list' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary">Daftar Tunggu</span>',
-            'open' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-mono">Pekerjaan Bisa Dimulai</span>',
-            'on progress' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Sedang Dikerjakan</span>',
+            'todo' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary">Daftar Tunggu</span>',
+            'doing' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Sedang Dikerjakan</span>',
             'done' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Selesai</span>',
-            'hold' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-warning">Ditunda</span>',
+            'pending' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-warning">Ditunda</span>',
             default => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary">Daftar Tunggu</span>',
         };
     }

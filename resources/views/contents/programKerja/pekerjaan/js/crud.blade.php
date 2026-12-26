@@ -33,7 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
             method: id ? 'PUT' : 'POST',
             tableSelector: '#table_pekerjaan',
             modalId: 'modal_pekerjaan',
-            onSuccess: () => { if (window.Livewire) window.Livewire.dispatch('updateData'); },
+            onSuccess: () => {
+                window.refreshKanbanBoard?.();
+                if (window.Livewire) window.Livewire.dispatch('updateData');
+            },
         });
     });
 
@@ -44,20 +47,23 @@ document.addEventListener('DOMContentLoaded', () => {
             method: 'POST',
             tableSelector: '#table_pekerjaan',
             modalId: 'modal_import_pekerjaan',
-            onSuccess: () => { if (window.Livewire) window.Livewire.dispatch('updateData'); },
+            onSuccess: () => {
+                window.refreshKanbanBoard?.();
+                if (window.Livewire) window.Livewire.dispatch('updateData');
+            },
         });
     });
 });
 
-window.openPekerjaanModal = async () => {
+window.openPekerjaanModal = async (defaultStatus = 'todo') => {
     const f = document.getElementById('form_pekerjaan');
     f.reset();
     App.clearFormErrors(f);
     document.getElementById('pekerjaan_id').value = '';
-    App.setSelectValue?.('#kpiPekerjaan', '');
-    App.setSelectValue?.('#pekerjaan_status', 'list');
     document.querySelector('#modal_pekerjaan [data-modal-title]').textContent = 'Tambah Pekerjaan';
     await loadPekerjaanLeader('');
+    App.setSelectValue?.('#kpiPekerjaan', '');
+    App.setSelectValue?.('#pekerjaan_status', defaultStatus || 'todo');
     App.openModal('modal_pekerjaan');
 };
 
@@ -75,20 +81,22 @@ window.editPekerjaan = async (id) => {
     App.setSelectValue?.('#prioritasPekerjaan', p.prioritasId || '');
     document.getElementById('pekerjaan_batasWaktu').value = (p.batasWaktu || '').slice(0, 10);
     document.getElementById('anggaranBiayaPekerjaan').value = p.anggaran ?? 0;
-    App.setSelectValue?.('#pekerjaan_status', p.statusPekerjaan || 'list');
+    App.setSelectValue?.('#pekerjaan_status', p.statusPekerjaan || 'todo');
     document.getElementById('pekerjaan_catatan').value = p.catatan || '';
     document.querySelector('#modal_pekerjaan [data-modal-title]').textContent = 'Ubah Pekerjaan';
     App.openModal('modal_pekerjaan');
 };
 
-window.validasiPekerjaan = async (id, status) => {
+window.validasiPekerjaan = async (id) => {
     const res = await fetch('{{ route('program-kerja.pekerjaan.validasi', $programKerja->id) }}', {
         method: 'POST',
-        headers: { 'X-CSRF-TOKEN': App.csrfToken(), 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ pekerjaanId: id, statusValidasi: status }),
+        headers: { 'X-CSRF-TOKEN': App.csrfToken(), 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ id }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     App.toast(res.ok ? 'success' : 'error', data.message || 'Status validasi diperbarui');
     window.pekerjaanTable?.ajax.reload(null, false);
+    window.refreshKanbanBoard?.();
+    if (window.Livewire) window.Livewire.dispatch('updateData');
 };
 </script>

@@ -48,11 +48,10 @@
         <div class="flex flex-col gap-1.5">
             <label class="kt-form-label text-sm" for="pekerjaan_status">Status Pekerjaan</label>
             <select id="pekerjaan_status" name="statusPekerjaan" class="kt-select" required>
-                <option value="list">Daftar Tunggu</option>
-                <option value="open">Pekerjaan Bisa Dimulai</option>
-                <option value="on progress">Sedang Dikerjakan</option>
+                <option value="todo">Daftar Tunggu</option>
+                <option value="doing">Sedang Dikerjakan</option>
                 <option value="done">Selesai</option>
-                <option value="hold">Ditunda</option>
+                <option value="pending">Ditunda</option>
             </select>
         </div>
 

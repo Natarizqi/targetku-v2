@@ -1,0 +1,209 @@
+<script>
+(() => {
+    const VIEW_STORAGE_KEY = 'targetku_pekerjaan_view';
+    const STATUS_META = {
+        todo: { label: 'Daftar Tunggu', cls: 'kt-badge-secondary' },
+        doing: { label: 'Sedang Dikerjakan', cls: 'kt-badge-primary' },
+        done: { label: 'Selesai', cls: 'kt-badge-success' },
+        pending: { label: 'Ditunda', cls: 'kt-badge-warning' },
+    };
+
+    let currentView = 'table';
+    let draggedId = null;
+    let draggedFromStatus = null;
+
+    const escapeHtml = (str) => {
+        const d = document.createElement('div');
+        d.textContent = str ?? '';
+        return d.innerHTML;
+    };
+
+    const renderKanbanCard = (item) => {
+        const isLocked = item.status_validasi === 'Y';
+        const meta = STATUS_META[item.status] || STATUS_META.todo;
+        const card = document.createElement('div');
+        card.className = 'kanban-card rounded-lg border border-border bg-card p-3 flex flex-col gap-2.5 shadow-2xs hover:border-primary/40';
+        card.dataset.cardId = item.id;
+        card.dataset.cardStatus = item.status;
+        if (!isLocked) {
+            card.setAttribute('draggable', 'true');
+            card.addEventListener('dragstart', (e) => {
+                draggedId = item.id;
+                draggedFromStatus = item.status;
+                card.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(item.id));
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('is-dragging');
+                draggedId = null;
+                draggedFromStatus = null;
+                document.querySelectorAll('.kanban-column.is-drag-over').forEach((c) => c.classList.remove('is-drag-over'));
+            });
+        }
+
+        const badges = [];
+        if (item.prioritas && item.prioritas !== '-') {
+            badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-secondary">${escapeHtml(item.prioritas)}</span>`);
+        }
+        if (item.is_late) {
+            badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-destructive">Terlambat</span>`);
+        }
+        if (isLocked) {
+            badges.push(`<span class="kt-badge kt-badge-xs kt-badge-light kt-badge-success inline-flex items-center gap-1"><i class="ki-filled ki-check-circle text-[10px]"></i>Tervalidasi</span>`);
+        }
+
+        const statusBtn = isLocked
+            ? `<span class="kt-badge kt-badge-xs kt-badge-light ${meta.cls} inline-flex items-center gap-1"><i class="ki-filled ki-lock text-[10px]"></i>${meta.label}</span>`
+            : `<button type="button" onclick="openPekerjaanStatusMenu(this, ${item.id}, '${escapeHtml(item.status)}')" class="app-status-pill kt-badge kt-badge-xs kt-badge-light ${meta.cls}"><span>${meta.label}</span><i class="ki-filled ki-down app-status-caret"></i></button>`;
+
+        const validateBtn = (!isLocked && item.status === 'done')
+            ? `<button type="button" onclick="validasiPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5" title="Validasi pekerjaan">Validasi</button>`
+            : '';
+
+        card.innerHTML = `
+            <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
+            <div class="text-sm font-medium text-foreground leading-snug">${escapeHtml(item.judul)}</div>
+            ${item.kpi ? `<div class="text-[11px] text-primary/90 truncate" title="${escapeHtml(item.kpi)}"><i class="ki-filled ki-chart-line-up text-[10px] me-1"></i>${escapeHtml(item.kpi)}</div>` : ''}
+            <div class="flex flex-col gap-1 text-xs text-secondary-foreground pt-1 border-t border-border/60">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="truncate"><i class="ki-filled ki-user text-[11px] me-1 text-muted-foreground"></i>${escapeHtml(item.leader)}</span>
+                    <span class="shrink-0 tabular-nums ${item.is_late ? 'text-destructive font-medium' : 'text-muted-foreground'}">${escapeHtml(item.batas_waktu)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground tabular-nums">
+                    <span>Realisasi: <strong class="text-foreground">${escapeHtml(item.biaya_human)}</strong></span>
+                    <span>Pagu: ${escapeHtml(item.anggaran_human)}</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
+                <div class="flex items-center gap-1">${statusBtn}${validateBtn}</div>
+                <div class="inline-flex items-center gap-0.5">
+                    <button type="button" onclick="editPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Ubah">
+                        <i class="ki-filled ki-notepad-edit text-xs"></i>
+                    </button>
+                    <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${Number(item.biaya ?? 0)})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Input Biaya">
+                        <i class="ki-filled ki-wallet text-xs"></i>
+                    </button>
+                    <button type="button" onclick="openDokumenPekerjaanModal(${item.id})" class="kt-btn kt-btn-xs kt-btn-icon kt-btn-ghost" title="Dokumen">
+                        <i class="ki-filled ki-document text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+
+        return card;
+    };
+
+    window.refreshKanbanBoard = async () => {
+        const search = document.getElementById('kanban_search_input')?.value || '';
+        const prioritasId = document.getElementById('kanban_filter_prioritas')?.value || '';
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (prioritasId) params.set('prioritasId', prioritasId);
+
+        try {
+            const res = await fetch(`{{ route('program-kerja.pekerjaan.kanban-data', $programKerja->id) }}?${params.toString()}`, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const payload = await res.json();
+            const items = Array.isArray(payload.response) ? payload.response : [];
+
+            const grouped = { todo: [], doing: [], done: [], pending: [] };
+            items.forEach((item) => {
+                const key = grouped[item.status] ? item.status : 'todo';
+                grouped[key].push(item);
+            });
+
+            Object.entries(grouped).forEach(([colKey, colItems]) => {
+                const listEl = document.querySelector(`[data-kanban-list="${colKey}"]`);
+                const countEl = document.querySelector(`[data-kanban-count="${colKey}"]`);
+                if (countEl) countEl.textContent = String(colItems.length);
+                if (!listEl) return;
+
+                listEl.innerHTML = '';
+                if (colItems.length === 0) {
+                    listEl.innerHTML = '<div class="text-center py-8 text-xs text-muted-foreground border border-dashed border-border/80 rounded-lg">Belum ada pekerjaan</div>';
+                    return;
+                }
+                colItems.forEach((item) => listEl.appendChild(renderKanbanCard(item)));
+            });
+        } catch {
+            App.toast('error', 'Gagal memuat papan Kanban pekerjaan');
+        }
+    };
+
+    const setPekerjaanView = (mode) => {
+        currentView = mode === 'kanban' ? 'kanban' : 'table';
+        localStorage.setItem(VIEW_STORAGE_KEY, currentView);
+
+        const tableWrap = document.getElementById('pekerjaan_table_view');
+        const kanbanWrap = document.getElementById('pekerjaan_kanban_view');
+        const btnTable = document.getElementById('btn_view_table');
+        const btnKanban = document.getElementById('btn_view_kanban');
+
+        tableWrap?.classList.toggle('hidden', currentView !== 'table');
+        kanbanWrap?.classList.toggle('hidden', currentView !== 'kanban');
+        kanbanWrap?.classList.toggle('flex', currentView === 'kanban');
+
+        if (btnTable && btnKanban) {
+            const activeCls = ['bg-card', 'text-foreground', 'shadow-xs'];
+            const inactiveCls = ['text-secondary-foreground', 'hover:text-foreground'];
+
+            [btnTable, btnKanban].forEach((btn) => {
+                const isActive = btn.dataset.pekerjaanView === currentView;
+                activeCls.forEach((c) => btn.classList.toggle(c, isActive));
+                inactiveCls.forEach((c) => btn.classList.toggle(c, !isActive));
+            });
+        }
+
+        if (currentView === 'kanban') {
+            window.refreshKanbanBoard();
+        } else {
+            window.pekerjaanTable?.columns.adjust();
+        }
+    };
+
+    window.setPekerjaanView = setPekerjaanView;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-pekerjaan-view]').forEach((btn) => {
+            btn.addEventListener('click', () => setPekerjaanView(btn.dataset.pekerjaanView));
+        });
+
+        let searchTimer = null;
+        document.getElementById('kanban_search_input')?.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => window.refreshKanbanBoard(), 250);
+        });
+        document.getElementById('kanban_filter_prioritas')?.addEventListener('change', () => window.refreshKanbanBoard());
+
+        // Drag & Drop handlers on each Kanban column
+        document.querySelectorAll('[data-kanban-col]').forEach((colEl) => {
+            colEl.addEventListener('dragover', (e) => {
+                if (!draggedId) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                colEl.classList.add('is-drag-over');
+            });
+            colEl.addEventListener('dragleave', (e) => {
+                if (!colEl.contains(e.relatedTarget)) {
+                    colEl.classList.remove('is-drag-over');
+                }
+            });
+            colEl.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                colEl.classList.remove('is-drag-over');
+                const targetStatus = colEl.dataset.kanbanCol;
+                const cardId = draggedId || Number(e.dataTransfer.getData('text/plain'));
+                if (!cardId || !targetStatus || targetStatus === draggedFromStatus) return;
+                await window.updatePekerjaanStatusInline(cardId, targetStatus);
+            });
+        });
+
+        const saved = localStorage.getItem(VIEW_STORAGE_KEY);
+        if (saved === 'kanban') {
+            setPekerjaanView('kanban');
+        }
+    });
+})();
+</script>

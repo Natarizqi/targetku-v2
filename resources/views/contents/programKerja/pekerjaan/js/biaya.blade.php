@@ -8,7 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
             method: 'PUT',
             tableSelector: '#table_pekerjaan',
             modalId: 'modal_biaya_pekerjaan',
-            onSuccess: () => { if (window.Livewire) window.Livewire.dispatch('updateData'); },
+            onSuccess: () => {
+                window.refreshKanbanBoard?.();
+                if (window.Livewire) window.Livewire.dispatch('updateData');
+            },
         });
     });
 });

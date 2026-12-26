@@ -64,6 +64,7 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
         Route::post('store', [SemuaProgramKerjaController::class, 'store'])->name('program-kerja.semua.store');
         Route::get('{id}/edit', [SemuaProgramKerjaController::class, 'edit'])->name('program-kerja.semua.edit');
         Route::put('{id}/update', [SemuaProgramKerjaController::class, 'update'])->name('program-kerja.semua.update');
+        Route::patch('{id}/status', [SemuaProgramKerjaController::class, 'updateStatus'])->name('program-kerja.semua.update-status');
         Route::delete('{id}/destroy', [SemuaProgramKerjaController::class, 'destroy'])->name('program-kerja.semua.destroy');
 
         Route::post('pilihanLeader', [SemuaProgramKerjaController::class, 'pilihanLeader'])->name('program-kerja.semua.pilihan-leader');
@@ -121,9 +122,11 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
             Route::get('export-pdf', [PekerjaanController::class, 'exportPdf'])->name('program-kerja.pekerjaan.export-pdf');
 
             Route::get('/', [PekerjaanController::class, 'index'])->name('program-kerja.pekerjaan.index');
+            Route::get('kanban-data', [PekerjaanController::class, 'kanbanData'])->name('program-kerja.pekerjaan.kanban-data');
             Route::post('store', [PekerjaanController::class, 'store'])->name('program-kerja.pekerjaan.store');
             Route::get('{id}/edit', [PekerjaanController::class, 'edit'])->name('program-kerja.pekerjaan.edit');
             Route::put('{id}/update', [PekerjaanController::class, 'update'])->name('program-kerja.pekerjaan.update');
+            Route::patch('{id}/status', [PekerjaanController::class, 'updateStatus'])->name('program-kerja.pekerjaan.update-status');
             Route::delete('{id}/destroy', [PekerjaanController::class, 'destroy'])->name('program-kerja.pekerjaan.destroy');
             Route::post('pilih-leader', [PekerjaanController::class, 'pilihLeader'])->name('program-kerja.pekerjaan.pilih-leader');
             Route::post('validasi', [PekerjaanController::class, 'validasi'])->name('program-kerja.pekerjaan.validasi');

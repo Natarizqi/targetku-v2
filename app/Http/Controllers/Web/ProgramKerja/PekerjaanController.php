@@ -329,31 +329,111 @@ class PekerjaanController extends Controller
 
     public function validasi(Request $request, $programKerjaId)
     {
-        // Jika Login Sebagai Super Admin
         $userId = Auth::user()->user_id ?? 1;
-        $id = $request->id;
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $id = $request->input('id') ?? $request->input('pekerjaanId');
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $id)
+            ->first();
 
-        if ($pekerjaan->biaya == '') {
-            return $this->helpers->retunJson(400, 'Biaya Digunakan Belum di Perbarui, Validasi Tidak Dapat di Lakukan');
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
         }
 
-        if ($pekerjaan->status_pekerjaan == 'done') {
-            $save = ProgramKerjaPekerjaan::where('id', $id)
-                ->update([
-                    'status_validasi' => $pekerjaan->status_validasi == 'Y' ? 'N' : 'Y',
-                    'validator_id' => $userId,
-                    'waktu_validasi' => date('Y-m-d H:i:s')
-                ]);
-
-            $save ?
-                $response = $this->helpers->retunJson(200, 'Validasi Pekerjaan Berhasil', $save) :
-                $response = $this->helpers->retunJson(404, 'Validasi Pekerjaan');
-
-            return $response;
-        } else {
-            return $this->helpers->retunJson(404, 'Pekerjaan Belum Selesai, Proses Validasi Pekerjaaan Gagal');
+        if ($pekerjaan->biaya === null || $pekerjaan->biaya === '') {
+            return $this->helpers->retunJson(400, 'Realisasi biaya belum diisi. Silakan input biaya terlebih dahulu sebelum validasi.');
         }
+
+        if ($pekerjaan->status_pekerjaan !== 'done') {
+            return $this->helpers->retunJson(400, 'Pekerjaan belum berstatus Selesai, validasi belum dapat dilakukan.');
+        }
+
+        $nextStatus = $pekerjaan->status_validasi === 'Y' ? 'N' : 'Y';
+        $save = ProgramKerjaPekerjaan::where('id', $id)->update([
+            'status_validasi' => $nextStatus,
+            'validator_id' => $userId,
+            'waktu_validasi' => date('Y-m-d H:i:s'),
+        ]);
+
+        return $save
+            ? $this->helpers->retunJson(200, $nextStatus === 'Y' ? 'Pekerjaan berhasil divalidasi' : 'Validasi pekerjaan dibatalkan', $save)
+            : $this->helpers->retunJson(400, 'Gagal memperbarui validasi pekerjaan');
+    }
+
+    public function updateStatus(Request $request, $programKerjaId, $id)
+    {
+        $status = (string) $request->input('statusPekerjaan', '');
+        $allowed = [
+            'todo' => 'Daftar Tunggu',
+            'doing' => 'Sedang Dikerjakan',
+            'done' => 'Selesai',
+            'pending' => 'Ditunda',
+        ];
+
+        if (! array_key_exists($status, $allowed)) {
+            return $this->helpers->retunJson(422, 'Status pekerjaan tidak valid');
+        }
+
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $id)
+            ->first();
+
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
+        }
+
+        if ($pekerjaan->status_validasi === 'Y') {
+            return $this->helpers->retunJson(400, 'Pekerjaan sudah divalidasi sehingga status tidak dapat diubah');
+        }
+
+        $pekerjaan->update(['status_pekerjaan' => $status]);
+
+        return $this->helpers->retunJson(200, 'Status pekerjaan diubah menjadi ' . $allowed[$status], [
+            'id' => $pekerjaan->id,
+            'status_pekerjaan' => $status,
+        ]);
+    }
+
+    public function kanbanData(Request $request, $programKerjaId)
+    {
+        $now = date('Y-m-d');
+        $items = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->with(['prioritas', 'leader', 'kpiPekerjaan.namaKpi'])
+            ->when($request->filled('prioritasId'), fn ($q) => $q->where('prioritas_id', $request->input('prioritasId')))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $term = trim((string) $request->input('search'));
+                $q->where(function ($sub) use ($term) {
+                    $sub->where('judul', 'like', '%' . $term . '%')
+                        ->orWhere('catatan', 'like', '%' . $term . '%');
+                });
+            })
+            ->orderBy('batas_waktu')
+            ->get()
+            ->map(function (ProgramKerjaPekerjaan $p) use ($now) {
+                $isLate = $p->status_pekerjaan !== 'done' && $p->batas_waktu && $p->batas_waktu < $now;
+                $kpiName = $p->kpiPekerjaan
+                    ? ($p->kpiPekerjaan->namaKpi ? $p->kpiPekerjaan->namaKpi->nama : $p->kpiPekerjaan->nama)
+                    : null;
+
+                return [
+                    'id' => $p->id,
+                    'judul' => $p->judul,
+                    'catatan' => $p->catatan,
+                    'status' => $p->status_pekerjaan ?: 'todo',
+                    'status_validasi' => $p->status_validasi,
+                    'batas_waktu' => $p->batas_waktu ? date('d M Y', strtotime($p->batas_waktu)) : '-',
+                    'is_late' => $isLate,
+                    'leader' => $p->leader?->nama_lengkap ?? '-',
+                    'prioritas' => $p->prioritas?->nama ?? '-',
+                    'kpi' => $kpiName,
+                    'anggaran' => (float) ($p->anggaran ?? 0),
+                    'biaya' => $p->biaya !== null ? (float) $p->biaya : null,
+                    'biaya_human' => $this->helpers->formatRupiah($p->biaya ?? 0),
+                    'anggaran_human' => $this->helpers->formatRupiah($p->anggaran ?? 0),
+                ];
+            })
+            ->values();
+
+        return $this->helpers->retunJson(200, 'Data kanban ditemukan', $items);
     }
 
     /**

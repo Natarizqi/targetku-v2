@@ -82,4 +82,32 @@ class ProgramKerjaService
 
         return ['ok' => true, 'message' => 'Data Program Kerja berhasil dihapus'];
     }
+
+    /**
+     * Ubah status pengerjaan program kerja secara cepat (inline).
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public function updateStatus(int $id, string $status): array
+    {
+        if (! in_array($status, ['berjalan', 'pending', 'selesai'], true)) {
+            return ['ok' => false, 'message' => 'Status pengerjaan tidak valid'];
+        }
+
+        $proker = ProgramKerjaData::find($id);
+
+        if (! $proker) {
+            return ['ok' => false, 'message' => 'Program Kerja tidak ditemukan'];
+        }
+
+        $proker->update(['status_pengerjaan' => $status]);
+
+        $labels = [
+            'berjalan' => 'Berjalan',
+            'pending' => 'Pending',
+            'selesai' => 'Selesai',
+        ];
+
+        return ['ok' => true, 'message' => 'Status Program Kerja diubah menjadi ' . $labels[$status]];
+    }
 }

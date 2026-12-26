@@ -77,10 +77,12 @@
     </x-datatable-card>
 
     @include('contents.programKerja.semuaProgramKerja.modals.form')
+    @include('contents.programKerja.semuaProgramKerja.modals.confirmStatus')
 @endsection
 
 @push('scripts')
     @include('contents.programKerja.semuaProgramKerja.js.datatable')
     @include('contents.programKerja.semuaProgramKerja.js.crud')
+    @include('contents.programKerja.semuaProgramKerja.js.status')
     @include('contents.programKerja.semuaProgramKerja.js.export')
 @endpush

@@ -143,6 +143,16 @@ class SemuaProgramKerjaController extends Controller
         }
     }
 
+    public function updateStatus(Request $request, $id)
+    {
+        $result = $this->programKerjaService->updateStatus(
+            (int) $id,
+            (string) $request->input('statusPengerjaan', '')
+        );
+
+        return $this->helpers->retunJson($result['ok'] ? 200 : 400, $result['message']);
+    }
+
     public function pilihanLeader(Request $request)
     {
         $dataManajemen = DataManajemen::checkInstansiManual()

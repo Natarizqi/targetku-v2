@@ -597,6 +597,62 @@ const setThemeMode = (mode) => {
     updateThemeMenuState(normalized);
 };
 
+let activeStatusMenu = null;
+
+const closeStatusMenu = () => {
+    if (activeStatusMenu) {
+        activeStatusMenu.remove();
+        activeStatusMenu = null;
+    }
+};
+
+const openStatusMenu = (triggerEl, options, currentValue, onSelect) => {
+    const prevTrigger = activeStatusMenu?.__triggerEl;
+    closeStatusMenu();
+    if (prevTrigger === triggerEl) return;
+
+    const menu = document.createElement('div');
+    menu.className = 'app-status-popover';
+    menu.setAttribute('role', 'menu');
+    menu.__triggerEl = triggerEl;
+
+    options.forEach((opt) => {
+        const isCurrent = String(opt.value) === String(currentValue);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `app-status-option${isCurrent ? ' is-active' : ''}`;
+        btn.innerHTML = `
+            <span class="app-status-dot" style="background-color:${opt.dot || '#64748B'}"></span>
+            <span class="grow text-left">${escapeHtml(opt.label)}</span>
+            ${isCurrent ? '<i class="ki-filled ki-check text-xs text-primary"></i>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+            closeStatusMenu();
+            if (!isCurrent && typeof onSelect === 'function') {
+                onSelect(opt.value, opt);
+            }
+        });
+        menu.appendChild(btn);
+    });
+
+    document.body.appendChild(menu);
+    activeStatusMenu = menu;
+
+    const rect = triggerEl.getBoundingClientRect();
+    const menuH = menu.offsetHeight || 180;
+    const menuW = Math.max(menu.offsetWidth, 180);
+    const spaceBelow = window.innerHeight - rect.bottom - 10;
+    const openUp = spaceBelow < menuH && rect.top > spaceBelow;
+
+    const top = openUp
+        ? Math.max(8, rect.top - menuH - 6)
+        : Math.min(window.innerHeight - menuH - 8, rect.bottom + 6);
+    const left = Math.min(window.innerWidth - menuW - 10, Math.max(10, rect.left));
+
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+};
+
 window.App = {
     csrfToken,
     toast,
@@ -606,6 +662,8 @@ window.App = {
     showFormErrors,
     submitAjaxForm,
     confirmDelete,
+    openStatusMenu,
+    closeStatusMenu,
     dataTableLanguage,
     setThemeMode,
     initSelects: initAllSelects,
@@ -637,6 +695,17 @@ document.addEventListener('DOMContentLoaded', () => {
             clearFieldError(e.target);
         }
     });
+
+    // Dismiss floating inline status popover on outside click, Escape, or scroll
+    document.addEventListener('click', (e) => {
+        if (activeStatusMenu && !activeStatusMenu.contains(e.target) && !activeStatusMenu.__triggerEl?.contains(e.target)) {
+            closeStatusMenu();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeStatusMenu();
+    });
+    window.addEventListener('scroll', closeStatusMenu, true);
 
     // Sync Tom Select whenever any form is reset
     document.addEventListener(
