@@ -40,14 +40,14 @@ class PekerjaanRequest extends FormRequest
     public function rules()
     {
         return [
-            'namaPekerjaan' => 'required|string',
-            'catatan' => 'required|string',
-            'batasWaktu' => 'required|string',
-            'anggaranBiayaPekerjaan' => 'required|string',
-            'prioritasPekerjaan' => 'required',
-            'statusPekerjaan' => 'required',
-            'leaderPekerjaan' => 'required',
-            'kpiPekerjaan' => 'required'
+            'namaPekerjaan' => 'required|string|max:255',
+            'catatan' => 'nullable|string',
+            'batasWaktu' => 'required|date',
+            'anggaranBiayaPekerjaan' => 'required|numeric|min:0',
+            'prioritasPekerjaan' => 'required|integer',
+            'statusPekerjaan' => 'required|in:todo,doing,done,pending',
+            'leaderPekerjaan' => 'required|integer',
+            'kpiPekerjaan' => 'nullable|integer',
         ];
     }
 
@@ -60,17 +60,17 @@ class PekerjaanRequest extends FormRequest
     {
         return [
             'namaPekerjaan.required' => 'Nama Pekerjaan tidak boleh kosong',
-            'namaPekerjaan.string' => 'Nama Pekerjaan harus berupa string',
-            'catatan.required' => 'Catatan tidak boleh kosong',
-            'catatan.string' => 'Catatan harus berupa string',
+            'namaPekerjaan.string' => 'Nama Pekerjaan harus berupa teks',
+            'catatan.string' => 'Catatan harus berupa teks',
             'batasWaktu.required' => 'Batas Waktu tidak boleh kosong',
-            'batasWaktu.string' => 'Batas Waktu harus berupa string',
+            'batasWaktu.date' => 'Format Batas Waktu tidak valid',
             'anggaranBiayaPekerjaan.required' => 'Anggaran Biaya Pekerjaan tidak boleh kosong',
-            'anggaranBiayaPekerjaan.string' => 'Anggaran Biaya Pekerjaan harus berupa string',
+            'anggaranBiayaPekerjaan.numeric' => 'Anggaran Biaya Pekerjaan harus berupa angka',
+            'anggaranBiayaPekerjaan.min' => 'Anggaran Biaya Pekerjaan tidak boleh kurang dari 0',
             'prioritasPekerjaan.required' => 'Prioritas Pekerjaan tidak boleh kosong',
             'statusPekerjaan.required' => 'Status Pekerjaan tidak boleh kosong',
+            'statusPekerjaan.in' => 'Status Pekerjaan tidak valid',
             'leaderPekerjaan.required' => 'Leader Pekerjaan tidak boleh kosong',
-            'kpiPekerjaan.required' => 'KPI Pekerjaan tidak boleh kosong',
         ];
     }
 

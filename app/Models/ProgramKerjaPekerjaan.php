@@ -72,25 +72,9 @@ class ProgramKerjaPekerjaan extends Model
 
     public function getStatusPekerjaanFormAttribute()
     {
-        switch ($this->status_pekerjaan) {
-            case 'list':
-                return '1';
-                break;
-            case 'open':
-                return '2';
-                break;
-            case 'on progress':
-                return '3';
-                break;
-            case 'done':
-                return '4';
-                break;
-            case 'hold':
-                return '5';
-                break;
-            default:
-                return '1';
-        }
+        return in_array($this->status_pekerjaan, ['todo', 'doing', 'done', 'pending'], true)
+            ? $this->status_pekerjaan
+            : 'todo';
     }
     public function getStatusPekerjaanHumanAttribute()
     {

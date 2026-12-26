@@ -1,7 +1,8 @@
 <script>
-const loadPekerjaanLeader = async (selectedId = '') => {
+const loadPekerjaanLeader = async (selectedId = '', selectedLabel = '') => {
     const select = document.getElementById('leaderPekerjaan');
     select.innerHTML = '<option value="">Pilih Leader</option>';
+    let foundSelected = false;
     try {
         const res = await fetch('{{ route('program-kerja.pekerjaan.pilih-leader', $programKerja->id) }}', {
             method: 'POST',
@@ -14,10 +15,20 @@ const loadPekerjaanLeader = async (selectedId = '') => {
             const opt = document.createElement('option');
             opt.value = u.id;
             opt.textContent = u.nama_lengkap || u.name || u.text;
-            if (String(selectedId) === String(u.id)) opt.selected = true;
+            if (selectedId && String(selectedId) === String(u.id)) {
+                opt.selected = true;
+                foundSelected = true;
+            }
             select.appendChild(opt);
         });
     } catch {}
+    if (selectedId && !foundSelected) {
+        const opt = document.createElement('option');
+        opt.value = selectedId;
+        opt.textContent = selectedLabel || `Leader #${selectedId}`;
+        opt.selected = true;
+        select.appendChild(opt);
+    }
     App.syncSelect?.(select, true);
     App.setSelectValue?.(select, selectedId ? String(selectedId) : '');
 };
@@ -70,15 +81,19 @@ window.openPekerjaanModal = async (defaultStatus = 'todo') => {
 window.editPekerjaan = async (id) => {
     const f = document.getElementById('form_pekerjaan');
     App.clearFormErrors(f);
-    const res = await fetch(`{{ url('program-kerja') }}/${PROKER_ID}/pekerjaan/${id}/edit`, { headers: { Accept: 'application/json' } });
-    const data = await res.json();
-    if (!res.ok || !data.response) return App.toast('error', data.message || 'Gagal memuat pekerjaan');
+    const res = await fetch(`{{ url('program-kerja') }}/${PROKER_ID}/pekerjaan/${id}/edit`, {
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.response) {
+        return App.toast(res.status === 400 ? 'warning' : 'error', data.message || 'Gagal memuat pekerjaan');
+    }
     const p = data.response;
-    await loadPekerjaanLeader(p.leaderId || '');
+    await loadPekerjaanLeader(p.leaderId || '', p.leader || '');
     document.getElementById('pekerjaan_id').value = id;
-    document.getElementById('namaPekerjaan').value = p.namaPekerjaan || '';
-    App.setSelectValue?.('#kpiPekerjaan', p.kpiId || '');
-    App.setSelectValue?.('#prioritasPekerjaan', p.prioritasId || '');
+    document.getElementById('namaPekerjaan').value = p.namaPekerjaan || p.judul || '';
+    App.setSelectValue?.('#kpiPekerjaan', p.kpiId ?? p.kpiPekerjaan ?? '');
+    App.setSelectValue?.('#prioritasPekerjaan', p.prioritasId ?? p.prioritas ?? '');
     document.getElementById('pekerjaan_batasWaktu').value = (p.batasWaktu || '').slice(0, 10);
     document.getElementById('anggaranBiayaPekerjaan').value = p.anggaran ?? 0;
     App.setSelectValue?.('#pekerjaan_status', p.statusPekerjaan || 'todo');

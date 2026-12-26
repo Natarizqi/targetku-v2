@@ -100,26 +100,29 @@ class PekerjaanController extends Controller
                 ->with('user')
                 ->first();
 
-            // Buat Forum
-            $forum = Forum::create([
-                'judul' => $request->get('namaPekerjaan'),
-                'isi' => $request->get('catatan'),
-                'instansi_id' => $leader->instansi_id,
-                'user_id' => $leader->user->id,
-            ]);
+            $forumId = null;
+            if ($leader) {
+                $forum = Forum::create([
+                    'judul' => $request->get('namaPekerjaan'),
+                    'isi' => $request->get('catatan') ?? '',
+                    'instansi_id' => $leader->instansi_id,
+                    'user_id' => $leader->user?->id ?? Auth::id(),
+                ]);
+                $forumId = $forum->id;
+            }
 
             // Save Data
-            $saveData = ProgramKerjaPekerjaan::create([
+            ProgramKerjaPekerjaan::create([
                 'program_kerja_id' => $programKerjaId,
-                'kpi_id' => $request->get('kpiPekerjaan'),
+                'kpi_id' => $request->filled('kpiPekerjaan') ? (int) $request->input('kpiPekerjaan') : null,
                 'judul' => $request->get('namaPekerjaan'),
-                'catatan' => $request->get('catatan'),
+                'catatan' => $request->get('catatan') ?? '',
                 'prioritas_id' => $request->get('prioritasPekerjaan'),
-                'anggaran' => $request->get('anggaranBiayaPekerjaan'),
+                'anggaran' => (float) $request->get('anggaranBiayaPekerjaan', 0),
                 'batas_waktu' => $request->get('batasWaktu'),
-                'status_pekerjaan' => $request->get('statusPekerjaan'),
+                'status_pekerjaan' => $request->get('statusPekerjaan') ?: 'todo',
                 'leader_id' => $request->get('leaderPekerjaan'),
-                'forum_id' => $forum->id
+                'forum_id' => $forumId,
             ]);
 
             DB::commit();
@@ -241,23 +244,35 @@ class PekerjaanController extends Controller
      */
     public function edit($programKerjaId, $id)
     {
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $id)
+            ->with('leader')
+            ->first();
 
         if ($pekerjaan == null) {
             return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
         }
 
+        if ($pekerjaan->status_validasi === 'Y') {
+            return $this->helpers->retunJson(400, 'Pekerjaan sudah divalidasi. Batalkan validasi terlebih dahulu untuk mengubah data.');
+        }
+
         $pekerjaanData = [
+            'id' => $pekerjaan->id,
             'judul' => $pekerjaan->judul,
-            'catatan' => $pekerjaan->catatan,
-            'batasWaktu' => $pekerjaan->batasWaktuForm,
+            'namaPekerjaan' => $pekerjaan->judul,
+            'catatan' => $pekerjaan->catatan ?? '',
+            'batasWaktu' => $pekerjaan->batas_waktu ? date('Y-m-d', strtotime($pekerjaan->batas_waktu)) : '',
             'prioritas' => $pekerjaan->prioritas_id,
-            'anggaran' => $pekerjaan->anggaran,
-            'biaya' => $pekerjaan->biaya,
-            'statusPekerjaan' => $pekerjaan->statusPekerjaanForm,
+            'prioritasId' => $pekerjaan->prioritas_id,
+            'anggaran' => (float) ($pekerjaan->anggaran ?? 0),
+            'biaya' => (float) ($pekerjaan->biaya ?? 0),
+            'statusPekerjaan' => $pekerjaan->status_pekerjaan ?: 'todo',
+            'statusValidasi' => $pekerjaan->status_validasi ?? 'N',
             'leaderId' => $pekerjaan->leader_id,
             'kpiPekerjaan' => $pekerjaan->kpi_id,
-            'leader' => $pekerjaan->leader->nama_lengkap ?? 'Pimpinan Pekerjaan',
+            'kpiId' => $pekerjaan->kpi_id,
+            'leader' => $pekerjaan->leader?->nama_lengkap ?? 'Pimpinan Pekerjaan',
         ];
 
         return $this->helpers->retunJson(200, 'Pekerjaan ditemukan', $pekerjaanData);
@@ -267,7 +282,6 @@ class PekerjaanController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
      * @return \Illuminate\Http\Response
      */
     public function update(PekerjaanRequest $request, $programKerjaId, $id)
@@ -276,62 +290,71 @@ class PekerjaanController extends Controller
         $biayaProgramKerja = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->first();
 
         if ($biayaProgramKerja == null) {
-            return $this->helpers->retunJson(400, 'Pekerjaan Baru Gagal ditambahkan. Karena Anggaran Total Program Kerja Belum diinput');
+            return $this->helpers->retunJson(400, 'Pekerjaan gagal diperbarui karena Anggaran Total Program Kerja belum diinput.');
         }
 
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $id)
+            ->first();
 
-        if ($pekerjaan->status_validasi == 'Y') {
-            return $this->helpers->retunJson(400, 'Pekerjaan tidak dapat diupdate. Karena sudah divalidasi');
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
         }
 
-        // Hitung Sisa Biaya
-        $biayaTotal = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first()->total_biaya;
-        $totalAnggaranBiayaPekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->sum('anggaran');
+        if ($pekerjaan->status_validasi === 'Y') {
+            return $this->helpers->retunJson(400, 'Pekerjaan tidak dapat diupdate karena sudah divalidasi.');
+        }
 
-        $sisaBiaya = $biayaTotal - $totalAnggaranBiayaPekerjaan;
-        $sisaBiayaTotal = ($biayaTotal - $totalAnggaranBiayaPekerjaan) + $pekerjaan->biaya;
+        // Hitung Sisa Anggaran Program Kerja (kembalikan pagu lama pekerjaan ini terlebih dahulu)
+        $biayaTotal = (float) $biayaProgramKerja->total_biaya;
+        $totalAnggaranLain = (float) ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', '!=', $pekerjaan->id)
+            ->sum('anggaran');
+        $batasMaksAnggaran = max(0, $biayaTotal - $totalAnggaranLain);
+        $anggaranBaru = (float) $request->input('anggaranBiayaPekerjaan', 0);
 
-        if ($request->get('anggaranBiayaPekerjaan') > $sisaBiayaTotal) {
-            return $this->helpers->retunJson(400, 'Total Anggaran Biaya Pekerjaan melebihi sisa biaya Program Kerja ' . $sisaBiaya);
+        if ($anggaranBaru > $batasMaksAnggaran) {
+            return $this->helpers->retunJson(
+                400,
+                'Anggaran pekerjaan melebihi sisa anggaran Program Kerja (' . $this->helpers->formatRupiah($batasMaksAnggaran) . ').'
+            );
         }
 
         try {
             DB::beginTransaction();
-            // Data User Leader
+
             $leader = DataManajemen::where('id', $request->get('leaderPekerjaan'))
                 ->with('user')
                 ->first();
 
-            // Buat Forum
-            Forum::where('id', $pekerjaan->forum_id)->update([
-                'judul' => $request->get('namaPekerjaan'),
-                'isi' => $request->get('catatan'),
-                'instansi_id' => $leader->instansi_id,
-                'user_id' => $leader->user->id,
-            ]);
-
-            // Update Data
-            $pekerjaan
-                ->update([
-                    'program_kerja_id' => $programKerjaId,
+            if ($pekerjaan->forum_id && $leader) {
+                Forum::where('id', $pekerjaan->forum_id)->update([
                     'judul' => $request->get('namaPekerjaan'),
-                    'kpi_id' => $request->get('kpiPekerjaan'),
-                    'catatan' => $request->get('catatan'),
-                    'prioritas_id' => $request->get('prioritasPekerjaan'),
-                    'anggaran' => $request->get('anggaranBiayaPekerjaan'),
-                    'batas_waktu' => $request->get('batasWaktu'),
-                    'status_pekerjaan' => $request->get('statusPekerjaan'),
-                    'leader_id' => $request->get('leaderPekerjaan')
+                    'isi' => $request->get('catatan') ?? '',
+                    'instansi_id' => $leader->instansi_id,
+                    'user_id' => $leader->user?->id ?? Auth::id(),
                 ]);
+            }
+
+            $pekerjaan->update([
+                'program_kerja_id' => $programKerjaId,
+                'judul' => $request->get('namaPekerjaan'),
+                'kpi_id' => $request->filled('kpiPekerjaan') ? (int) $request->input('kpiPekerjaan') : null,
+                'catatan' => $request->get('catatan') ?? '',
+                'prioritas_id' => $request->get('prioritasPekerjaan'),
+                'anggaran' => $anggaranBaru,
+                'batas_waktu' => $request->get('batasWaktu'),
+                'status_pekerjaan' => $request->get('statusPekerjaan') ?: 'todo',
+                'leader_id' => $request->get('leaderPekerjaan'),
+            ]);
 
             DB::commit();
 
-            return $this->helpers->retunJson(200, 'Pekerjaan Berhasil diupdate');
+            return $this->helpers->retunJson(200, 'Pekerjaan berhasil diperbarui');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            return $this->helpers->retunJson(400, 'Pekerjaan Gagal diupdate');
+            return $this->helpers->retunJson(400, 'Pekerjaan gagal diperbarui');
         }
     }
 
@@ -343,59 +366,61 @@ class PekerjaanController extends Controller
      */
     public function destroy($programKerjaId, $id)
     {
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->where('id', $id)
+            ->first();
 
-        if ($pekerjaan->status_pekerjaan != 'list') {
-            return $this->helpers->retunJson(400, 'Data Pekerjaan Gagal dihapus. Karena sudah dikerjakan');
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
         }
 
-        if ($pekerjaan->status_validasi == 'Y') {
-            return $this->helpers->retunJson(400, 'Data Pekerjaan Gagal dihapus. Karena sudah divalidasi');
+        if ($pekerjaan->status_validasi === 'Y') {
+            return $this->helpers->retunJson(400, 'Pekerjaan sudah divalidasi. Batalkan validasi terlebih dahulu sebelum menghapus.');
         }
 
-        if ($pekerjaan) {
-            try {
-                DB::beginTransaction();
+        try {
+            DB::beginTransaction();
 
-                $pekerjaan->filePendukung()->delete();
+            $pekerjaan->anggota()->detach();
+            $pekerjaan->filePendukung()->delete();
+            if ($pekerjaan->forum_id) {
                 $pekerjaan->forum()->delete();
-                $pekerjaan->destroy($id);
-
-                DB::commit();
-
-                return $this->helpers->retunJson(200, 'Pekerjaan Berhasil dihapus');
-            } catch (\Throwable $th) {
-                DB::rollBack();
-
-                return $this->helpers->retunJson(400, 'Pekerjaan Gagal dihapus');
             }
+            $pekerjaan->delete();
 
-            $response = $this->helpers->retunJson(200, 'Pekerjaan Berhasil dihapus');
-        } else {
-            $response = $this->helpers->retunJson(400, 'Pekerjaan Gagal dihapus');
+            DB::commit();
+
+            return $this->helpers->retunJson(200, 'Pekerjaan berhasil dihapus');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            return $this->helpers->retunJson(400, 'Pekerjaan gagal dihapus');
         }
-
-        return $response;
     }
 
     public function pilihLeader(Request $request, $programKerjaId)
     {
         $programKerjaData = ProgramKerjaData::where('id', $programKerjaId)->first();
-        $usersProgramKerja = DataManajemen::checkInstansiManual()
-            ->whereHas('programKerja', function ($query) use ($programKerjaId) {
-                $query->where('program_kerja_data.id', $programKerjaId);
+        if (! $programKerjaData) {
+            return $this->helpers->retunJson(404, 'Program Kerja tidak ditemukan');
+        }
+
+        $usersProgramKerja = DataManajemen::query()
+            ->where(function ($query) use ($programKerjaId, $programKerjaData) {
+                $query->where('instansi_id', $programKerjaData->instansi_id)
+                    ->orWhereHas('programKerja', function ($sub) use ($programKerjaId) {
+                        $sub->where('program_kerja_data.id', $programKerjaId);
+                    });
             })
             ->when($request->search, function ($query) use ($request) {
                 $query->where('nama_lengkap', 'like', '%' . $request->search . '%');
             })
-            ->select('data_manajemen.id as id', 'data_manajemen.nama_lengkap as text')->get();
+            ->orderBy('nama_lengkap')
+            ->select('data_manajemen.id as id', 'data_manajemen.nama_lengkap as text')
+            ->distinct()
+            ->get();
 
-
-        $usersProgramKerja ?
-            $response = $this->helpers->retunJson(200, 'User Manajemen ditemukan', $usersProgramKerja) :
-            $response = $this->helpers->retunJson(404, 'User Manajemen tidak ditemukan');
-
-        return $response;
+        return $this->helpers->retunJson(200, 'User Manajemen ditemukan', $usersProgramKerja);
     }
 
     public function validasi(Request $request, $programKerjaId)
