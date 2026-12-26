@@ -112,12 +112,14 @@ class PekerjaanController extends Controller
             }
 
             // Save Data
+            $defaultJenisId = (int) (DB::table('master_jenis_pekerjaan')->orderBy('id')->value('id') ?? 1);
             ProgramKerjaPekerjaan::create([
                 'program_kerja_id' => $programKerjaId,
-                'kpi_id' => $request->filled('kpiPekerjaan') ? (int) $request->input('kpiPekerjaan') : null,
+                'kpi_id' => $request->filled('kpiPekerjaan') ? (int) $request->input('kpiPekerjaan') : 0,
                 'judul' => $request->get('namaPekerjaan'),
                 'catatan' => $request->get('catatan') ?? '',
                 'prioritas_id' => $request->get('prioritasPekerjaan'),
+                'jenis_pekerjaan_id' => (int) ($request->input('jenisPekerjaan') ?: $defaultJenisId),
                 'anggaran' => (float) $request->get('anggaranBiayaPekerjaan', 0),
                 'batas_waktu' => $request->get('batasWaktu'),
                 'status_pekerjaan' => $request->get('statusPekerjaan') ?: 'todo',
@@ -339,7 +341,7 @@ class PekerjaanController extends Controller
             $pekerjaan->update([
                 'program_kerja_id' => $programKerjaId,
                 'judul' => $request->get('namaPekerjaan'),
-                'kpi_id' => $request->filled('kpiPekerjaan') ? (int) $request->input('kpiPekerjaan') : null,
+                'kpi_id' => $request->filled('kpiPekerjaan') ? (int) $request->input('kpiPekerjaan') : 0,
                 'catatan' => $request->get('catatan') ?? '',
                 'prioritas_id' => $request->get('prioritasPekerjaan'),
                 'anggaran' => $anggaranBaru,

@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\ProgramKerja\DokumenController;
 use App\Http\Controllers\Web\ProgramKerja\LihatProgramKerjaController;
 use App\Http\Controllers\Web\ProgramKerja\PekerjaanController;
 use App\Http\Controllers\Web\ProgramKerja\PengaturanController;
+use App\Http\Controllers\Web\ProgramKerja\RencanaTerpaduController;
 use App\Http\Controllers\Web\ProgramKerja\UsersController;
 use App\Http\Controllers\Web\ProgramKerja\BiayaController;
 use App\Http\Controllers\Web\ProgramKerja\AnggotaPekerjaanController;
@@ -73,6 +74,13 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
         Route::get('export-pdf', [SemuaProgramKerjaController::class, 'exportPdf'])->name('program-kerja.semua.export-pdf');
 
         Route::post('list-kategori', [SemuaProgramKerjaController::class, 'listKategori'])->name('program-kerja.list-kategori.show');
+    });
+
+    // Rencana Terpadu (KPI + Program Kerja + Pekerjaan dalam 1 alur)
+    Route::group(['prefix' => 'rencana-terpadu'], function () {
+        Route::get('/', [RencanaTerpaduController::class, 'index'])->name('program-kerja.rencana-terpadu.index');
+        Route::get('options', [RencanaTerpaduController::class, 'options'])->name('program-kerja.rencana-terpadu.options');
+        Route::post('store', [RencanaTerpaduController::class, 'store'])->name('program-kerja.rencana-terpadu.store');
     });
 
     // Lihat Program Kerja

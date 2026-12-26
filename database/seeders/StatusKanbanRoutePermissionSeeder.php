@@ -37,6 +37,21 @@ class StatusKanbanRoutePermissionSeeder extends Seeder
                 'keterangan' => 'Daftar Kategori Program Kerja',
                 'permissions' => ['Halaman Program Kerja'],
             ],
+            [
+                'route' => 'program-kerja.rencana-terpadu.index',
+                'keterangan' => 'Halaman Rencana Terpadu (KPI, Proker, Pekerjaan)',
+                'permissions' => ['Halaman Program Kerja'],
+            ],
+            [
+                'route' => 'program-kerja.rencana-terpadu.options',
+                'keterangan' => 'Opsi Dinamis Rencana Terpadu',
+                'permissions' => ['Halaman Program Kerja'],
+            ],
+            [
+                'route' => 'program-kerja.rencana-terpadu.store',
+                'keterangan' => 'Simpan Rencana Terpadu',
+                'permissions' => ['Simpan Program Kerja'],
+            ],
         ];
 
         foreach ($mappings as $item) {

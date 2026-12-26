@@ -395,8 +395,12 @@ const showFormErrors = (form, errors) => {
     Object.entries(errors).forEach(([field, messages]) => {
         const msgList = Array.isArray(messages) ? messages : [String(messages)];
         const baseField = field.replace(/\.\d+$/, '');
+        const bracketField = field.includes('.')
+            ? field.split('.').map((part, idx) => (idx === 0 ? part : `[${part}]`)).join('')
+            : field;
         const input =
             form.querySelector(`[name="${CSS.escape(field)}"]`) ||
+            form.querySelector(`[name="${CSS.escape(bracketField)}"]`) ||
             form.querySelector(`[name="${CSS.escape(field)}[]"]`) ||
             form.querySelector(`[name="${CSS.escape(baseField)}"]`) ||
             form.querySelector(`[name="${CSS.escape(baseField)}[]"]`) ||

@@ -17,6 +17,10 @@
                 <i class="ki-filled ki-printer text-sm"></i>
                 PDF
             </button>
+            <a href="{{ route('program-kerja.rencana-terpadu.index') }}" class="kt-btn kt-btn-outline kt-btn-sm border-primary/40 text-primary hover:bg-primary/5">
+                <i class="ki-filled ki-abstract-26 text-sm"></i>
+                Rencana Terpadu
+            </a>
             <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openKpiModal()">
                 <i class="ki-filled ki-plus text-sm"></i>
                 Tambah KPI
