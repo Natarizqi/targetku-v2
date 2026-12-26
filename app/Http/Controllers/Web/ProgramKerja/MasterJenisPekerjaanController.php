@@ -62,7 +62,7 @@ class MasterJenisPekerjaanController extends Controller
      */
     public function show($id)
     {
-        $jenisPekerjaan = MasterJenisPekerjaan::where('id', $id)->first();
+        $jenisPekerjaan = MasterJenisPekerjaan::find($id);
 
         if ($jenisPekerjaan == null) {
             return $this->helpers->retunJson(404, 'Jenis Pekerjaan tidak ditemukan');
@@ -83,7 +83,7 @@ class MasterJenisPekerjaanController extends Controller
      */
     public function edit($id)
     {
-        $jenisPekerjaan = MasterJenisPekerjaan::where('id', $id)->first();
+        $jenisPekerjaan = MasterJenisPekerjaan::find($id);
 
         if ($jenisPekerjaan == null) {
             return $this->helpers->retunJson(404, 'Jenis Pekerjaan tidak ditemukan');
@@ -105,7 +105,7 @@ class MasterJenisPekerjaanController extends Controller
      */
     public function update(MasterJenisPekerjaanRequest $request, $id)
     {
-        $jenisPekerjaan = MasterJenisPekerjaan::where('id', $id)->first();
+        $jenisPekerjaan = MasterJenisPekerjaan::find($id);
 
         $saveData = DB::transaction(fn () => MasterJenisPekerjaan::where('id', $id)->update([
             'nama' => $request->get('namaJenisPekerjaan'),

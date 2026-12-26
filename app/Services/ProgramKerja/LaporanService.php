@@ -13,7 +13,7 @@ class LaporanService
 
     public function __construct()
     {
-        $this->helpers = new Helpers;
+        $this->helpers = Helpers::instance();
     }
 
     /**
@@ -67,17 +67,15 @@ class LaporanService
 
     public function getProgramKerjaSummary(array $filterTanggal): array
     {
-        $programKerja = new ProgramKerjaData;
-
-        $totalBiaya = $programKerja->totalBiayaSemuaProgramKerja($filterTanggal);
-        $rangkumanSemuaPekerjaan = $programKerja->rangkumanSemuaPekerjaan($filterTanggal);
+        $totalBiaya = ProgramKerjaData::totalBiayaSemuaProgramKerja($filterTanggal);
+        $rangkumanSemuaPekerjaan = ProgramKerjaData::rangkumanSemuaPekerjaan($filterTanggal);
 
         return [
-            'prokerByMulaiPerBulan' => $programKerja->dataProgramKerjaByMulaiPerBulan($filterTanggal),
-            'rangkumanProgramKerja' => $programKerja->rangkumanSemuaProgramKerja($filterTanggal),
+            'prokerByMulaiPerBulan' => ProgramKerjaData::dataProgramKerjaByMulaiPerBulan($filterTanggal),
+            'rangkumanProgramKerja' => ProgramKerjaData::rangkumanSemuaProgramKerja($filterTanggal),
             'totalBiaya' => $totalBiaya,
             'rangkumanSemuaPekerjaan' => $rangkumanSemuaPekerjaan,
-            'waktuSemuaProgramKerja' => $programKerja->totalWaktuSemuaProgramKerja($filterTanggal),
+            'waktuSemuaProgramKerja' => ProgramKerjaData::totalWaktuSemuaProgramKerja($filterTanggal),
             'presentasePenggunaanBiaya' => $totalBiaya['biayaTotalRaw'] != 0
                 ? round(($rangkumanSemuaPekerjaan['totalBiayaDigunakanRaw'] / $totalBiaya['biayaTotalRaw']) * 100, 1)
                 : 0,

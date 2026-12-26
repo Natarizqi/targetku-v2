@@ -35,7 +35,7 @@ class MasterNamaKpiController extends Controller
      */
     public function index($areaKinerjaUtama)
     {
-        $data['areaKinerjaUtama'] = MasterAreaKinerjaUtama::where('id', $areaKinerjaUtama)->first();
+        $data['areaKinerjaUtama'] = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
 
         if ($data['areaKinerjaUtama'] == null) {
             return abort(404);
@@ -52,7 +52,7 @@ class MasterNamaKpiController extends Controller
      */
     public function store(MasterNamaKpiRequest $request, $areaKinerjaUtama)
     {
-        $cekAreaKinerja = MasterAreaKinerjaUtama::where('id', $areaKinerjaUtama)->first();
+        $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
 
         if ($cekAreaKinerja == null) {
             return abort(404);
@@ -78,13 +78,13 @@ class MasterNamaKpiController extends Controller
      */
     public function edit($areaKinerjaUtama, $id)
     {
-        $cekAreaKinerja = MasterAreaKinerjaUtama::where('id', $areaKinerjaUtama)->first();
+        $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
 
         if ($cekAreaKinerja == null) {
             return abort(404);
         }
 
-        $namaKpi = MasterNamaKpi::where('id', $id)->first();
+        $namaKpi = MasterNamaKpi::find($id);
 
         if ($namaKpi == null) {
             return $this->helpers->retunJson(404, 'Data Nama KPI tidak ditemukan');
@@ -107,7 +107,7 @@ class MasterNamaKpiController extends Controller
      */
     public function update(MasterNamaKpiRequest $request, $areaKinerjaUtama, $id)
     {
-        $cekAreaKinerja = MasterAreaKinerjaUtama::where('id', $areaKinerjaUtama)->first();
+        $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
 
         if ($cekAreaKinerja == null) {
             return abort(404);
@@ -138,7 +138,7 @@ class MasterNamaKpiController extends Controller
      */
     public function destroy($areaKinerjaUtama, $id)
     {
-        $cekAreaKinerja = MasterAreaKinerjaUtama::where('id', $areaKinerjaUtama)->first();
+        $cekAreaKinerja = MasterAreaKinerjaUtama::find($areaKinerjaUtama);
 
         if ($cekAreaKinerja == null) {
             return abort(404);

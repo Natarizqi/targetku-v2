@@ -2,7 +2,6 @@
 
 namespace App\Models\Scopes;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -17,24 +16,25 @@ class CheckUser implements Scope
             return;
         }
 
-        $userId = Auth::user()->id;
+        $authUser = Auth::user();
         $action = Route::currentRouteName() ?? '';
         $explodeAction = explode('.', $action);
         $lastSegment = end($explodeAction);
 
-        $user = User::where('id', $userId)->with('roles')->first();
-        $primaryRole = $user?->roles->first();
-
-        if (in_array($lastSegment, ['edit', 'update', 'destroy'], true)) {
-            if ($primaryRole?->ubah_data_user_lain === 'tidak') {
-                $builder->where('user_id', $userId);
-            }
+        $isEditAction = in_array($lastSegment, ['edit', 'update', 'destroy'], true);
+        $isListAction = $lastSegment === 'index' || str_contains($action, 'livewire.');
+        if (! $isEditAction && ! $isListAction) {
+            return;
         }
 
-        if ($lastSegment === 'index' || str_contains($action, 'livewire.')) {
-            if ($primaryRole?->lihat_data_user_lain === 'tidak') {
-                $builder->where('user_id', $userId);
-            }
+        $authUser->loadMissing('roles');
+        $primaryRole = $authUser->roles->first();
+
+        $restrict = ($isEditAction && $primaryRole?->ubah_data_user_lain === 'tidak')
+            || ($isListAction && $primaryRole?->lihat_data_user_lain === 'tidak');
+
+        if ($restrict) {
+            $builder->where('user_id', $authUser->id);
         }
     }
 }

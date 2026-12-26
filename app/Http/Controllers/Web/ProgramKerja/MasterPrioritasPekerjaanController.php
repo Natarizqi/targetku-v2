@@ -34,7 +34,7 @@ class MasterPrioritasPekerjaanController extends Controller
      */
     public function index()
     {
-        $data['instansi'] = DataInstansi::get();
+        $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
 
         return view('contents.programKerja.master.prioritasPekerjaan.index', $data);
     }
@@ -74,7 +74,7 @@ class MasterPrioritasPekerjaanController extends Controller
      */
     public function show($id)
     {
-        $prioritasPekerjaan = MasterPrioritasPekerjaan::where('id', $id)->first();
+        $prioritasPekerjaan = MasterPrioritasPekerjaan::find($id);
 
         if ($prioritasPekerjaan == null) {
             return $this->helpers->retunJson(404, 'Prioritas Pekerjaan tidak ditemukan');
@@ -96,7 +96,7 @@ class MasterPrioritasPekerjaanController extends Controller
      */
     public function edit($id)
     {
-        $prioritasPekerjaan = MasterPrioritasPekerjaan::where('id', $id)->first();
+        $prioritasPekerjaan = MasterPrioritasPekerjaan::find($id);
 
         if ($prioritasPekerjaan == null) {
             return $this->helpers->retunJson(404, 'Prioritas Pekerjaan tidak ditemukan');
@@ -126,7 +126,7 @@ class MasterPrioritasPekerjaanController extends Controller
             $instansiId = $request->get('instansiId');
         }
 
-        $prioritasPekerjaan = MasterPrioritasPekerjaan::where('id', $id)->first();
+        $prioritasPekerjaan = MasterPrioritasPekerjaan::find($id);
 
         $saveData = DB::transaction(fn () => MasterPrioritasPekerjaan::where('id', $id)->update([
             'instansi_id' => $instansiId,

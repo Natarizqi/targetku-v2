@@ -8,14 +8,12 @@ use App\Models\DataManajemen;
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaPekerjaan;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {
     public function __construct(
         private readonly Helpers $helpers,
-        private readonly ProgramKerjaData $programKerja,
-        private readonly DataInstansi $dataInstansi,
-        private readonly DataManajemen $dataManajemen,
     ) {}
 
     public function getSummary(User $user): array
@@ -25,14 +23,10 @@ class DashboardService
 
         $data = [
             'user' => $user,
-            'statProgramKerja' => $this->programKerja->rangkumanSemuaProgramKerja($filterTanggal),
-            'biayaProgramKerja' => $this->programKerja->totalBiayaSemuaProgramKerja($filterTanggal),
-            'topProgramKerja' => $this->programKerja
-                ->with([
-                    'leader',
-                    'totalBiaya',
-                    'user' => fn ($query) => $query->select('nama_lengkap'),
-                ])
+            'statProgramKerja' => ProgramKerjaData::rangkumanSemuaProgramKerja($filterTanggal),
+            'biayaProgramKerja' => ProgramKerjaData::totalBiayaSemuaProgramKerja($filterTanggal),
+            'topProgramKerja' => ProgramKerjaData::query()
+                ->with(['leader:id,nama_lengkap'])
                 ->withCount([
                     'pekerjaan as totalSelesai' => fn ($q) => $q->where('status_pekerjaan', 'done'),
                     'user as jumlahManajemen',
@@ -41,9 +35,9 @@ class DashboardService
                 ->withSum('totalBiaya as biayaPekerjaan', 'total_biaya')
                 ->orderBy('biayaPekerjaan', 'desc')
                 ->first(),
-            'prokerBerjalan' => $this->programKerja
+            'prokerBerjalan' => ProgramKerjaData::query()
                 ->where('status_pengerjaan', 'berjalan')
-                ->with(['totalBiaya', 'leader', 'instansi'])
+                ->with(['leader:id,nama_lengkap', 'instansi:id,nama_instansi'])
                 ->withCount([
                     'pekerjaan as totalPekerjaan',
                     'pekerjaan as totalSelesai' => fn ($q) => $q->where('status_pekerjaan', 'done'),
@@ -54,11 +48,14 @@ class DashboardService
         ];
 
         if ($isAdmin) {
-            $data['semuaInstansi'] = $this->dataInstansi->semuaInstansi();
-            $data['menungguVerifikasi'] = DataInstansi::withoutGlobalScope('statusAktif')
-                ->where('status_reg', 'Menunggu')
-                ->count();
-            $data['topInstansi'] = $this->dataInstansi
+            $instansiStats = DataInstansi::withoutGlobalScope('statusAktif')
+                ->selectRaw("SUM(CASE WHEN status = 'Y' THEN 1 ELSE 0 END) AS aktif, SUM(CASE WHEN status_reg = 'Menunggu' THEN 1 ELSE 0 END) AS menunggu")
+                ->first();
+
+            $data['semuaInstansi'] = ['jumlahInstansi' => (int) ($instansiStats->aktif ?? 0)];
+            $data['menungguVerifikasi'] = (int) ($instansiStats->menunggu ?? 0);
+            $data['topInstansi'] = DataInstansi::query()
+                ->select(['id', 'nama_instansi'])
                 ->withCount([
                     'manajemen as jumlahManajemen',
                     'programKerja as jumlahProgramKerja',
@@ -71,11 +68,13 @@ class DashboardService
                 ? $user->user?->id
                 : $user->user?->instansi_id;
 
-            $data['semuaManajemen'] = $this->dataManajemen->semuaManajemen();
+            $data['semuaManajemen'] = [
+                'jumlahManajemen' => DataManajemen::query()->count(),
+            ];
             $data['pekerjaanDikerjakan'] = ProgramKerjaPekerjaan::query()
                 ->where('status_pekerjaan', 'on progress')
                 ->when($instansiId, fn ($q) => $q->whereHas('programKerja', fn ($sub) => $sub->where('instansi_id', $instansiId)))
-                ->with(['programKerja.instansi'])
+                ->with(['programKerja:id,nama_program_kerja,instansi_id'])
                 ->orderBy('batas_waktu', 'ASC')
                 ->take(7)
                 ->get();

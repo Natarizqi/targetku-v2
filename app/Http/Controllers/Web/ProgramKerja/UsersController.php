@@ -29,42 +29,31 @@ class UsersController extends Controller
      */
     public function __construct()
     {
-        $this->helpers = new Helpers;
-        $this->programKerjaData = new ProgramKerjaData;
-        $this->programKerjaPekerjaan = new ProgramKerjaPekerjaan;
-        $this->user = new User;
-        $this->dataManajemen = new DataManajemen;
+        $this->helpers = Helpers::instance();
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index($programKerjaId)
     {
-        $data['programKerja'] = $this->programKerjaData->dataHeaderProgramKerja($programKerjaId);
-        $data['programKerjaData'] = $this->programKerjaData->where('id', $programKerjaId)->first();
-        $data['jumlahProgramKerja'] = $data['programKerjaData']->user()->count();
-        return view('contents.programKerja.users.index', $data);
+        $programKerjaData = ProgramKerjaData::withCount('user')->find($programKerjaId);
+
+        return view('contents.programKerja.users.index', [
+            'programKerja' => ProgramKerjaData::dataHeaderProgramKerja($programKerjaId),
+            'programKerjaData' => $programKerjaData,
+            'jumlahProgramKerja' => $programKerjaData?->user_count ?? 0,
+        ]);
     }
 
     public function pilihanUsers(Request $request)
     {
-        //Id yang diterima program_kerja_id
-        $programKerjaData = $this->programKerjaData->where('id', $request->id)->first();
-        $usersProgramKerja = $this->dataManajemen->where('instansi_id', $programKerjaData->instansi_id)
-            ->when($request->search, function ($query) use ($request) {
-                $query->where('nama_lengkap', 'like', '%' . $request->search . '%');
-            })
-            ->select('id as id', 'nama_lengkap as name')->get();
+        $instansiId = ProgramKerjaData::where('id', $request->id)->value('instansi_id');
+        $usersProgramKerja = DataManajemen::where('instansi_id', $instansiId)
+            ->when($request->search, fn ($query) => $query->where('nama_lengkap', 'like', '%' . $request->search . '%'))
+            ->select('id as id', 'nama_lengkap as name')
+            ->get();
 
-
-        $usersProgramKerja ?
-            $response = $this->helpers->retunJson(200, 'User Manajemen ditemukan', $usersProgramKerja) :
-            $response = $this->helpers->retunJson(404, 'User Manajemen tidak ditemukan');
-
-        return $response;
+        return $usersProgramKerja
+            ? $this->helpers->retunJson(200, 'User Manajemen ditemukan', $usersProgramKerja)
+            : $this->helpers->retunJson(404, 'User Manajemen tidak ditemukan');
     }
 
     public function storeUsers($id, Request $request)
@@ -80,7 +69,7 @@ class UsersController extends Controller
             return $this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors());
         }
 
-        $programKerjaData = ProgramKerjaData::where('id', $id)->first();
+        $programKerjaData = ProgramKerjaData::find($id);
 
         if (empty($programKerjaData)) {
             return $this->helpers->retunJson(400, 'Program Kerja tidak ditemukan');
@@ -97,7 +86,7 @@ class UsersController extends Controller
 
     public function destroyUsers($id, $manajemen_id)
     {
-        $programKerjaData = ProgramKerjaData::where('id', $id)->first();
+        $programKerjaData = ProgramKerjaData::find($id);
 
         if ($programKerjaData) {
             DB::transaction(fn () => $programKerjaData->user()->detach($manajemen_id));

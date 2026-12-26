@@ -34,7 +34,7 @@ class MasterKategoriProgramKerjaController extends Controller
      */
     public function index()
     {
-        $data['instansi'] = DataInstansi::get();
+        $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
 
         return view('contents.programKerja.master.kategoriProgramKerja.index', $data);
     }
@@ -74,7 +74,7 @@ class MasterKategoriProgramKerjaController extends Controller
      */
     public function show($id)
     {
-        $kategoriProker = MasterKategoriProgramKerja::where('id', $id)->first();
+        $kategoriProker = MasterKategoriProgramKerja::find($id);
 
         if ($kategoriProker == null) {
             return $this->helpers->retunJson(404, 'Job Role tidak ditemukan');
@@ -96,7 +96,7 @@ class MasterKategoriProgramKerjaController extends Controller
      */
     public function edit($id)
     {
-        $kategoriProker = MasterKategoriProgramKerja::where('id', $id)->first();
+        $kategoriProker = MasterKategoriProgramKerja::find($id);
 
         if ($kategoriProker == null) {
             return $this->helpers->retunJson(404, 'Job Role tidak ditemukan');
@@ -126,7 +126,7 @@ class MasterKategoriProgramKerjaController extends Controller
             $instansiId = $request->get('instansiId');
         }
 
-        $kategoriProker = MasterKategoriProgramKerja::where('id', $id)->first();
+        $kategoriProker = MasterKategoriProgramKerja::find($id);
 
         $saveData = DB::transaction(fn () => MasterKategoriProgramKerja::where('id', $id)->update([
             'instansi_id' => $instansiId,

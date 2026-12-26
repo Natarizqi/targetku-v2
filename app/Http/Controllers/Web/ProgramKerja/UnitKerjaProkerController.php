@@ -33,7 +33,7 @@ class UnitKerjaProkerController extends Controller
      */
     public function index($programKerjaId)
     {
-        $data['programKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
 
         return view('contents.programKerja.unitKerja.index', $data);
     }
@@ -112,7 +112,7 @@ class UnitKerjaProkerController extends Controller
         try {
             DB::beginTransaction();
 
-            $dataUnitKerja = MasterUnitKerja::where('id', $id)->first();
+            $dataUnitKerja = MasterUnitKerja::find($id);
             $dataUnitKerja->programKerja()->detach($programKerjaId);
 
             DB::commit();

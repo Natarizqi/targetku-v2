@@ -109,14 +109,11 @@ class ProgramKerjaData extends Model
         };
     }
 
-    public function dataHeaderProgramKerja($programKerjaId)
+    public static function dataHeaderProgramKerja($programKerjaId)
     {
-        $dataProgramKerja = ProgramKerjaData::where('id', $programKerjaId)
-            ->withCount('pekerjaan')
-            ->with('totalBiaya', 'leader')
-            ->first();
-
-        return $dataProgramKerja;
+        return self::withCount('pekerjaan')
+            ->with(['totalBiaya', 'leader'])
+            ->find($programKerjaId);
     }
 
     public function pekerjaan()
@@ -208,21 +205,18 @@ class ProgramKerjaData extends Model
         ]);
     }
 
-    public function ringkasanProgramKerja($programKerjaId, $now, $userLogin)
+    public static function ringkasanProgramKerja($programKerjaId, $now, $userLogin = null)
     {
-        return $this::where('id', $programKerjaId)
-            ->hitungPekerjaan($now)
-            ->first();
+        return self::hitungPekerjaan($now)->find($programKerjaId);
     }
 
-    public function kontribusiManajemen($programKerjaId, $now, $userLogin)
+    public static function kontribusiManajemen($programKerjaId, $now, $userLogin = null)
     {
-        $result = $this::where('id', $programKerjaId)
-            ->withCount(['user as totalManajemen'])
+        $result = self::withCount(['user as totalManajemen'])
             ->with(['user' => function ($query) use ($now, $programKerjaId) {
                 return $query
                     ->withCount([
-                        'pekerjaanSaya as totalPekerjaan' => function ($query) use ($now, $programKerjaId) {
+                        'pekerjaanSaya as totalPekerjaan' => function ($query) use ($programKerjaId) {
                             return $query->where('program_kerja_id', $programKerjaId);
                         },
                         'pekerjaanSaya as berjalan' => function ($query) use ($now, $programKerjaId) {
@@ -230,7 +224,7 @@ class ProgramKerjaData extends Model
                                 ->where('program_kerja_id', $programKerjaId)
                                 ->whereDate('batas_waktu', '>=', $now);
                         },
-                        'pekerjaanSaya as selesai' => function ($query) use ($now, $programKerjaId) {
+                        'pekerjaanSaya as selesai' => function ($query) use ($programKerjaId) {
                             return $query->where('status_pekerjaan', 'done')
                                 ->where('program_kerja_id', $programKerjaId);
                         },
@@ -242,7 +236,7 @@ class ProgramKerjaData extends Model
                     ])
                     ->orderBy('totalPekerjaan', 'desc');
             }])
-            ->first();
+            ->find($programKerjaId);
 
         if ($result && $result->relationLoaded('user')) {
             $result->setRelation('user', $result->user->take(3));
@@ -251,15 +245,15 @@ class ProgramKerjaData extends Model
         return $result;
     }
 
-    public function rangkumanSemuaProgramKerja($filterTanggal = null)
+    public static function rangkumanSemuaProgramKerja($filterTanggal = null)
     {
         if ($filterTanggal === null) {
-            $filterTanggal = (new Helpers)->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));
+            $filterTanggal = Helpers::instance()->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));
         }
         $mulai = $filterTanggal['mulai'];
         $selesai = $filterTanggal['selesai'];
 
-        $data =  $this::select(DB::raw('
+        $data = self::select(DB::raw('
                                 SUM(CASE
                                     WHEN status_pengerjaan = "berjalan" AND status_program_kerja = "aktif" THEN 1
                                     ELSE 0
@@ -297,15 +291,15 @@ class ProgramKerjaData extends Model
         ]);
     }
 
-    public function totalBiayaSemuaProgramKerja($filterTanggal = null)
+    public static function totalBiayaSemuaProgramKerja($filterTanggal = null)
     {
         if ($filterTanggal === null) {
-            $filterTanggal = (new Helpers)->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));
+            $filterTanggal = Helpers::instance()->filterTanggal('01-01-' . date('Y') . ' - 31-12-' . date('Y'));
         }
         $mulai = $filterTanggal['mulai'];
         $selesai = $filterTanggal['selesai'];
 
-        $data = $this::leftJoin('program_kerja_biaya', function ($join) {
+        $data = self::leftJoin('program_kerja_biaya', function ($join) {
             $join->on('program_kerja_data.id', '=', 'program_kerja_biaya.program_kerja_id');
         })
             ->select(DB::raw('
@@ -321,7 +315,7 @@ class ProgramKerjaData extends Model
                     ->whereDate('mulai_program_kerja', '<=', $selesai);
             })
             ->first();
-        $helper = new Helpers;
+        $helper = Helpers::instance();
 
         return collect([
             'biayaTotal' => $helper->formatRupiah($data->biayaTotal),
@@ -332,12 +326,12 @@ class ProgramKerjaData extends Model
         ]);
     }
 
-    public function totalWaktuSemuaProgramKerja($filterTanggal)
+    public static function totalWaktuSemuaProgramKerja($filterTanggal)
     {
         $mulai = $filterTanggal['mulai'];
         $selesai = $filterTanggal['selesai'];
 
-        $data = $this::select(DB::raw('
+        $data = self::select(DB::raw('
                                     MAX(DATEDIFF(batas_waktu, mulai_program_kerja)) AS terlama,
                                     MIN(DATEDIFF(batas_waktu, mulai_program_kerja)) AS palingCepat,
                                     AVG(DATEDIFF(batas_waktu, mulai_program_kerja)) AS rataWaktu
@@ -357,12 +351,12 @@ class ProgramKerjaData extends Model
         ]);
     }
 
-    public function rangkumanSemuaPekerjaan($filterTanggal)
+    public static function rangkumanSemuaPekerjaan($filterTanggal)
     {
         $mulai = $filterTanggal['mulai'];
         $selesai = $filterTanggal['selesai'];
 
-        $data = $this::leftJoin('program_kerja_pekerjaan', function ($join) {
+        $data = self::leftJoin('program_kerja_pekerjaan', function ($join) {
             $join->on('program_kerja_data.id', '=', 'program_kerja_pekerjaan.program_kerja_id');
         })
             ->select(DB::raw('
@@ -383,7 +377,7 @@ class ProgramKerjaData extends Model
             })
             ->first();
 
-        $helper = new Helpers;
+        $helper = Helpers::instance();
 
         return collect([
             'pekerjaanTermurah' => $helper->formatRupiah($data->pekerjaanTermurah),
@@ -395,11 +389,11 @@ class ProgramKerjaData extends Model
         ]);
     }
 
-    public function dataProgramKerjaByMulaiPerBulan($filterTanggal)
+    public static function dataProgramKerjaByMulaiPerBulan($filterTanggal)
     {
         $tahun = $filterTanggal['tahun'];
 
-        return $this->select(DB::raw('
+        return self::select(DB::raw('
                                         SUM(CASE 
                                                 WHEN MONTH(mulai_program_kerja) = 1 THEN 1
                                                 ELSE 0

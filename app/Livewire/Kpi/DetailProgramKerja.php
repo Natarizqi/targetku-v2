@@ -2,41 +2,32 @@
 
 namespace App\Livewire\Kpi;
 
+use App\Models\DataKpi;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\DataKpi;
-
 class DetailProgramKerja extends Component
 {
-
     public $kpiId;
     public $updateData;
 
     public function render()
     {
-        $kpi = new DataKpi;
-
-        $kpiId = $this->kpiId;
         $now = date('Y-m-d');
 
-        // Data KPI
-        $data['kpi'] = DataKpi::hitungProgramKerjaKpi($now)
-                                ->hitungTotalBiayaKpi()
-                                ->where('id', $kpiId)
-                                ->first();
-        
-        // Progress KPI
-        $data['progressKpi'] = $kpi->progressKpi($data['kpi']->totalProgramKerja, $data['kpi']->programKerjaSelesai);
+        $kpi = DataKpi::hitungProgramKerjaKpi($now)
+            ->hitungTotalBiayaKpi()
+            ->find($this->kpiId);
 
-        // Total Biaya KPI
-        $data['biayaKpi'] = $kpi->totalBiayaKpi($data['kpi']->programKerja);
+        $data['kpi'] = $kpi;
+        $data['progressKpi'] = $kpi ? $kpi->progressKpi($kpi->totalProgramKerja, $kpi->programKerjaSelesai) : 0;
+        $data['biayaKpi'] = $kpi ? $kpi->totalBiayaKpi($kpi->programKerja) : ['biayaTotal' => 'Rp 0,00'];
 
         return view('livewire.kpi.detail-program-kerja', $data);
     }
 
     #[On('updateData')]
-    public function updateData($updateData = null)
+    public function updateData($updateData = null): void
     {
         $this->updateData = $updateData;
     }

@@ -2,11 +2,10 @@
 
 namespace App\Livewire\ProgramKerja;
 
-use Livewire\Attributes\On;
-use Livewire\Component;
-
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaPekerjaan;
+use Livewire\Attributes\On;
+use Livewire\Component;
 
 class StatistikSemuaProgramKerja extends Component
 {
@@ -14,10 +13,8 @@ class StatistikSemuaProgramKerja extends Component
 
     public function render()
     {
-        $programKerja = new ProgramKerjaData;
-
-        $data['statProgramKerja'] = $programKerja->rangkumanSemuaProgramKerja();
-        $data['biayaProgramKerja'] = $programKerja->totalBiayaSemuaProgramKerja();
+        $data['statProgramKerja'] = ProgramKerjaData::rangkumanSemuaProgramKerja();
+        $data['biayaProgramKerja'] = ProgramKerjaData::totalBiayaSemuaProgramKerja();
 
         $totalPagu = (float) ($data['biayaProgramKerja']['biayaTotalRaw'] ?? 0);
         $totalRealisasi = (float) ProgramKerjaPekerjaan::query()
@@ -38,7 +35,7 @@ class StatistikSemuaProgramKerja extends Component
     }
 
     #[On('updateData')]
-    public function updateData($updateData = null)
+    public function updateData($updateData = null): void
     {
         $this->updateData = $updateData;
     }

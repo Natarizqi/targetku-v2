@@ -35,7 +35,7 @@ class MasterAreaKinerjaUtamaController extends Controller
      */
     public function index()
     {
-        $data['instansi'] = DataInstansi::get();
+        $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
         $data['tahun'] = $this->helpers->generateTahun();
 
         return view('contents.kpi.master.areaKinerjaUtama.index', $data);
@@ -71,7 +71,7 @@ class MasterAreaKinerjaUtamaController extends Controller
      */
     public function edit($id)
     {
-        $areaKinerjaUtama = MasterAreaKinerjaUtama::where('id', $id)->first();
+        $areaKinerjaUtama = MasterAreaKinerjaUtama::find($id);
 
         if ($areaKinerjaUtama == null) {
             return $this->helpers->retunJson(404, 'Area Kinerja Utama tidak ditemukan');

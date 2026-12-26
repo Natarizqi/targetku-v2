@@ -70,7 +70,7 @@ class PesanSistemController extends Controller
      */
     public function show($id)
     {
-        $pesanSistem = SistemParameter::where('id', $id)->first();
+        $pesanSistem = SistemParameter::find($id);
 
         if ($pesanSistem == null) {
             return $this->helpers->retunJson(404, 'Pesan Sistem tidak ditemukan');
@@ -93,7 +93,7 @@ class PesanSistemController extends Controller
      */
     public function edit($id)
     {
-        $pesanSistem = SistemParameter::where('id', $id)->first();
+        $pesanSistem = SistemParameter::find($id);
 
         if ($pesanSistem == null) {
             return $this->helpers->retunJson(404, 'Pesan Sistem tidak ditemukan');

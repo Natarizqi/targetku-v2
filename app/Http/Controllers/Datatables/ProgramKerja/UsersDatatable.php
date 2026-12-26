@@ -3,45 +3,22 @@
 namespace App\Http\Controllers\Datatables\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\ProgramKerjaData;
-use App\Models\User;
+use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Support\Facades\DB;
 
 class UsersDatatable extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-
-    }
-
-    /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function __invoke(Request $request, $id)
     {
-        $programKerja= ProgramKerjaData::where('id', $id)->first();
-        $userProgramKerja = $programKerja->user()->get();
+        $programKerja = ProgramKerjaData::find($id);
+        $userProgramKerja = $programKerja ? $programKerja->user() : collect();
 
         return DataTables::of($userProgramKerja)
-            ->addColumn('namaLengkap', function ($userProgramKerja) {
-                return $userProgramKerja->nama_lengkap;
-            })
-            ->addColumn('jabatan', function ($userProgramKerja) {
-                return $userProgramKerja->jabatan;
-            })
-            ->addColumn('action', function ($userProgramKerja) {
-                return view('contents.programKerja.users.customColumn.action', \compact('userProgramKerja'));
-            })
+            ->addColumn('namaLengkap', fn ($row) => $row->nama_lengkap)
+            ->addColumn('jabatan', fn ($row) => $row->jabatan)
+            ->addColumn('action', fn ($userProgramKerja) => view('contents.programKerja.users.customColumn.action', compact('userProgramKerja')))
+            ->rawColumns(['action'])
             ->toJson();
     }
 }

@@ -36,8 +36,8 @@ class PengaturanController extends Controller
      */
     public function index($programKerjaId)
     {
-        $data['instansi'] = DataInstansi::get();
-        $data['programKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
+        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
 
         return view('contents.programKerja.pengaturan.index', $data);
     }
@@ -90,7 +90,7 @@ class PengaturanController extends Controller
             $instansiId = $request->get('instansiId');
         }
 
-        $programKerja = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $programKerja = ProgramKerjaData::find($programKerjaId);
 
         $saveData = DB::transaction(fn () => ProgramKerjaData::where('id', $programKerjaId)->update([
             'instansi_id' => $instansiId,

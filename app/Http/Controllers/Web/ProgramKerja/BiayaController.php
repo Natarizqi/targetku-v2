@@ -33,7 +33,7 @@ class BiayaController extends Controller
      */
     public function index($programKerjaId)
     {
-        $data['programKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
         $data['biayaProgramKerja'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->first();
 
         return view('contents.programKerja.biaya.index', $data);

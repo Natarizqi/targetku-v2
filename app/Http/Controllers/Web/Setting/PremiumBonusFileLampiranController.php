@@ -97,7 +97,7 @@ class PremiumBonusFileLampiranController extends Controller
         $itemModul = $request->get('item');
 
         // Cek DB
-        $lampiran = PremiumBonusFile::where('id', $itemModul)->first();
+        $lampiran = PremiumBonusFile::find($itemModul);
 
         if ($lampiran == null) {
             return $this->helpers->retunJson(400, 'Lampiran gagal dihapus');

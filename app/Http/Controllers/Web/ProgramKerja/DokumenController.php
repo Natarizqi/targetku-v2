@@ -39,7 +39,7 @@ class DokumenController extends Controller
      */
     public function index($programKerjaId)
     {
-        $data['programKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
 
         return view('contents.programKerja.dokumen.index', $data);
     }

@@ -97,7 +97,7 @@ class PanduanSistemFileLampiranController extends Controller
         $itemModul = $request->get('item');
 
         // Cek DB
-        $lampiran = PanduanSistemFile::where('id', $itemModul)->first();
+        $lampiran = PanduanSistemFile::find($itemModul);
 
         if ($lampiran == null) {
             return $this->helpers->retunJson(400, 'Lampiran gagal dihapus');

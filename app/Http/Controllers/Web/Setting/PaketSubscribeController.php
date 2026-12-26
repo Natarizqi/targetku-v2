@@ -51,7 +51,7 @@ class PaketSubscribeController extends Controller
      */
     public function show($id)
     {
-        $term = MasterSubscribe::where('id', $id)->first();
+        $term = MasterSubscribe::find($id);
 
         $term ?
             $response = $this->helpers->retunJson(200, 'Paket Subscribe ditemukan', $term) :
@@ -67,7 +67,7 @@ class PaketSubscribeController extends Controller
      */
     public function edit($id)
     {
-        $term = MasterSubscribe::where('id', $id)->first();
+        $term = MasterSubscribe::find($id);
 
         $term ?
             $response = $this->helpers->retunJson(200, 'Paket Subscribe ditemukan', $term) :

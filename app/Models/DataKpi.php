@@ -46,7 +46,7 @@ class DataKpi extends Model
 
     public function getPembandingKpiAttribute()
     {
-        $help = new Helpers;
+        $help = Helpers::instance();
         $pembanding = $help->mappingPembandingKpi();
 
         return $pembanding->where('id', $this->pembanding_id)->first()['code'];
@@ -54,7 +54,7 @@ class DataKpi extends Model
 
     public function getPengukuranKpiAttribute()
     {
-        $help = new Helpers;
+        $help = Helpers::instance();
         $pengukuran = $help->mappingUnitPengukuranKpi();
 
         return $pengukuran->where('id', $this->unit_pengukuran_id)->first()['code'];
@@ -135,7 +135,7 @@ class DataKpi extends Model
 
     public function totalBiayaKpi($dataProgramKerja)
     {
-        $help = new Helpers;
+        $help = Helpers::instance();
 
         $digunakan = $dataProgramKerja->sum('total_biaya_pekerjaan');
 

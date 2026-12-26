@@ -2,25 +2,22 @@
 
 namespace App\Livewire\ProgramKerja;
 
+use App\Helpers\Helpers;
+use App\Models\DataManajemen;
+use App\Models\ProgramKerjaData;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-
-use App\Models\ProgramKerjaData;
-use App\Models\DataManajemen;
-use App\Helpers\Helpers;
 
 class UserManajemen extends Component
 {
     use WithPagination;
 
-
     public $programKerjaId;
     public $paneMode;
-
     public $search = null;
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
@@ -30,30 +27,22 @@ class UserManajemen extends Component
         $programKerjaId = $this->programKerjaId;
         $search = $this->search;
         $now = date('Y-m-d');
-        $dataManajemen = new DataManajemen;
 
-        $data['dataProgramKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
-        $data['userProgramKerja'] = $dataManajemen
-                                        ->kontribusiManajemen($programKerjaId, $now)
-                                        ->when($search, function ($query) use ($search) {
-                                            $query->where('nama_lengkap', 'like', '%'.$search.'%');
-                                        })
-                                        ->latest()
-                                        ->paginate(12);
-// dd($data);
-
-        $data['paneMode'] = $this->paneMode;
-        $helpers = new Helpers;
-
-        $data['randomClassColor'] = $helpers->randomClassColor();
-
-        return view('livewire.program-kerja.user-manajemen', $data);
+        return view('livewire.program-kerja.user-manajemen', [
+            'dataProgramKerja' => ProgramKerjaData::find($programKerjaId),
+            'userProgramKerja' => DataManajemen::kontribusiManajemen($programKerjaId, $now)
+                ->when($search, fn ($query) => $query->where('nama_lengkap', 'like', '%' . $search . '%'))
+                ->latest()
+                ->paginate(12),
+            'paneMode' => $this->paneMode,
+            'randomClassColor' => Helpers::instance()->randomClassColor(),
+        ]);
     }
 
     #[On('cariData')]
-    public function cariData($term)
+    public function cariData($term): void
     {
-        $this->updatingSearch();
         $this->search = $term;
+        $this->resetPage();
     }
 }

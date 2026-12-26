@@ -110,7 +110,7 @@ class PanduanSistemController extends Controller
      */
     public function update(PanduanSistemRequest $request, $id)
     {
-        $data = PanduanSistem::where('id', $id)->first();
+        $data = PanduanSistem::find($id);
 
         try {
             DB::beginTransaction();
@@ -228,7 +228,7 @@ class PanduanSistemController extends Controller
         $itemModul = $panduanSistemId;
 
         // Cek DB
-        $panduanSistem = PanduanSistem::where('id', $itemModul)->first();
+        $panduanSistem = PanduanSistem::find($itemModul);
 
         if ($panduanSistem == null) {
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');

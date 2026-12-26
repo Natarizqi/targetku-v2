@@ -28,7 +28,7 @@ class SemuaFilePendukung extends Component
         $programKerjaId = $this->programKerjaId;
         $search = $this->search;
         
-        $data['dataProgramKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $data['dataProgramKerja'] = ProgramKerjaData::find($programKerjaId);
         $data['dokumenProgramKerja'] = ProgramKerjaDokumen::whereHas('pekerjaan', function ($query) use ($programKerjaId) {
                                                     $query->where('program_kerja_id', $programKerjaId);
                                                 })

@@ -201,7 +201,7 @@ class PromosiProdukController extends Controller
         $itemModul = $promosiProdukId;
 
         // Cek DB
-        $promosiProduk = PromosiProduk::where('id', $itemModul)->first();
+        $promosiProduk = PromosiProduk::find($itemModul);
 
         if ($promosiProduk == null) {
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');

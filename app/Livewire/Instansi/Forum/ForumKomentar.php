@@ -2,49 +2,39 @@
 
 namespace App\Livewire\Instansi\Forum;
 
-use Livewire\Attributes\On;
-use Livewire\Component;
 use App\Helpers\Helpers;
 use App\Models\Forum;
 use App\Models\ForumKomentar as Komentar;
+use Livewire\Attributes\On;
+use Livewire\Component;
 
 class ForumKomentar extends Component
 {
-
     public $forumId;
     public $search = null;
 
-
     public function render()
     {
-        $forumId = $this->forumId;
-        $helpers = new Helpers;
-        $newForum = new Forum;
-        $forum = $newForum->where('id', $forumId)->first();
-        $newKomentar = new Komentar;
+        $forum = Forum::find($this->forumId);
 
-        $komentar = $newKomentar->where('forum_id', $forumId)
-            ->where('parent_id', null)
+        $komentar = Komentar::where('forum_id', $this->forumId)
+            ->whereNull('parent_id')
             ->where('status', 'tampil')
             ->with([
-                'user',
-                'child' => function ($query) {
-                    $query->where('status', 'tampil')->with('user');
-                }
+                'user:id,name',
+                'child' => fn ($query) => $query->where('status', 'tampil')->with('user:id,name'),
             ])
             ->get();
 
-        $data = [
+        return view('livewire.instansi.forum.forum-komentar', [
             'komentar' => $komentar,
             'forum' => $forum,
-            'randomClassColor' => $helpers->randomClassColor()
-        ];
-
-        return view('livewire.instansi.forum.forum-komentar', $data);
+            'randomClassColor' => Helpers::instance()->randomClassColor(),
+        ]);
     }
 
     #[On('refresh')]
-    public function refresh($forumId)
+    public function refresh($forumId): void
     {
         $this->forumId = $forumId;
     }

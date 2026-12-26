@@ -213,7 +213,7 @@ class PremiumBonusController extends Controller
         $itemModul = $premiumBonusId;
 
         // Cek DB
-        $premiumBonus = PremiumBonus::where('id', $itemModul)->first();
+        $premiumBonus = PremiumBonus::find($itemModul);
 
         if ($premiumBonus == null) {
             return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');

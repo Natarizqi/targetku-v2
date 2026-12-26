@@ -39,7 +39,7 @@ class ProgramKerjaDokumen extends Model
 
     public function getUkuranDokumenHumanAttribute()
     {
-        $helper = new Helpers;
+        $helper = Helpers::instance();
 
         $ukuranFile = $helper->formatBytes($this->ukuran_dokumen);
 

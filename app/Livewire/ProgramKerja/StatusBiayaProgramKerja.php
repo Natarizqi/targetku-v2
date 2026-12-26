@@ -2,63 +2,64 @@
 
 namespace App\Livewire\ProgramKerja;
 
+use App\Helpers\Helpers;
+use App\Models\ProgramKerjaBiaya;
+use App\Models\ProgramKerjaPekerjaan;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
-use App\Models\ProgramKerjaBiaya;
-use App\Models\ProgramKerjaPekerjaan;
-
 class StatusBiayaProgramKerja extends Component
 {
-
     public $programKerjaId;
     public $updateData;
 
     public function render()
     {
         $programKerjaId = $this->programKerjaId;
+        $helper = Helpers::instance();
 
-        // Hitung Sisa Biaya
-        // Total Biaya Program Kerja
-        $data['biayaTotal'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first();
+        $data['biayaTotal'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)
+            ->select('total_biaya')
+            ->first();
 
-        // Total Biaya Pekerjaan
-        $pekerjaan = new ProgramKerjaPekerjaan;
-        $data['totalBiayaPekerjaan'] = $pekerjaan->getTotalBiayaPekerjaan($programKerjaId);
-        $data['totalAnggaranPekerjaan'] = $pekerjaan->getTotalAnggaranPekerjaan($programKerjaId);
+        // Single aggregate query instead of 3 separate queries (sum biaya, sum anggaran, count)
+        $agg = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
+            ->selectRaw('COUNT(*) as total_pekerjaan, COALESCE(SUM(biaya), 0) as total_biaya, COALESCE(SUM(anggaran), 0) as total_anggaran')
+            ->first();
 
-        // Total Pekerjaan
-        $data['totalPekerjaan'] = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->count();
+        $realisasiNonFormat = (float) ($agg->total_biaya ?? 0);
+        $alokasiNonFormat = (float) ($agg->total_anggaran ?? 0);
 
-        // Persentase & Sisa
+        $data['totalBiayaPekerjaan'] = [
+            'format' => $helper->formatRupiah($realisasiNonFormat),
+            'nonFormat' => $realisasiNonFormat,
+        ];
+        $data['totalAnggaranPekerjaan'] = [
+            'format' => $helper->formatRupiah($alokasiNonFormat),
+            'nonFormat' => $alokasiNonFormat,
+        ];
+        $data['totalPekerjaan'] = (int) ($agg->total_pekerjaan ?? 0);
+
         $totalAnggaranProker = (float) ($data['biayaTotal']?->total_biaya ?? 0);
-        $realisasiNonFormat = (float) ($data['totalBiayaPekerjaan']['nonFormat'] ?? 0);
-        $alokasiNonFormat = (float) ($data['totalAnggaranPekerjaan']['nonFormat'] ?? 0);
-
         $data['sisaAnggaran'] = $totalAnggaranProker - $realisasiNonFormat;
         $data['persentaseAlokasi'] = $totalAnggaranProker > 0
             ? round(($alokasiNonFormat / $totalAnggaranProker) * 100)
             : 0;
+        $data['persentase'] = $totalAnggaranProker > 0
+            ? round(($realisasiNonFormat / $totalAnggaranProker) * 100)
+            : 0;
 
-        if ($totalAnggaranProker == 0) {
-            $data['persentase'] = 0;
-        } else {
-            $data['persentase'] = round(($realisasiNonFormat / $totalAnggaranProker) * 100);
-        }
+        $data['bg'] = match (true) {
+            $data['persentase'] <= 50 => 'bg-success',
+            $data['persentase'] <= 90 => 'bg-warning',
+            default => 'bg-danger',
+        };
 
-        if ($data['persentase'] <= 50) {
-            $data['bg'] = 'bg-success';
-        } else if($data['persentase'] > 50 && $data['persentase'] <= 90) {
-            $data['bg'] = 'bg-warning';
-        } else if($data['persentase'] > 90) {
-            $data['bg'] = 'bg-danger';
-        }
-        
         return view('livewire.program-kerja.status-biaya-program-kerja', $data);
     }
 
     #[On('updateData')]
-    public function updateData($updateData = null)
+    public function updateData($updateData = null): void
     {
         $this->updateData = $updateData;
     }

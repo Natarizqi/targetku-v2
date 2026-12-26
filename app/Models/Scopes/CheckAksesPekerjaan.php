@@ -2,7 +2,6 @@
 
 namespace App\Models\Scopes;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -18,44 +17,39 @@ class CheckAksesPekerjaan implements Scope
         }
 
         $authUser = Auth::user();
+        if ($authUser->user_type !== 'App\Models\DataManajemen') {
+            return;
+        }
+
         $action = Route::currentRouteName() ?? '';
         $explodeAction = explode('.', $action);
         $lastSegment = end($explodeAction);
 
-        $user = User::where('id', $authUser->id)->with('roles')->first();
-        $primaryRole = $user?->roles->first();
+        $isEditAction = in_array($lastSegment, ['edit', 'update', 'destroy'], true);
+        $isListAction = $lastSegment === 'index' || $lastSegment === 'datatable' || str_contains($action, 'livewire.');
+        if (! $isEditAction && ! $isListAction) {
+            return;
+        }
 
-        if ($authUser->user_type === 'App\Models\DataManajemen') {
-            $authUser->loadMissing('user');
-            $userManajemen = $authUser->user?->id;
+        $authUser->loadMissing(['roles', 'user']);
+        $userManajemen = $authUser->user?->id;
+        if ($userManajemen === null) {
+            return;
+        }
 
-            if ($userManajemen === null) {
-                return;
-            }
+        $primaryRole = $authUser->roles->first();
 
-            if (in_array($lastSegment, ['edit', 'update', 'destroy'], true)) {
-                if ($primaryRole?->ubah_data_user_lain === 'tidak') {
-                    $builder->where(function (Builder $query) use ($userManajemen) {
-                        $query->where('program_kerja_pekerjaan.leader_id', $userManajemen)
-                            ->orWhereHas('programKerja', function (Builder $subQuery) use ($userManajemen) {
-                                $subQuery->where('program_kerja_data.leader_id', $userManajemen)
-                                    ->withoutGlobalScope(CheckAksesProker::class);
-                            });
+        $restrict = ($isEditAction && $primaryRole?->ubah_data_user_lain === 'tidak')
+            || ($isListAction && $primaryRole?->lihat_data_user_lain === 'tidak');
+
+        if ($restrict) {
+            $builder->where(function (Builder $query) use ($userManajemen) {
+                $query->where('program_kerja_pekerjaan.leader_id', $userManajemen)
+                    ->orWhereHas('programKerja', function (Builder $subQuery) use ($userManajemen) {
+                        $subQuery->where('program_kerja_data.leader_id', $userManajemen)
+                            ->withoutGlobalScope(CheckAksesProker::class);
                     });
-                }
-            }
-
-            if ($lastSegment === 'index' || $lastSegment === 'datatable' || str_contains($action, 'livewire.')) {
-                if ($primaryRole?->lihat_data_user_lain === 'tidak') {
-                    $builder->where(function (Builder $query) use ($userManajemen) {
-                        $query->where('program_kerja_pekerjaan.leader_id', $userManajemen)
-                            ->orWhereHas('programKerja', function (Builder $subQuery) use ($userManajemen) {
-                                $subQuery->where('program_kerja_data.leader_id', $userManajemen)
-                                    ->withoutGlobalScope(CheckAksesProker::class);
-                            });
-                    });
-                }
-            }
+            });
         }
     }
 }

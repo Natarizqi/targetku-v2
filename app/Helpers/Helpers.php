@@ -4,6 +4,13 @@ namespace App\Helpers;
 
 class Helpers
 {
+    public static function instance(): self
+    {
+        static $instance = null;
+
+        return $instance ??= new self;
+    }
+
     public function retunJson($code, $message, $response = null)
     {
         return response()->json([

@@ -49,8 +49,8 @@ class PekerjaanController extends Controller
      */
     public function index($programKerjaId)
     {
-        $data['instansi'] = DataInstansi::get();
-        $data['programKerja'] = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
+        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
         $data['prioritas'] = MasterPrioritasPekerjaan::where('instansi_id', $data['programKerja']->instansi_id)->get();
         $data['biayaTotal'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first()?->total_biaya ?? 0;
         $data['totalBiayaPekerjaan'] = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->sum('biaya');
@@ -402,7 +402,7 @@ class PekerjaanController extends Controller
 
     public function pilihLeader(Request $request, $programKerjaId)
     {
-        $programKerjaData = ProgramKerjaData::where('id', $programKerjaId)->first();
+        $programKerjaData = ProgramKerjaData::find($programKerjaId);
         if (! $programKerjaData) {
             return $this->helpers->retunJson(404, 'Program Kerja tidak ditemukan');
         }
@@ -590,7 +590,7 @@ class PekerjaanController extends Controller
             return $this->helpers->retunJson(400, 'Biaya Digunakan Gagal di Simpan, Anggaran Biaya Program Kerja Belum Di Input');
         }
 
-        $pekerjaan = ProgramKerjaPekerjaan::where('id', $id)->first();
+        $pekerjaan = ProgramKerjaPekerjaan::find($id);
 
         // Bisa jadi realisasi biaya pekerjaan lebih dari sisa anggaran
         // Hitung Sisa Biaya

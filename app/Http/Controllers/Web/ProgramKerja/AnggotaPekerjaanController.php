@@ -15,18 +15,11 @@ use App\Models\DataManajemen;
 
 class AnggotaPekerjaanController extends Controller
 {
-    public $helpers;
-    public $programKerjaData;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->helpers = new Helpers;
-        $this->programKerjaData = new ProgramKerjaData;
+        $this->helpers = Helpers::instance();
     }
 
     /**

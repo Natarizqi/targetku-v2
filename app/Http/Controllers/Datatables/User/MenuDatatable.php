@@ -9,16 +9,9 @@ use Yajra\DataTables\Facades\DataTables;
 
 class MenuDatatable extends Controller
 {
-    private Menu $menu;
-
-    public function __construct()
-    {
-        $this->menu = new Menu;
-    }
-
     public function __invoke(Request $request)
     {
-        $menu = $this->menu->menuTree();
+        $menu = Menu::buildMenuTree();
 
         return DataTables::of($menu)
             ->addColumn('nama_menu', fn ($menu) => view('contents.user.menu.customColumn.namaMenu', compact('menu')))

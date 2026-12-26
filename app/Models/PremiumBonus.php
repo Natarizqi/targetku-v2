@@ -57,7 +57,7 @@ class PremiumBonus extends Model
 
     public function getUkuranFileHumanAttribute()
     {
-        $helper = new Helpers;
+        $helper = Helpers::instance();
 
         $ukuranFile = $helper->formatBytes($this->ukuran_thumbnail);
 
@@ -75,7 +75,7 @@ class PremiumBonus extends Model
 
     public function getTanggalBonusAttribute()
     {
-        $helper = new Helpers;
+        $helper = Helpers::instance();
 
         if ($this->created_at == NULL) {
             return '-';
