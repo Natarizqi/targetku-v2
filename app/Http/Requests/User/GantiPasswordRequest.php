@@ -5,65 +5,51 @@ namespace App\Http\Requests\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 
 use App\Helpers\Helpers;
 
 class GantiPasswordRequest extends FormRequest
 {
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->helpers = new Helpers;
-    }
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules(Request $request)
+    public function rules(): array
     {
         return [
-            'password' => 'required|min:8|confirmed',
+            'current_password' => ['required', 'string', 'max:128'],
+            'password' => [
+                'required',
+                'string',
+                'max:128',
+                'confirmed',
+                'different:current_password',
+                Password::min(8)->letters()->mixedCase()->numbers(),
+            ],
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'password.required' => 'Password tidak boleh kosong',
-            'password.min' => 'Password Minimal 8 Karakter',
-            'password.confirmed' => 'Password dan Konfirmasi Password Tidak Sama',
+            'current_password.required' => 'Password saat ini tidak boleh kosong.',
+            'password.required' => 'Password baru tidak boleh kosong.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.max' => 'Password baru maksimal 128 karakter.',
+            'password.confirmed' => 'Password baru dan konfirmasi password tidak sama.',
+            'password.different' => 'Password baru harus berbeda dari password saat ini.',
+            'password.mixed' => 'Password baru harus mengandung huruf besar dan huruf kecil.',
+            'password.letters' => 'Password baru harus mengandung huruf.',
+            'password.numbers' => 'Password baru harus mengandung minimal satu angka.',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     *
-     * @return array
-     */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));
+        throw new HttpResponseException(
+            Helpers::instance()->retunJson(422, 'Periksa kembali isian password Anda.', $validator->errors())
+        );
     }
 }

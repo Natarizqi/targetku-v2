@@ -46,8 +46,13 @@ class GantiPasswordController extends Controller
             'password' => Hash::make((string) $request->get('password')),
         ]));
 
-        return $saveData
-            ? $this->helpers->retunJson(200, 'Password berhasil diubah')
-            : $this->helpers->retunJson(400, 'Password gagal diubah');
+        if ($saveData) {
+            $request->session()->regenerate();
+            $request->session()->regenerateToken();
+
+            return $this->helpers->retunJson(200, 'Password berhasil diubah');
+        }
+
+        return $this->helpers->retunJson(400, 'Password gagal diubah');
     }
 }
