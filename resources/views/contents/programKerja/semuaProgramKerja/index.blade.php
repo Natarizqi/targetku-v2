@@ -77,7 +77,6 @@
     </x-datatable-card>
 
     @include('contents.programKerja.semuaProgramKerja.modals.form')
-    @include('contents.programKerja.semuaProgramKerja.modals.confirmStatus')
 @endsection
 
 @push('scripts')

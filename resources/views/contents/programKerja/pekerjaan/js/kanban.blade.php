@@ -11,6 +11,7 @@
     let currentView = 'table';
     let draggedId = null;
     let draggedFromStatus = null;
+    let draggedTitle = '';
 
     const escapeHtml = (str) => {
         const d = document.createElement('div');
@@ -30,6 +31,7 @@
             card.addEventListener('dragstart', (e) => {
                 draggedId = item.id;
                 draggedFromStatus = item.status;
+                draggedTitle = item.judul || '';
                 card.classList.add('is-dragging');
                 e.dataTransfer.effectAllowed = 'move';
                 e.dataTransfer.setData('text/plain', String(item.id));
@@ -38,6 +40,7 @@
                 card.classList.remove('is-dragging');
                 draggedId = null;
                 draggedFromStatus = null;
+                draggedTitle = '';
                 document.querySelectorAll('.kanban-column.is-drag-over').forEach((c) => c.classList.remove('is-drag-over'));
             });
         }
@@ -55,7 +58,7 @@
 
         const statusBtn = isLocked
             ? `<span class="kt-badge kt-badge-xs kt-badge-light ${meta.cls} inline-flex items-center gap-1"><i class="ki-filled ki-lock text-[10px]"></i>${meta.label}</span>`
-            : `<button type="button" onclick="openPekerjaanStatusMenu(this, ${item.id}, '${escapeHtml(item.status)}')" class="app-status-pill kt-badge kt-badge-xs kt-badge-light ${meta.cls}"><span>${meta.label}</span><i class="ki-filled ki-down app-status-caret"></i></button>`;
+            : `<button type="button" onclick="openPekerjaanStatusMenu(this, ${item.id}, '${escapeHtml(item.status)}', ${JSON.stringify(item.judul || '').replace(/"/g, '&quot;')})" class="app-status-pill kt-badge kt-badge-xs kt-badge-light ${meta.cls}"><span>${meta.label}</span><i class="ki-filled ki-down app-status-caret"></i></button>`;
 
         const validateBtn = (!isLocked && item.status === 'done')
             ? `<button type="button" onclick="validasiPekerjaan(${item.id})" class="kt-btn kt-btn-xs kt-btn-outline border-primary/40 text-primary hover:bg-primary/5" title="Validasi pekerjaan">Validasi</button>`
@@ -195,8 +198,9 @@
                 colEl.classList.remove('is-drag-over');
                 const targetStatus = colEl.dataset.kanbanCol;
                 const cardId = draggedId || Number(e.dataTransfer.getData('text/plain'));
+                const cardTitle = draggedTitle;
                 if (!cardId || !targetStatus || targetStatus === draggedFromStatus) return;
-                await window.updatePekerjaanStatusInline(cardId, targetStatus);
+                window.confirmAndUpdatePekerjaanStatus(cardId, targetStatus, cardTitle);
             });
         });
 

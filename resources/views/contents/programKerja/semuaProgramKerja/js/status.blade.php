@@ -1,12 +1,16 @@
 <script>
 (() => {
     const PROKER_STATUS_OPTIONS = [
-        { value: 'berjalan', label: 'Berjalan', dot: '#2563EB' },
-        { value: 'pending', label: 'Pending', dot: '#D97706' },
-        { value: 'selesai', label: 'Selesai', dot: '#15803D' },
+        { value: 'berjalan', label: 'Berjalan', dot: '#2563EB', badge: 'kt-badge-primary' },
+        { value: 'pending', label: 'Pending', dot: '#D97706', badge: 'kt-badge-warning' },
+        { value: 'selesai', label: 'Selesai', dot: '#15803D', badge: 'kt-badge-success' },
     ];
 
-    let pendingProkerStatusId = null;
+    const esc = (str) => {
+        const d = document.createElement('div');
+        d.textContent = str ?? '';
+        return d.innerHTML;
+    };
 
     const submitProkerStatus = async (id, nextStatus) => {
         try {
@@ -33,29 +37,18 @@
         }
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const confirmBtn = document.getElementById('btn_confirm_proker_selesai');
-        confirmBtn?.addEventListener('click', async () => {
-            if (!pendingProkerStatusId) return;
-            const id = pendingProkerStatusId;
-            pendingProkerStatusId = null;
-            confirmBtn.disabled = true;
-            await submitProkerStatus(id, 'selesai');
-            confirmBtn.disabled = false;
-            App.closeModal('modal_confirm_proker_selesai');
-        });
-    });
-
     window.openProkerStatusMenu = (triggerEl, id, currentStatus, prokerName = '') => {
-        App.openStatusMenu(triggerEl, PROKER_STATUS_OPTIONS, currentStatus, (nextStatus) => {
-            if (nextStatus === 'selesai') {
-                pendingProkerStatusId = id;
-                const nameEl = document.getElementById('confirm_proker_name');
-                if (nameEl) nameEl.textContent = prokerName || 'Program Kerja ini';
-                App.openModal('modal_confirm_proker_selesai');
-                return;
-            }
-            submitProkerStatus(id, nextStatus);
+        App.openStatusMenu(triggerEl, PROKER_STATUS_OPTIONS, currentStatus, (nextStatus, opt) => {
+            const extraNote = nextStatus === 'selesai'
+                ? '<p class="text-xs text-muted-foreground mt-2">Status Selesai memengaruhi progres KPI &amp; Laporan serta mengunci program kerja dari penghapusan.</p>'
+                : '';
+
+            App.confirmAction({
+                title: 'Ubah Status Program Kerja?',
+                messageHtml: `<p>Ubah status <strong class="text-foreground">${esc(prokerName || 'Program Kerja ini')}</strong> menjadi <span class="kt-badge kt-badge-sm kt-badge-light ${opt.badge}">${esc(opt.label)}</span>?</p>${extraNote}`,
+                confirmText: 'Ya, Ubah Status',
+                onConfirm: () => submitProkerStatus(id, nextStatus),
+            });
         });
     };
 })();

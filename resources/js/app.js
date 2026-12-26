@@ -653,6 +653,56 @@ const openStatusMenu = (triggerEl, options, currentValue, onSelect) => {
     menu.style.left = `${left}px`;
 };
 
+const confirmAction = ({
+    title = 'Konfirmasi Perubahan',
+    message = 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
+    messageHtml = null,
+    confirmText = 'Ya, Lanjutkan',
+    onConfirm = null,
+} = {}) => {
+    const modal = document.getElementById('app_confirm_action_modal');
+    if (!modal) {
+        if (window.confirm(`${title}\n${message}`) && typeof onConfirm === 'function') {
+            onConfirm();
+        }
+        return;
+    }
+
+    const titleEl = modal.querySelector('[data-action-title]');
+    const msgEl = modal.querySelector('[data-action-message]');
+    const submitBtn = modal.querySelector('[data-action-submit]');
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) {
+        if (messageHtml !== null) {
+            msgEl.innerHTML = messageHtml;
+        } else {
+            msgEl.textContent = message;
+        }
+    }
+
+    const clonedBtn = submitBtn.cloneNode(true);
+    clonedBtn.textContent = confirmText;
+    submitBtn.parentNode.replaceChild(clonedBtn, submitBtn);
+
+    clonedBtn.addEventListener('click', async () => {
+        const origHtml = clonedBtn.innerHTML;
+        clonedBtn.disabled = true;
+        clonedBtn.innerHTML = '<i class="ki-filled ki-arrows-circle animate-spin text-sm"></i> Memproses...';
+        try {
+            if (typeof onConfirm === 'function') {
+                await onConfirm();
+            }
+        } finally {
+            clonedBtn.disabled = false;
+            clonedBtn.innerHTML = origHtml;
+            closeModal('app_confirm_action_modal');
+        }
+    });
+
+    openModal('app_confirm_action_modal');
+};
+
 window.App = {
     csrfToken,
     toast,
@@ -662,6 +712,7 @@ window.App = {
     showFormErrors,
     submitAjaxForm,
     confirmDelete,
+    confirmAction,
     openStatusMenu,
     closeStatusMenu,
     dataTableLanguage,

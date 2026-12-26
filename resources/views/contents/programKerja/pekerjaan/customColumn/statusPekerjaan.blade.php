@@ -17,7 +17,7 @@
     </span>
 @else
     <button type="button"
-            onclick="openPekerjaanStatusMenu(this, {{ $pekerjaan->id }}, '{{ e($current) }}')"
+            onclick="openPekerjaanStatusMenu(this, {{ $pekerjaan->id }}, '{{ e($current) }}', '{{ e($pekerjaan->judul) }}')"
             class="app-status-pill kt-badge kt-badge-sm kt-badge-light {{ $meta['cls'] }}"
             title="Klik untuk ubah status pekerjaan">
         <span>{{ $meta['label'] }}</span>
