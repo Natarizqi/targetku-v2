@@ -81,6 +81,62 @@
     --ring: #F5B818;
 }
 
+/* Global interactive cursor polish (Tailwind v4 defaults <button> to cursor: default) */
+@layer base {
+    a[href],
+    button:not(:disabled),
+    [type='button']:not(:disabled),
+    [type='submit']:not(:disabled),
+    [type='reset']:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [onclick]:not(:disabled),
+    [wire\:click]:not(:disabled),
+    summary,
+    label[for],
+    select:not(:disabled),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='file']:not(:disabled),
+    input[type='date']:not(:disabled),
+    .kt-btn:not(:disabled):not(.disabled),
+    .kt-menu-link:not(.disabled),
+    .kt-dropdown-menu-link:not(.disabled),
+    .kt-tab-toggle:not(:disabled),
+    .kt-switch:not(:disabled),
+    .kt-checkbox:not(:disabled),
+    .kt-radio:not(:disabled),
+    [data-kt-modal-toggle]:not(:disabled),
+    [data-kt-modal-dismiss]:not(:disabled),
+    [data-kt-drawer-toggle]:not(:disabled),
+    [data-kt-accordion-toggle]:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [type='button']:disabled,
+    [type='submit']:disabled,
+    [type='reset']:disabled,
+    [aria-disabled='true'],
+    select:disabled,
+    input[type='checkbox']:disabled,
+    input[type='radio']:disabled,
+    input[type='file']:disabled,
+    .kt-btn:disabled,
+    .kt-btn.disabled,
+    .kt-switch:disabled,
+    .kt-checkbox:disabled,
+    .kt-radio:disabled {
+        cursor: not-allowed;
+    }
+}
+
+@layer components {
+    button.kt-btn:disabled {
+        pointer-events: auto;
+        cursor: not-allowed;
+    }
+}
+
 /* Chrome surfaces (sidebar & header sit cleanly on elevated card surface) */
 .kt-sidebar,
 .kt-header {
@@ -540,6 +596,15 @@
     padding: 0.75rem 1rem;
     text-align: left;
     white-space: nowrap;
+}
+
+.dt-container table.dataTable thead th.dt-orderable-asc,
+.dt-container table.dataTable thead th.dt-orderable-desc {
+    cursor: pointer;
+}
+
+.dt-container table.dataTable thead th.dt-orderable-none {
+    cursor: default;
 }
 
 .dt-container table.dataTable tbody td {
