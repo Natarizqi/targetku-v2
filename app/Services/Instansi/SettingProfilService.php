@@ -3,7 +3,8 @@
 namespace App\Services\Instansi;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\DataInstansi;
 use App\Models\DataManajemen;
@@ -19,7 +20,10 @@ class SettingProfilService
 
     public const PATH_LOGO_INSTANSI_TEMP = 'public/instansi/logo/temp/';
 
-    public function __construct(private readonly DataInstansiService $instansiService) {}
+    public function __construct(
+        private readonly DataInstansiService $instansiService,
+        private readonly FileStorageLibrary $files
+    ) {}
 
     public function updateForUser(User $authUser, array $data): bool
     {
@@ -44,11 +48,13 @@ class SettingProfilService
                 $foto = $data['foto'] ?? null;
 
                 if (! empty($foto)) {
-                    if (! Storage::exists(self::PATH_LOGO_INSTANSI . $foto) && Storage::exists(self::PATH_LOGO_INSTANSI_TEMP . $foto)) {
-                        Storage::copy(self::PATH_LOGO_INSTANSI_TEMP . $foto, self::PATH_LOGO_INSTANSI . $foto);
-                        Storage::delete(self::PATH_LOGO_INSTANSI_TEMP . $foto);
-                    }
-                    $payload['logo_instansi'] = $foto;
+                    $committed = $this->files->commitTempFile(
+                        self::PATH_LOGO_INSTANSI_TEMP,
+                        $foto,
+                        self::PATH_LOGO_INSTANSI,
+                        $instansi->logo_instansi
+                    );
+                    $payload['logo_instansi'] = $committed ? $committed['filename'] : $instansi->logo_instansi;
                 } else {
                     $payload['logo_instansi'] = null;
                 }
@@ -88,11 +94,13 @@ class SettingProfilService
                 $foto = $data['foto'] ?? null;
 
                 if (! empty($foto)) {
-                    if (! Storage::exists(self::PATH_FOTO_SDM . $foto) && Storage::exists(self::PATH_FOTO_SDM_TEMP . $foto)) {
-                        Storage::copy(self::PATH_FOTO_SDM_TEMP . $foto, self::PATH_FOTO_SDM . $foto);
-                        Storage::delete(self::PATH_FOTO_SDM_TEMP . $foto);
-                    }
-                    $payload['foto'] = $foto;
+                    $committed = $this->files->commitTempFile(
+                        self::PATH_FOTO_SDM_TEMP,
+                        $foto,
+                        self::PATH_FOTO_SDM,
+                        $manajemen->foto
+                    );
+                    $payload['foto'] = $committed ? $committed['filename'] : $manajemen->foto;
                 } else {
                     $payload['foto'] = null;
                 }

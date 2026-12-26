@@ -6,31 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Instansi\EDokumenRequest;
 use App\Http\Requests\Setting\LampiranFileRequest;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\DataInstansi;
 use App\Models\EDokumen;
 
 class EDokumenController extends Controller
 {
-    public string $pathLampiran = 'private/e-dokumen/lampiran/';
-
-    public string $pathLampiranTemp = 'private/e-dokumen/lampiran/temp/';
-
-    public Helpers $helpers;
-
-    public EDokumen $eDokumen;
-
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-        $this->eDokumen = new EDokumen;
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function index()
     {
@@ -38,11 +24,11 @@ class EDokumenController extends Controller
         $totalBytes = (int) $allDocs->sum('ukuran_dokumen');
 
         return view('contents.instansi.eDokumen.index', [
-            'instansi' => DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(),
+            'instansi' => DataInstansi::withoutGlobalScope('statusAktif')->select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get(),
             'summary' => [
                 'totalDokumen' => $allDocs->count(),
                 'berlampiran' => $allDocs->whereNotNull('nama_dokumen')->count(),
-                'totalUkuran' => $totalBytes > 0 ? $this->helpers->formatBytes($totalBytes) : '0 B',
+                'totalUkuran' => $totalBytes > 0 ? $this->helpers()->formatBytes($totalBytes) : '0 B',
                 'totalInstansi' => $allDocs->pluck('instansi_id')->filter()->unique()->count(),
             ],
         ]);
@@ -54,24 +40,15 @@ class EDokumenController extends Controller
             ? Auth::user()->user->instansi_id
             : $request->get('instansiId');
 
-        try {
-            DB::beginTransaction();
-
-            $saveData = EDokumen::create([
+        DB::transaction(function () use ($request, $instansiId) {
+            $dokumen = EDokumen::create([
                 'nama' => $request->get('namaDokumen'),
                 'instansi_id' => $instansiId,
             ]);
+            $dokumen->commitLampiran($request->get('folderLampiran'));
+        });
 
-            $this->eDokumen->simpanFileLampiran($saveData->id, $request->get('folderLampiran'));
-
-            DB::commit();
-
-            return $this->helpers->retunJson(200, 'Data E-Dokumen berhasil ditambahkan');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data E-Dokumen gagal ditambahkan');
-        }
+        return $this->jsonSuccess('Data E-Dokumen berhasil ditambahkan');
     }
 
     public function edit($id)
@@ -79,10 +56,10 @@ class EDokumenController extends Controller
         $eDokumen = EDokumen::with('instansi')->find($id);
 
         if (! $eDokumen) {
-            return $this->helpers->retunJson(404, 'Data E-Dokumen tidak ditemukan');
+            return $this->jsonError('Data E-Dokumen tidak ditemukan', 404);
         }
 
-        return $this->helpers->retunJson(200, 'Data E-Dokumen ditemukan', [
+        return $this->jsonSuccess('Data E-Dokumen ditemukan', [
             'namaDokumen' => $eDokumen->nama,
             'instansiId' => $eDokumen->instansi_id,
         ]);
@@ -94,95 +71,63 @@ class EDokumenController extends Controller
             ? Auth::user()->user->instansi_id
             : $request->get('instansiId');
 
-        $data = EDokumen::find($id);
+        $dokumen = EDokumen::find($id);
 
-        if (! $data) {
-            return $this->helpers->retunJson(404, 'Data E-Dokumen tidak ditemukan');
+        if (! $dokumen) {
+            return $this->jsonError('Data E-Dokumen tidak ditemukan', 404);
         }
 
-        try {
-            DB::beginTransaction();
-
-            $data->update([
+        DB::transaction(function () use ($dokumen, $request, $instansiId) {
+            $dokumen->update([
                 'nama' => $request->get('namaDokumen'),
                 'instansi_id' => $instansiId,
             ]);
+            $dokumen->commitLampiran($request->get('folderLampiran'));
+        });
 
-            $this->eDokumen->simpanFileLampiran($id, $request->get('folderLampiran'));
-
-            DB::commit();
-
-            return $this->helpers->retunJson(200, 'Data E-Dokumen berhasil diperbarui');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data E-Dokumen gagal diperbarui');
-        }
+        return $this->jsonSuccess('Data E-Dokumen berhasil diperbarui');
     }
 
     public function destroy($id)
     {
-        $eDokumen = EDokumen::find($id);
+        $dokumen = EDokumen::find($id);
 
-        if (! $eDokumen) {
-            return $this->helpers->retunJson(400, 'Data E-Dokumen tidak ditemukan');
+        if (! $dokumen) {
+            return $this->jsonError('Data E-Dokumen tidak ditemukan', 404);
         }
 
-        try {
-            DB::beginTransaction();
+        $docId = $dokumen->id;
 
-            if ($eDokumen->nama_dokumen) {
-                $hapusLampiran = $this->eDokumen->hapusLampiran($eDokumen->id, $eDokumen->nama_dokumen);
+        DB::transaction(fn () => $dokumen->delete());
 
-                if (($hapusLampiran['code'] ?? 200) != 200) {
-                    DB::rollBack();
+        $this->files->deleteDirectory(EDokumen::PATH_LAMPIRAN, $docId);
 
-                    return $this->helpers->retunJson($hapusLampiran['code'], $hapusLampiran['pesan']);
-                }
-            }
-
-            $eDokumen->delete();
-
-            DB::commit();
-
-            return $this->helpers->retunJson(200, 'Data E-Dokumen berhasil dihapus');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data E-Dokumen gagal dihapus');
-        }
+        return $this->jsonSuccess('Data E-Dokumen berhasil dihapus');
     }
 
     public function uploadLampiranFile(LampiranFileRequest $request)
     {
-        $tempFolder = $request->get('folderLampiran');
-        $originalName = $request->file('lampiran-file')->getClientOriginalName();
-        $filename = Str::random(15) . '-' . $originalName;
+        $uploaded = $this->files->uploadTemp(
+            $request->file('lampiran-file'),
+            EDokumen::PATH_LAMPIRAN_TEMP,
+            $request->get('folderLampiran')
+        );
 
-        $request->file('lampiran-file')->storeAs($this->pathLampiranTemp . $tempFolder . '/', $filename);
-
-        return $this->helpers->retunJson(200, 'Lampiran berhasil diunggah', ['filename' => $filename]);
+        return $this->jsonSuccess('Lampiran berhasil diunggah', ['filename' => $uploaded['filename']]);
     }
 
     public function hapusLampiranFile(Request $request)
     {
-        $urlFile = $request->get('filename');
-        $folderFileTemp = $request->get('folderLampiran');
-        $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp . '/' . $urlFile;
-
-        if (! Storage::exists($folderLampiranTemp)) {
-            return $this->helpers->retunJson(400, 'File lampiran tidak ditemukan');
-        }
-
-        $deleted = Storage::delete($folderLampiranTemp);
-
-        if (count(Storage::files($this->pathLampiranTemp . $folderFileTemp)) === 0) {
-            Storage::deleteDirectory($this->pathLampiranTemp . $folderFileTemp);
-        }
+        $filename = (string) $request->get('filename');
+        $deleted = $this->files->deleteTemp(
+            EDokumen::PATH_LAMPIRAN_TEMP,
+            $filename,
+            $request->get('folderLampiran')
+        );
 
         return $deleted
-            ? $this->helpers->retunJson(200, 'File lampiran berhasil dihapus', ['filename' => $urlFile])
-            : $this->helpers->retunJson(400, 'File lampiran gagal dihapus', ['filename' => $urlFile]);
+            ? $this->jsonSuccess('File lampiran berhasil dihapus', ['filename' => $filename])
+            : $this->jsonError('File lampiran gagal dihapus', 400, ['filename' => $filename]);
     }
 
     public function hapusLampiranFileMain(Request $request, $filename)
@@ -190,7 +135,7 @@ class EDokumenController extends Controller
         $lampiran = EDokumen::where('nama_dokumen', $filename)->first();
 
         if (! $lampiran) {
-            return $this->helpers->retunJson(400, 'Lampiran tidak ditemukan');
+            return $this->jsonError('Lampiran tidak ditemukan', 404);
         }
 
         $docId = $lampiran->id;
@@ -202,11 +147,9 @@ class EDokumenController extends Controller
             'ukuran_dokumen' => null,
         ]));
 
-        if ($docName) {
-            $this->eDokumen->hapusLampiran($docId, $docName);
-        }
+        $this->files->deletePermanent(EDokumen::PATH_LAMPIRAN . $docId, $docName);
 
-        return $this->helpers->retunJson(200, 'Lampiran berhasil dihapus');
+        return $this->jsonSuccess('Lampiran berhasil dihapus');
     }
 
     public function showLampiranMain($filename)
@@ -217,12 +160,6 @@ class EDokumenController extends Controller
             abort(404);
         }
 
-        $path = $lampiran->lampiranDownload;
-
-        if (! $path) {
-            abort(404);
-        }
-
-        return Storage::download($path, $lampiran->nama_dokumen);
+        return $this->files->download(EDokumen::PATH_LAMPIRAN . $lampiran->id, $lampiran->nama_dokumen);
     }
 }

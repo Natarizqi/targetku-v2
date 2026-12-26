@@ -4,17 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
+use App\Libraries\FileStorageLibrary;
 
 class PromosiProduk extends Model
 {
     use HasFactory;
 
-    public $pathFile = 'private/promosi-produk/thumbnail/';
+    public string $pathFile = 'private/promosi-produk/thumbnail/';
 
-    public $pathFileTemp = 'private/promosi-produk/thumbnail/temp/';
+    public string $pathFileTemp = 'private/promosi-produk/thumbnail/temp/';
 
     protected $table = 'promosi_produk';
 
@@ -26,96 +26,59 @@ class PromosiProduk extends Model
         'ukuran_thumbnail',
     ];
 
-    public function getFileDownloadAttribute()
+    public function getFileDownloadAttribute(): ?string
     {
-        $location = $this->id;
-        $filename = $this->nama_thumbnail;
+        $dir = $this->pathFile . $this->id;
 
-        $filePath = $this->pathFile . '/' . $location . '/' . $filename;
-
-        if (! (Storage::exists($filePath))) {
-            return null;
-        }
-
-        return $filePath;
+        return FileStorageLibrary::instance()->exists($dir, $this->nama_thumbnail)
+            ? $dir . '/' . $this->nama_thumbnail
+            : null;
     }
 
-    public function getUkuranFileHumanAttribute()
+    public function getUkuranFileHumanAttribute(): string
     {
-        $helper = Helpers::instance();
-
-        $ukuranFile = $helper->formatBytes($this->ukuran_thumbnail);
-
-        return $ukuranFile;
+        return Helpers::instance()->formatBytes($this->ukuran_thumbnail);
     }
 
-    public function getTanggalPromosiAttribute()
+    public function getTanggalPromosiAttribute(): string
     {
-        $helper = Helpers::instance();
-
-        if ($this->created_at == null) {
+        if ($this->created_at === null) {
             return '-';
-        } else {
-            return $helper->convertTanggal($this->created_at, 'd-m-Y');
         }
+
+        return Helpers::instance()->convertTanggal($this->created_at, 'd-m-Y');
     }
 
-    public function hapusFile($location, $filename)
+    public function getDeskripsiSingkatAttribute(): string
     {
-        $filePath = $this->pathFile . '/' . $location . '/' . $filename;
-
-        if (! (Storage::exists($filePath))) {
-            return [
-                'code' => 200,
-                'pesan' => 'File gagal dihapus',
-            ];
-        }
-
-        $hapusFile = Storage::delete($filePath);
-
-        if ($hapusFile) {
-            return [
-                'code' => 200,
-                'pesan' => 'File berhasil dihapus',
-            ];
-        } else {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
-        }
+        return substr((string) $this->deskripsi, 0, 75);
     }
 
-    public function simpanFile($id, $folderFileTemp)
+    public function commitThumbnail(?string $tempFolder): bool
     {
-        $data = PromosiProduk::where('id', $id)->first();
-        $dataTemp = $data;
+        $committed = FileStorageLibrary::instance()->commitTempFolder(
+            $this->pathFileTemp,
+            $tempFolder,
+            $this->pathFile . $this->id,
+            true,
+            $this->nama_thumbnail
+        );
 
-        $folderFileTemp = $this->pathFileTemp . $folderFileTemp;
-        $folderFile = $this->pathFile . '/' . $id . '/';
-
-        $allFiles = Storage::files($folderFileTemp);
-
-        // File
-        $fileInfo = [];
-
-        foreach ($allFiles as $item) {
-            $explodeFile = explode('/', $item);
-
-            PromosiProduk::where('id', $id)->update([
-                'nama_thumbnail' => $explodeFile[5],
-                'type_thumbnail' => null,
-                'ukuran_thumbnail' => Storage::size($item),
-            ]);
-
-            if ($dataTemp->nama_thumbnail) {
-                Storage::delete($folderFile . $dataTemp->nama_thumbnail);
-                Storage::copy($item, $folderFile . $explodeFile[5]);
-            } else {
-                Storage::copy($item, $folderFile . $explodeFile[5]);
-            }
+        if ($committed === []) {
+            return false;
         }
 
-        return true;
+        $latest = end($committed);
+
+        return $this->update([
+            'nama_thumbnail' => $latest['filename'],
+            'type_thumbnail' => $latest['extension'] ?: null,
+            'ukuran_thumbnail' => $latest['size'],
+        ]);
+    }
+
+    public function deleteThumbnailFile(): bool
+    {
+        return FileStorageLibrary::instance()->deletePermanent($this->pathFile . $this->id, $this->nama_thumbnail);
     }
 }

@@ -5,23 +5,24 @@ namespace App\Http\Controllers\Web\Setting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\SistemParameter;
 
 class PengaturanTampilanController extends Controller
 {
-    public $helpers;
+    private const PATH_SETTING = 'public/setting/tampilan/';
 
-    public $pathSetting = 'public/setting/tampilan/';
+    private const ALLOWED_PARAMS = [
+        'logo_sidebar',
+        'logo_menu_manajemen',
+        'logo_login_page',
+        'logo_aplikasi',
+        'favicon',
+    ];
 
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function index()
     {
@@ -29,29 +30,21 @@ class PengaturanTampilanController extends Controller
         $dataTampilan = [];
 
         foreach ($tampilan as $tampil) {
-            $filebase64 = '';
-            $dataTampilan[$tampil['nama_parameter']]['isi'] = $tampil['isi'];
-
-            if (! empty($tampil['isi']) && Storage::exists($this->pathSetting . $tampil['isi'])) {
-                $file = Storage::get($this->pathSetting . $tampil['isi']);
-                $filebase64 = base64_encode($file);
-            }
-            $dataTampilan[$tampil['nama_parameter']]['base64_image'] = $filebase64;
+            $dataTampilan[$tampil->nama_parameter] = [
+                'isi' => $tampil->isi,
+                'base64_image' => $this->files->toBase64(self::PATH_SETTING, $tampil->isi),
+            ];
         }
 
-        $data = [
+        return view('contents.setting.pengaturanTampilan.index', [
             'tampilan' => $dataTampilan,
-        ];
-
-        return view('contents.setting.pengaturanTampilan.index', $data);
+        ]);
     }
 
     public function upload(Request $request, $parameter)
     {
-        $allowed = ['logo_sidebar', 'logo_menu_manajemen', 'logo_login_page', 'logo_aplikasi', 'favicon'];
-
-        if (! in_array($parameter, $allowed, true)) {
-            return $this->helpers->retunJson(404, 'Parameter tampilan tidak valid');
+        if (! in_array($parameter, self::ALLOWED_PARAMS, true)) {
+            return $this->jsonError('Parameter tampilan tidak valid', 404);
         }
 
         $request->validate([
@@ -62,8 +55,8 @@ class PengaturanTampilanController extends Controller
             $parameter . '.max' => 'Ukuran gambar maksimal 2 MB.',
         ]);
 
-        $filename = Str::random(15) . '-' . $originalName;
-        $request->file($parameter)->storeAs($this->pathSetting, $filename);
+        $uploaded = $this->files->uploadDirect($request->file($parameter), self::PATH_SETTING);
+        $filename = $uploaded['filename'];
 
         $oldFile = DB::transaction(function () use ($parameter, $filename) {
             $sistemParameter = SistemParameter::firstOrCreate(
@@ -76,15 +69,14 @@ class PengaturanTampilanController extends Controller
             return $previous;
         });
 
-        if (! empty($oldFile) && Storage::exists($this->pathSetting . $oldFile)) {
-            Storage::delete($this->pathSetting . $oldFile);
+        if ($oldFile && $oldFile !== $filename) {
+            $this->files->deletePermanent(self::PATH_SETTING, $oldFile);
         }
 
-        $base64_image = Storage::exists($this->pathSetting . $filename)
-            ? base64_encode(Storage::get($this->pathSetting . $filename))
-            : '';
-
-        return $this->helpers->retunJson(200, 'Logo / Gambar berhasil diupload', ['filename' => $filename, 'base64_image' => $base64_image]);
+        return $this->jsonSuccess('Logo / Gambar berhasil diupload', [
+            'filename' => $filename,
+            'base64_image' => $this->files->toBase64(self::PATH_SETTING, $filename),
+        ]);
     }
 
     public function delete($parameter)
@@ -92,17 +84,15 @@ class PengaturanTampilanController extends Controller
         $sistemParameter = SistemParameter::where('nama_parameter', $parameter)->first();
 
         if (! $sistemParameter) {
-            return $this->helpers->retunJson(404, 'Parameter tampilan tidak ditemukan');
+            return $this->jsonError('Parameter tampilan tidak ditemukan', 404);
         }
 
         $oldFile = $sistemParameter->isi;
 
         DB::transaction(fn () => $sistemParameter->update(['isi' => '']));
 
-        if (! empty($oldFile) && Storage::exists($this->pathSetting . $oldFile)) {
-            Storage::delete($this->pathSetting . $oldFile);
-        }
+        $this->files->deletePermanent(self::PATH_SETTING, $oldFile);
 
-        return $this->helpers->retunJson(200, 'Gambar berhasil dihapus');
+        return $this->jsonSuccess('Gambar berhasil dihapus');
     }
 }

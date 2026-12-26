@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Web\Instansi;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
 use App\Http\Requests\Instansi\AkunDataInstansiRequest;
 use App\Http\Requests\Instansi\DataInstansiRequest;
+use App\Libraries\FileStorageLibrary;
 use App\Services\Instansi\DataInstansiService;
 
 use App\Models\DataInstansi;
@@ -55,15 +55,13 @@ class DataInstansiController extends Controller
             abort(404, 'Surat pernyataan tidak ditemukan.');
         }
 
-        $filePath = $this->pathUploadSuratPernyataan . $dataInstansi->surat_pernyataan;
+        $extension = pathinfo($dataInstansi->surat_pernyataan, PATHINFO_EXTENSION);
 
-        if (! Storage::exists($filePath)) {
-            abort(404, 'File surat pernyataan tidak ditemukan.');
-        }
-
-        $extension = pathinfo($filePath, PATHINFO_EXTENSION);
-
-        return Storage::download($filePath, 'Surat Pernyataan ' . $dataInstansi->nama_instansi . '.' . $extension);
+        return FileStorageLibrary::instance()->download(
+            $this->pathUploadSuratPernyataan,
+            $dataInstansi->surat_pernyataan,
+            'Surat Pernyataan ' . $dataInstansi->nama_instansi . ($extension ? '.' . $extension : '')
+        );
     }
 
     public function edit($id)

@@ -4,27 +4,27 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
+use App\Libraries\FileStorageLibrary;
 
 class PremiumBonus extends Model
 {
     use HasFactory;
 
-    public $pathFile = 'private/premium-bonus/thumbnail/';
+    public string $pathFile = 'private/premium-bonus/thumbnail/';
 
-    public $pathFileTemp = 'private/premium-bonus/thumbnail/temp/';
+    public string $pathFileTemp = 'private/premium-bonus/thumbnail/temp/';
 
     protected $table = 'premium_bonus';
 
     protected $fillable = [
         'judul',
         'deskripsi',
+        'unggulan',
         'nama_thumbnail',
         'type_thumbnail',
         'ukuran_thumbnail',
-        'unggulan',
     ];
 
     public function lampiranFile()
@@ -32,110 +32,66 @@ class PremiumBonus extends Model
         return $this->hasMany(PremiumBonusFile::class, 'premium_bonus_id', 'id');
     }
 
-    public function getFileDownloadAttribute()
+    public function getFileDownloadAttribute(): ?string
     {
-        $location = $this->id;
-        $filename = $this->nama_thumbnail;
+        $dir = $this->pathFile . $this->id;
 
-        $filePath = $this->pathFile . '/' . $location . '/' . $filename;
-
-        if (! (Storage::exists($filePath))) {
-            return null;
-        }
-
-        return $filePath;
+        return FileStorageLibrary::instance()->exists($dir, $this->nama_thumbnail)
+            ? $dir . '/' . $this->nama_thumbnail
+            : null;
     }
 
-    public function getUkuranFileHumanAttribute()
+    public function getUkuranFileHumanAttribute(): string
     {
-        $helper = Helpers::instance();
-
-        $ukuranFile = $helper->formatBytes($this->ukuran_thumbnail);
-
-        return $ukuranFile;
+        return Helpers::instance()->formatBytes($this->ukuran_thumbnail);
     }
 
-    public function getBonusUnggulanShowAttribute()
+    public function getUnggulanBadgeAttribute(): string
     {
-        if ($this->unggulan == 'ya') {
-            return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Ya</span>';
-        }
-
-        return '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Tidak</span>';
+        return $this->unggulan === 'ya'
+            ? '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Ya</span>'
+            : '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-secondary">Tidak</span>';
     }
 
-    public function getTanggalBonusAttribute()
+    public function getTanggalBonusAttribute(): string
     {
-        $helper = Helpers::instance();
-
-        if ($this->created_at == null) {
+        if ($this->created_at === null) {
             return '-';
-        } else {
-            return $helper->convertTanggal($this->created_at, 'd-m-Y');
         }
+
+        return Helpers::instance()->convertTanggal($this->created_at, 'd-m-Y');
     }
 
-    public function getDeskripsiSingkatAttribute()
+    public function getDeskripsiSingkatAttribute(): string
     {
-        return substr($this->deskripsi, 0, 75);
+        return substr((string) $this->deskripsi, 0, 75);
     }
 
-    public function hapusFile($location, $filename)
+    public function commitThumbnail(?string $tempFolder): bool
     {
-        $filePath = $this->pathFile . '/' . $location . '/' . $filename;
+        $committed = FileStorageLibrary::instance()->commitTempFolder(
+            $this->pathFileTemp,
+            $tempFolder,
+            $this->pathFile . $this->id,
+            true,
+            $this->nama_thumbnail
+        );
 
-        if (! (Storage::exists($filePath))) {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
+        if ($committed === []) {
+            return false;
         }
 
-        $hapusFile = Storage::delete($filePath);
+        $latest = end($committed);
 
-        if ($hapusFile) {
-            return [
-                'code' => 200,
-                'pesan' => 'File berhasil dihapus',
-            ];
-        } else {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
-        }
+        return $this->update([
+            'nama_thumbnail' => $latest['filename'],
+            'type_thumbnail' => $latest['extension'] ?: null,
+            'ukuran_thumbnail' => $latest['size'],
+        ]);
     }
 
-    public function simpanFile($id, $folderFileTemp)
+    public function deleteThumbnailFile(): bool
     {
-        $data = PremiumBonus::where('id', $id)->first();
-        $dataTemp = $data;
-
-        $folderFileTemp = $this->pathFileTemp . $folderFileTemp;
-        $folderFile = $this->pathFile . '/' . $id . '/';
-
-        $allFiles = Storage::files($folderFileTemp);
-
-        // File
-        $fileInfo = [];
-
-        foreach ($allFiles as $item) {
-            $explodeFile = explode('/', $item);
-
-            PremiumBonus::where('id', $id)->update([
-                'nama_thumbnail' => $explodeFile[5],
-                'type_thumbnail' => null,
-                'ukuran_thumbnail' => Storage::size($item),
-            ]);
-
-            if ($dataTemp->nama_thumbnail) {
-                Storage::delete($folderFile . $dataTemp->nama_thumbnail);
-                Storage::copy($item, $folderFile . $explodeFile[5]);
-            } else {
-                Storage::copy($item, $folderFile . $explodeFile[5]);
-            }
-        }
-
-        return true;
+        return FileStorageLibrary::instance()->deletePermanent($this->pathFile . $this->id, $this->nama_thumbnail);
     }
 }

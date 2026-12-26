@@ -5,30 +5,20 @@ namespace App\Http\Controllers\Web\Setting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Setting\FileImageUpload;
 use App\Http\Requests\Setting\PromosiProdukRequest;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\PromosiProduk;
 
 class PromosiProdukController extends Controller
 {
-    public $pathFile = 'private/promosi-produk/thumbnail/';
+    private const PATH_THUMBNAIL = 'private/promosi-produk/thumbnail/';
 
-    public $pathFileTemp = 'private/promosi-produk/thumbnail/temp/';
+    private const PATH_THUMBNAIL_TEMP = 'private/promosi-produk/thumbnail/temp/';
 
-    public $helpers;
-
-    public $promosiProduk;
-
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-        $this->promosiProduk = new PromosiProduk;
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function index()
     {
@@ -37,162 +27,128 @@ class PromosiProdukController extends Controller
 
     public function store(PromosiProdukRequest $request)
     {
-        $saveData = DB::transaction(function () use ($request) {
-            $item = PromosiProduk::create([
+        $item = DB::transaction(function () use ($request) {
+            $promosi = PromosiProduk::create([
                 'judul' => $request->get('judul'),
                 'deskripsi' => $request->get('deskripsi'),
             ]);
-            $this->promosiProduk->simpanFile($item->id, $request->get('folderFile'));
+            $promosi->commitThumbnail($request->get('folderFile'));
 
-            return $item;
+            return $promosi;
         });
 
-        return $saveData
-            ? $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil ditambahkan')
-            : $this->helpers->retunJson(400, 'Data Promosi Produk Gagal ditambahkan');
+        return $item
+            ? $this->jsonSuccess('Data Promosi Produk berhasil ditambahkan')
+            : $this->jsonError('Data Promosi Produk gagal ditambahkan');
     }
 
     public function edit($id)
     {
-        $promosiProduk = PromosiProduk::where('id', $id)
-            ->first();
+        $promosiProduk = PromosiProduk::find($id);
 
-        if ($promosiProduk == null) {
-            return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
+        if (! $promosiProduk) {
+            return $this->jsonError('Data Promosi Produk tidak ditemukan', 404);
         }
 
-        $dataPromosiProduk = [
+        return $this->jsonSuccess('Data Promosi Produk ditemukan', [
             'judul' => $promosiProduk->judul,
             'deskripsi' => $promosiProduk->deskripsi,
-        ];
-
-        return $this->helpers->retunJson(200, 'Data Promosi Produk ditemukan', $dataPromosiProduk);
+        ]);
     }
 
     public function update(PromosiProdukRequest $request, $id)
     {
-        $data = PromosiProduk::find($id);
+        $promosi = PromosiProduk::find($id);
 
-        if (! $data) {
-            return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
+        if (! $promosi) {
+            return $this->jsonError('Data Promosi Produk tidak ditemukan', 404);
         }
 
-        $saveData = DB::transaction(function () use ($data, $request, $id) {
-            $updated = $data->update([
+        $saved = DB::transaction(function () use ($promosi, $request) {
+            $updated = $promosi->update([
                 'judul' => $request->get('judul'),
                 'deskripsi' => $request->get('deskripsi'),
             ]);
-            $this->promosiProduk->simpanFile($id, $request->get('folderFile'));
+            $promosi->commitThumbnail($request->get('folderFile'));
 
             return $updated;
         });
 
-        return $saveData
-            ? $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil diupdate')
-            : $this->helpers->retunJson(400, 'Data Promosi Produk Gagal diupdate');
+        return $saved
+            ? $this->jsonSuccess('Data Promosi Produk berhasil diupdate')
+            : $this->jsonError('Data Promosi Produk gagal diupdate');
     }
 
     public function destroy($id)
     {
-        $promosiProduk = PromosiProduk::find($id);
+        $promosi = PromosiProduk::find($id);
 
-        if (! $promosiProduk) {
-            return $this->helpers->retunJson(404, 'Data Promosi Produk tidak ditemukan');
+        if (! $promosi) {
+            return $this->jsonError('Data Promosi Produk tidak ditemukan', 404);
         }
 
-        $thumb = $promosiProduk->nama_thumbnail;
-        $recordId = $promosiProduk->id;
+        $recordId = $promosi->id;
 
-        DB::transaction(fn () => $promosiProduk->delete());
+        DB::transaction(fn () => $promosi->delete());
 
-        if ($thumb !== null) {
-            $this->promosiProduk->hapusFile($recordId, $thumb);
-        }
+        $this->files->deleteDirectory(self::PATH_THUMBNAIL, $recordId);
 
-        return $this->helpers->retunJson(200, 'Data Promosi Produk Berhasil dihapus');
+        return $this->jsonSuccess('Data Promosi Produk berhasil dihapus');
     }
 
     public function uploadFile(FileImageUpload $request)
     {
-        // Temp Folder
-        $tempFolder = $request->get('folderFile');
-        $originalName = $request->file('file-upload')->getClientOriginalName();
+        $uploaded = $this->files->uploadTemp(
+            $request->file('file-upload'),
+            self::PATH_THUMBNAIL_TEMP,
+            $request->get('folderFile')
+        );
 
-        $filename = Str::random(15) . '-' . $originalName;
-
-        $request->file('file-upload')->storeAs($this->pathFileTemp . $tempFolder . '/', $filename);
-
-        return $this->helpers->retunJson(200, 'File Thumbnail berhasil diupload', ['filename' => $filename]);
+        return $this->jsonSuccess('File thumbnail berhasil diupload', ['filename' => $uploaded['filename']]);
     }
 
     public function hapusFile(Request $request)
     {
-        $urlFile = $request->get('filename');
-        $folderFileTemp = $request->get('folderFile');
+        $filename = (string) $request->get('filename');
+        $deleted = $this->files->deleteTemp(self::PATH_THUMBNAIL_TEMP, $filename, $request->get('folderFile'));
 
-        $folderFileTemp = $this->pathFileTemp . $folderFileTemp . '/' . $urlFile;
-
-        if (! (Storage::exists($folderFileTemp))) {
-            return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
-        }
-
-        $hapusFolderTemp = Storage::delete($folderFileTemp);
-
-        // Hapus Folder Jika Kosong
-        $semuaFile = Storage::files($this->pathFileTemp . $folderFileTemp);
-
-        if (count($semuaFile) == 0) {
-            Storage::deleteDirectory($this->pathFileTemp . $folderFileTemp);
-        }
-
-        return $hapusFolderTemp
-            ? $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile])
-            : $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
+        return $deleted
+            ? $this->jsonSuccess('File thumbnail berhasil dihapus', ['filename' => $filename])
+            : $this->jsonError('File thumbnail gagal dihapus', 400, ['filename' => $filename]);
     }
 
     public function hapusFileMain($promosiProdukId)
     {
-        $itemModul = $promosiProdukId;
+        $promosi = PromosiProduk::find($promosiProdukId);
 
-        // Cek DB
-        $promosiProduk = PromosiProduk::find($itemModul);
-
-        if ($promosiProduk == null) {
-            return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
+        if (! $promosi) {
+            return $this->jsonError('File thumbnail tidak ditemukan', 404);
         }
 
-        $thumb = $promosiProduk->nama_thumbnail;
-        $recordId = $promosiProduk->id;
+        $thumb = $promosi->nama_thumbnail;
+        $recordId = $promosi->id;
 
-        DB::transaction(fn () => $promosiProduk->update([
+        DB::transaction(fn () => $promosi->update([
             'nama_thumbnail' => null,
             'type_thumbnail' => null,
             'ukuran_thumbnail' => null,
         ]));
 
         if ($thumb) {
-            $this->promosiProduk->hapusFile($recordId, $thumb);
+            $this->files->deletePermanent(self::PATH_THUMBNAIL . $recordId, $thumb);
         }
 
-        return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
+        return $this->jsonSuccess('File thumbnail berhasil dihapus');
     }
 
     public function showFileMain($filename)
     {
-        // Cek DB
-        $promosiProduk = PromosiProduk::where('nama_thumbnail', $filename)->first();
+        $promosi = PromosiProduk::where('nama_thumbnail', $filename)->first();
 
-        if ($promosiProduk == null) {
-            return null;
+        if (! $promosi) {
+            abort(404);
         }
 
-        $path = $promosiProduk->fileDownload;
-
-        if ($path) {
-            $file = Storage::get($path);
-
-            return response($file, 200)->header('Content-Type', 'image/jpeg');
-        } else {
-        }
+        return $this->files->inlineImage(self::PATH_THUMBNAIL . $promosi->id, $promosi->nama_thumbnail);
     }
 }

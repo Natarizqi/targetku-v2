@@ -5,34 +5,21 @@ namespace App\Http\Controllers\Web\Setting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Setting\FileImageUpload;
 use App\Http\Requests\Setting\PanduanSistemRequest;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\PanduanSistem;
 use App\Models\PanduanSistemFile;
 
 class PanduanSistemController extends Controller
 {
-    public $pathFile = 'private/panduan-sistem/thumbnail/';
+    private const PATH_THUMBNAIL = 'private/panduan-sistem/thumbnail/';
 
-    public $pathFileTemp = 'private/panduan-sistem/thumbnail/temp/';
+    private const PATH_THUMBNAIL_TEMP = 'private/panduan-sistem/thumbnail/temp/';
 
-    public $helpers;
-
-    public $panduanSistem;
-
-    public $panduanSistemFile;
-
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-        $this->panduanSistem = new PanduanSistem;
-        $this->panduanSistemFile = new PanduanSistemFile;
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function index()
     {
@@ -41,180 +28,131 @@ class PanduanSistemController extends Controller
 
     public function store(PanduanSistemRequest $request)
     {
-        try {
-            DB::beginTransaction();
-
-            // Save Data
-            $saveData = PanduanSistem::create([
+        $item = DB::transaction(function () use ($request) {
+            $panduan = PanduanSistem::create([
                 'judul' => $request->get('judul'),
                 'deskripsi' => $request->get('deskripsi'),
             ]);
+            $panduan->commitThumbnail($request->get('folderFile'));
+            PanduanSistemFile::commitFromTemp($panduan->id, $request->get('folderLampiran'));
 
-            // Copy Semua File Dari Directory dan Simpan Ke Database
-            $simpanFile = $this->panduanSistem->simpanFile($saveData->id, $request->get('folderFile'));
-            $simpanLampiran = $this->panduanSistemFile->simpanFileLampiran($saveData->id, $request->get('folderLampiran'));
+            return $panduan;
+        });
 
-            DB::commit();
-
-            return $this->helpers->retunJson(200, 'Data Panduan Sistem Berhasil ditambahkan');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data Panduan Sistem Gagal ditambahkan');
-        }
+        return $item
+            ? $this->jsonSuccess('Data Panduan Sistem berhasil ditambahkan')
+            : $this->jsonError('Data Panduan Sistem gagal ditambahkan');
     }
 
     public function edit($id)
     {
-        $panduanSistem = PanduanSistem::where('id', $id)
-            ->first();
+        $panduanSistem = PanduanSistem::find($id);
 
-        if ($panduanSistem == null) {
-            return $this->helpers->retunJson(404, 'Data Panduan Sistem tidak ditemukan');
+        if (! $panduanSistem) {
+            return $this->jsonError('Data Panduan Sistem tidak ditemukan', 404);
         }
 
-        $dataPanduanSistem = [
+        return $this->jsonSuccess('Data Panduan Sistem ditemukan', [
             'judul' => $panduanSistem->judul,
             'deskripsi' => $panduanSistem->deskripsi,
-        ];
-
-        return $this->helpers->retunJson(200, 'Data Panduan Sistem ditemukan', $dataPanduanSistem);
+        ]);
     }
 
     public function update(PanduanSistemRequest $request, $id)
     {
-        $data = PanduanSistem::find($id);
+        $panduan = PanduanSistem::find($id);
 
-        try {
-            DB::beginTransaction();
+        if (! $panduan) {
+            return $this->jsonError('Data Panduan Sistem tidak ditemukan', 404);
+        }
 
-            // Update Data
-            $saveData = $data->update([
+        $saved = DB::transaction(function () use ($panduan, $request) {
+            $updated = $panduan->update([
                 'judul' => $request->get('judul'),
                 'deskripsi' => $request->get('deskripsi'),
-                'unggulan' => $request->get('unggulanType'),
             ]);
+            $panduan->commitThumbnail($request->get('folderFile'));
+            PanduanSistemFile::commitFromTemp($panduan->id, $request->get('folderLampiran'));
 
-            // Copy Semua File Dari Directory dan Simpan Ke Database
-            $simpanFile = $this->panduanSistem->simpanFile($id, $request->get('folderFile'));
-            $simpanFileLampiran = $this->panduanSistemFile->simpanFileLampiran($id, $request->get('folderLampiran'));
+            return $updated;
+        });
 
-            DB::commit();
-
-            return $this->helpers->retunJson(200, 'Data Panduan Sistem Berhasil diupdate');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data Panduan Sistem Gagal diupdate');
-        }
+        return $saved
+            ? $this->jsonSuccess('Data Panduan Sistem berhasil diupdate')
+            : $this->jsonError('Data Panduan Sistem gagal diupdate');
     }
 
     public function destroy($id)
     {
-        $panduanSistem = PanduanSistem::with('lampiranFile')->find($id);
+        $panduan = PanduanSistem::find($id);
 
-        if (! $panduanSistem) {
-            return $this->helpers->retunJson(404, 'Data Panduan Sistem tidak ditemukan');
+        if (! $panduan) {
+            return $this->jsonError('Data Panduan Sistem tidak ditemukan', 404);
         }
 
-        $recordId = $panduanSistem->id;
-        $thumb = $panduanSistem->nama_thumbnail;
-        $hasLampiran = $panduanSistem->lampiranFile->isNotEmpty();
+        $recordId = $panduan->id;
 
-        DB::transaction(fn () => $panduanSistem->delete());
+        DB::transaction(fn () => $panduan->delete());
 
-        if ($thumb !== null) {
-            $this->panduanSistem->hapusFile($recordId, $thumb);
-        }
+        $this->files->deleteDirectory(self::PATH_THUMBNAIL, $recordId);
+        PanduanSistemFile::deleteAllFilesFor($recordId);
 
-        if ($hasLampiran) {
-            $this->panduanSistemFile->hapusFileLampiranAll($recordId);
-        }
-
-        return $this->helpers->retunJson(200, 'Data Panduan Sistem Berhasil dihapus');
+        return $this->jsonSuccess('Data Panduan Sistem berhasil dihapus');
     }
 
     public function uploadFile(FileImageUpload $request)
     {
-        // Temp Folder
-        $tempFolder = $request->get('folderFile');
-        $originalName = $request->file('file-upload')->getClientOriginalName();
+        $uploaded = $this->files->uploadTemp(
+            $request->file('file-upload'),
+            self::PATH_THUMBNAIL_TEMP,
+            $request->get('folderFile')
+        );
 
-        $filename = Str::random(15) . '-' . $originalName;
-
-        $request->file('file-upload')->storeAs($this->pathFileTemp . $tempFolder . '/', $filename);
-
-        return $this->helpers->retunJson(200, 'File Thumbnail berhasil diupload', ['filename' => $filename]);
+        return $this->jsonSuccess('File thumbnail berhasil diupload', ['filename' => $uploaded['filename']]);
     }
 
     public function hapusFile(Request $request)
     {
-        $urlFile = $request->get('filename');
-        $folderFileTemp = $request->get('folderFile');
+        $filename = (string) $request->get('filename');
+        $deleted = $this->files->deleteTemp(self::PATH_THUMBNAIL_TEMP, $filename, $request->get('folderFile'));
 
-        $folderFileTemp = $this->pathFileTemp . $folderFileTemp . '/' . $urlFile;
-
-        if (! (Storage::exists($folderFileTemp))) {
-            return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
-        }
-
-        $hapusFolderTemp = Storage::delete($folderFileTemp);
-
-        // Hapus Folder Jika Kosong
-        $semuaFile = Storage::files($this->pathFileTemp . $folderFileTemp);
-
-        if (count($semuaFile) == 0) {
-            Storage::deleteDirectory($this->pathFileTemp . $folderFileTemp);
-        }
-
-        return $hapusFolderTemp
-            ? $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile])
-            : $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
+        return $deleted
+            ? $this->jsonSuccess('File thumbnail berhasil dihapus', ['filename' => $filename])
+            : $this->jsonError('File thumbnail gagal dihapus', 400, ['filename' => $filename]);
     }
 
     public function hapusFileMain($panduanSistemId)
     {
-        $itemModul = $panduanSistemId;
+        $panduan = PanduanSistem::find($panduanSistemId);
 
-        // Cek DB
-        $panduanSistem = PanduanSistem::find($itemModul);
-
-        if ($panduanSistem == null) {
-            return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
+        if (! $panduan) {
+            return $this->jsonError('File thumbnail tidak ditemukan', 404);
         }
 
-        $thumb = $panduanSistem->nama_thumbnail;
-        $recordId = $panduanSistem->id;
+        $thumb = $panduan->nama_thumbnail;
+        $recordId = $panduan->id;
 
-        DB::transaction(fn () => $panduanSistem->update([
+        DB::transaction(fn () => $panduan->update([
             'nama_thumbnail' => null,
             'type_thumbnail' => null,
             'ukuran_thumbnail' => null,
         ]));
 
         if ($thumb) {
-            $this->panduanSistem->hapusFile($recordId, $thumb);
+            $this->files->deletePermanent(self::PATH_THUMBNAIL . $recordId, $thumb);
         }
 
-        return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
+        return $this->jsonSuccess('File thumbnail berhasil dihapus');
     }
 
     public function showFileMain($filename)
     {
-        // Cek DB
-        $panduanSistem = PanduanSistem::where('nama_thumbnail', $filename)->first();
+        $panduan = PanduanSistem::where('nama_thumbnail', $filename)->first();
 
-        if ($panduanSistem == null) {
-            return null;
+        if (! $panduan) {
+            abort(404);
         }
 
-        $path = $panduanSistem->fileDownload;
-
-        if ($path) {
-            $file = Storage::get($path);
-
-            return response($file, 200)->header('Content-Type', 'image/jpeg');
-        } else {
-        }
+        return $this->files->inlineImage(self::PATH_THUMBNAIL . $panduan->id, $panduan->nama_thumbnail);
     }
 }

@@ -5,161 +5,76 @@ namespace App\Http\Controllers\Web\ProgramKerja;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\ProgramKerja\FileUploadRequest;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaDokumen;
 
 class DokumenController extends Controller
 {
-    public $pathDokumenPendukung = 'private/programKerja/dokumen/';
+    public const PATH_DOKUMEN = 'private/programKerja/dokumen/';
 
-    public $pathDokumenPendukungTemp = 'private/programKerja/dokumen/temp/';
-
-    public $helpers;
-
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function index($programKerjaId)
     {
-        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
-
-        return view('contents.programKerja.dokumen.index', $data);
+        return view('contents.programKerja.dokumen.index', [
+            'programKerja' => ProgramKerjaData::find($programKerjaId),
+        ]);
     }
 
     public function uploadFilePendukung(FileUploadRequest $request)
     {
-        $originalName = $request->file('filePendukung')->getClientOriginalName();
-        $extension = $request->file('filePendukung')->getClientOriginalExtension();
-        $size = $request->file('filePendukung')->getSize();
-
-        $location = $request->get('pekerjaan');
-
-        // Check File di Storage
-        if (Storage::exists($this->pathDokumenPendukung . $location . '/' . $originalName)) {
-            $filename = Str::random(5) . '-' . $originalName;
-        } else {
-            $filename = $originalName;
-        }
-
-        // Check file di DB
-        // $dokumenPendukungCount = ProgramKerjaDokumen::where('kurikulum_login_diklat_id', $request->get('kurikulum'))->count();
-
-        // if ($dokumenPendukungCount >= 5) {
-        //     return $this->helpers->retunJson(400, 'Maximal file yang bisa diupload adalah 5 file');
-        // }
+        $pekerjaanId = (int) $request->get('pekerjaan');
+        $targetDir = self::PATH_DOKUMEN . $pekerjaanId;
+        $uploaded = $this->files->uploadDirect($request->file('filePendukung'), $targetDir, null, true);
 
         try {
-            DB::beginTransaction();
+            DB::transaction(function () use ($pekerjaanId, $uploaded) {
+                ProgramKerjaDokumen::create([
+                    'pekerjaan_id' => $pekerjaanId,
+                    'nama_dokumen' => $uploaded['filename'],
+                    'type_dokumen' => $uploaded['extension'],
+                    'ukuran_dokumen' => $uploaded['size'],
+                ]);
+            });
 
-            // Simpan di Storage
-            $path = $request->file('filePendukung')->storeAs($this->pathDokumenPendukung . $location, $filename);
-
-            // Simpan Database
-            $saveData = ProgramKerjaDokumen::create([
-                'pekerjaan_id' => $request->get('pekerjaan'),
-                'nama_dokumen' => $filename,
-                'type_dokumen' => $extension,
-                'ukuran_dokumen' => $size,
-            ]);
-
-            DB::commit();
-
-            if ($saveData) {
-                return $this->helpers->retunJson(200, 'Dokumen Pendukung berhasil ditambahkan', ['filename' => $filename]);
-            } else {
-                Storage::delete($this->pathDokumenPendukung . $location . '/' . $filename);
-
-                return $this->helpers->retunJson(400, 'Dokumen Pendukung gagal ditambahkan');
-            }
+            return $this->jsonSuccess('Dokumen pendukung berhasil ditambahkan', ['filename' => $uploaded['filename']]);
         } catch (\Throwable $th) {
-            DB::rollBack();
+            $this->files->deletePermanent($targetDir, $uploaded['filename']);
 
-            return $this->helpers->retunJson(400, 'Dokumen Pendukung gagal ditambahkan');
+            return $this->jsonError('Dokumen pendukung gagal ditambahkan');
         }
     }
 
     public function hapusFilePendukung(Request $request)
     {
-        $itemModul = $request->get('item');
+        $dokumen = ProgramKerjaDokumen::find($request->get('item'));
 
-        // Cek DB
-        $dokumenPendukung = ProgramKerjaDokumen::where('id', $itemModul)->with('pekerjaan')->first();
-
-        if ($dokumenPendukung == null) {
-            return $this->helpers->retunJson(400, 'File Pendukung gagal dihapus');
+        if (! $dokumen) {
+            return $this->jsonError('Dokumen pendukung tidak ditemukan', 404);
         }
 
-        // Cek Jika User Boleh menghapus Kurikulum
-        // $cekIsiPermission = $this->instansiPeserta->checkUserPermissionInstansiPeserta($dokumenPendukung->kurikulumLoginDiklat->instansi_peserta_id);
+        $pekerjaanId = $dokumen->pekerjaan_id;
+        $filename = $dokumen->nama_dokumen;
 
-        // if ($cekIsiPermission == false) {
-        //     return $this->helpers->retunJson(400, 'File Pendukung gagal dihapus');
-        // }
+        DB::transaction(fn () => $dokumen->delete());
 
-        $location = $dokumenPendukung->pekerjaan_id;
-        $filename = $dokumenPendukung->nama_dokumen;
+        $this->files->deletePermanent(self::PATH_DOKUMEN . $pekerjaanId, $filename);
 
-        $dokumenPendukungPath = $this->pathDokumenPendukung . $location . '/' . $filename;
-
-        try {
-            DB::beginTransaction();
-
-            $dokumenPendukung->delete();
-
-            if (Storage::exists($dokumenPendukungPath)) {
-                Storage::delete($dokumenPendukungPath);
-            }
-
-            DB::commit();
-
-            return $this->helpers->retunJson(200, 'Dokumen Pendukung berhasil dihapus');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Dokumen Pendukung gagal dihapus');
-        }
+        return $this->jsonSuccess('Dokumen pendukung berhasil dihapus');
     }
 
     public function show($programKerjaId, $itemModul)
     {
-        // Cek DB
-        $dokumenPendukung = ProgramKerjaDokumen::where('id', $itemModul)->with('pekerjaan')->first();
+        $dokumen = ProgramKerjaDokumen::find($itemModul);
 
-        if ($dokumenPendukung == null) {
-            return abort(404);
-        }
-
-        // if (Auth::user()->user_type == 'App\Models\MasterPeserta') {
-        //     $userLogin = Auth::user()->user;
-
-        //     if ($userLogin->instansi_id != $dokumenPendukung->kurikulumLoginDiklat->instansi_peserta_id) {
-        //         return abort(404);
-        //     }
-        // }
-
-        // if (Auth::user()->user_type != 'App\Models\MasterPeserta') {
-        //     // Cek Jika User Boleh melihat Kurikulum
-        //     $cekIsiPermission = $this->instansiPeserta->checkUserPermissionInstansiPeserta($dokumenPendukung->kurikulumLoginDiklat->instansi_peserta_id);
-
-        //     if ($cekIsiPermission == false) {
-        //         return abort(404);
-        //     }
-        // }
-
-        $path = $dokumenPendukung->dokumenPendukungDownload;
-
-        if ($path) {
-            return Storage::download($path);
-        } else {
+        if (! $dokumen) {
             abort(404);
         }
+
+        return $this->files->download(self::PATH_DOKUMEN . $dokumen->pekerjaan_id, $dokumen->nama_dokumen);
     }
 }

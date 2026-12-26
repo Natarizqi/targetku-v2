@@ -5,109 +5,71 @@ namespace App\Http\Controllers\Web\Setting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Setting\LampiranFileRequest;
+use App\Libraries\FileStorageLibrary;
 
-use App\Models\PremiumBonus;
 use App\Models\PremiumBonusFile;
 
 class PremiumBonusFileLampiranController extends Controller
 {
-    public $pathLampiran = 'private/premium-bonus/lampiran/';
-
-    public $pathLampiranTemp = 'private/premium-bonus/lampiran/temp/';
-
-    public $helpers;
-
-    public $premiumBonus;
-
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-        $this->premiumBonus = new PremiumBonus;
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function uploadLampiranFile(LampiranFileRequest $request)
     {
-        // Temp Folder
-        $tempFolder = $request->get('folderLampiran');
-        $originalName = $request->file('lampiran-file')->getClientOriginalName();
+        $uploaded = $this->files->uploadTemp(
+            $request->file('lampiran-file'),
+            PremiumBonusFile::PATH_LAMPIRAN_TEMP,
+            $request->get('folderLampiran')
+        );
 
-        $filename = Str::random(15) . '-' . $originalName;
-
-        $request->file('lampiran-file')->storeAs($this->pathLampiranTemp . $tempFolder . '/', $filename);
-
-        return $this->helpers->retunJson(200, 'Lampiran berhasil diupload', ['filename' => $filename]);
+        return $this->jsonSuccess('Lampiran berhasil diupload', ['filename' => $uploaded['filename']]);
     }
 
     public function hapusLampiranFile(Request $request)
     {
-        $urlFile = $request->get('filename');
-        $folderFileTemp = $request->get('folderLampiran');
+        $filename = (string) $request->get('filename');
+        $deleted = $this->files->deleteTemp(
+            PremiumBonusFile::PATH_LAMPIRAN_TEMP,
+            $filename,
+            $request->get('folderLampiran')
+        );
 
-        $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp . '/' . $urlFile;
-
-        if (! (Storage::exists($folderLampiranTemp))) {
-            return $this->helpers->retunJson(400, 'File Lampiran gagal dihapus');
-        }
-
-        $hapusFolderTemp = Storage::delete($folderLampiranTemp);
-
-        // Hapus Folder Jika Kosong
-        $semuaFile = Storage::files($this->pathLampiranTemp . $folderFileTemp);
-
-        if (count($semuaFile) == 0) {
-            Storage::deleteDirectory($this->pathLampiranTemp . $folderFileTemp);
-        }
-
-        return $hapusFolderTemp
-            ? $this->helpers->retunJson(200, 'File Lampiran berhasil dihapus', ['filename' => $urlFile])
-            : $this->helpers->retunJson(400, 'File Lampiran gagal dihapus', ['filename' => $urlFile]);
+        return $deleted
+            ? $this->jsonSuccess('File lampiran berhasil dihapus', ['filename' => $filename])
+            : $this->jsonError('File lampiran gagal dihapus', 400, ['filename' => $filename]);
     }
 
     public function hapusLampiranFileMain(Request $request, $bonusId)
     {
-        $itemModul = $request->get('item');
+        $fileId = $request->get('item') ?: $bonusId;
+        $lampiran = PremiumBonusFile::find($fileId);
 
-        // Cek DB
-        $lampiran = PremiumBonusFile::find($itemModul);
-
-        if ($lampiran == null) {
-            return $this->helpers->retunJson(400, 'Lampiran gagal dihapus');
+        if (! $lampiran) {
+            return $this->jsonError('Lampiran tidak ditemukan', 404);
         }
 
         $location = $lampiran->premium_bonus_id;
         $filename = $lampiran->nama_dokumen;
 
-        $lampiranPath = $this->pathLampiran . $location . '/' . $filename;
-
         DB::transaction(fn () => $lampiran->delete());
 
-        if (Storage::exists($lampiranPath)) {
-            Storage::delete($lampiranPath);
-        }
+        $this->files->deletePermanent(PremiumBonusFile::PATH_LAMPIRAN . $location, $filename);
 
-        return $this->helpers->retunJson(200, 'Lampiran berhasil dihapus');
+        return $this->jsonSuccess('Lampiran berhasil dihapus');
     }
 
     public function showLampiranMain($filename)
     {
-        // Cek DB
         $lampiran = PremiumBonusFile::where('nama_dokumen', $filename)->first();
 
-        if ($lampiran == null) {
-            return abort(404);
-        }
-
-        $path = $lampiran->lampiranDownload;
-
-        if ($path) {
-            return Storage::download($path);
-        } else {
+        if (! $lampiran) {
             abort(404);
         }
+
+        return $this->files->download(
+            PremiumBonusFile::PATH_LAMPIRAN . $lampiran->premium_bonus_id,
+            $lampiran->nama_dokumen
+        );
     }
 }

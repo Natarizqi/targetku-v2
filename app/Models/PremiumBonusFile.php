@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
+use App\Libraries\FileStorageLibrary;
 
 use Carbon\Carbon;
 
@@ -14,9 +14,13 @@ class PremiumBonusFile extends Model
 {
     use HasFactory;
 
-    public $pathLampiran = 'private/premium-bonus/lampiran/';
+    public const PATH_LAMPIRAN = 'private/premium-bonus/lampiran/';
 
-    public $pathLampiranTemp = 'private/premium-bonus/lampiran/temp/';
+    public const PATH_LAMPIRAN_TEMP = 'private/premium-bonus/lampiran/temp/';
+
+    public string $pathLampiran = self::PATH_LAMPIRAN;
+
+    public string $pathLampiranTemp = self::PATH_LAMPIRAN_TEMP;
 
     protected $table = 'premium_bonus_file';
 
@@ -32,89 +36,52 @@ class PremiumBonusFile extends Model
         return $this->belongsTo(PremiumBonus::class, 'premium_bonus_id', 'id');
     }
 
-    public function getLampiranDownloadAttribute()
+    public function getLampiranDownloadAttribute(): ?string
     {
-        $location = $this->premium_bonus_id;
-        $filename = $this->nama_dokumen;
+        $dir = self::PATH_LAMPIRAN . $this->premium_bonus_id;
 
-        $dokumenPath = $this->pathLampiran . $location . '/' . $filename;
-
-        if (! (Storage::exists($dokumenPath))) {
-            return null;
-        }
-
-        return $dokumenPath;
+        return FileStorageLibrary::instance()->exists($dir, $this->nama_dokumen)
+            ? $dir . '/' . $this->nama_dokumen
+            : null;
     }
 
-    public function getUkuranDokumenHumanAttribute()
+    public function getUkuranDokumenHumanAttribute(): string
     {
-        $helper = Helpers::instance();
-
-        $ukuranFile = $helper->formatBytes($this->ukuran_dokumen);
-
-        return $ukuranFile;
+        return Helpers::instance()->formatBytes($this->ukuran_dokumen);
     }
 
-    public function getCreatedAtHumanAttribute()
+    public function getCreatedAtHumanAttribute(): string
     {
-        $createdAt = Carbon::parse($this->created_at)->diffForHumans();
-
-        return $createdAt;
+        return Carbon::parse($this->created_at)->diffForHumans();
     }
 
-    public function hapusFileLampiranAll($location)
+    public static function commitFromTemp(int $bonusId, ?string $tempFolder): bool
     {
-        $filePath = $this->pathLampiran . '/' . $location;
+        $committed = FileStorageLibrary::instance()->commitTempFolder(
+            self::PATH_LAMPIRAN_TEMP,
+            $tempFolder,
+            self::PATH_LAMPIRAN . $bonusId
+        );
 
-        if (! (Storage::exists($filePath))) {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
+        if ($committed === []) {
+            return true;
         }
 
-        $hapusFile = Storage::deleteDirectory($filePath);
+        $now = now();
+        $rows = array_map(fn (array $file) => [
+            'premium_bonus_id' => $bonusId,
+            'nama_dokumen' => $file['filename'],
+            'type_dokumen' => $file['extension'] ?: null,
+            'ukuran_dokumen' => $file['size'],
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $committed);
 
-        if ($hapusFile) {
-            return [
-                'code' => 200,
-                'pesan' => 'File berhasil dihapus',
-            ];
-        } else {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
-        }
+        return self::insert($rows);
     }
 
-    public function simpanFileLampiran($id, $folderFileTemp)
+    public static function deleteAllFilesFor(int $bonusId): bool
     {
-        $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp;
-        $folderLampiran = $this->pathLampiran . $id . '/';
-
-        $allFiles = Storage::files($folderLampiranTemp);
-
-        // File
-
-        $fileInfo = [];
-
-        foreach ($allFiles as $item) {
-            $explodeFile = explode('/', $item);
-
-            array_push($fileInfo, [
-                'premium_bonus_id' => $id,
-                'nama_dokumen' => $explodeFile[5],
-                'type_dokumen' => null,
-                'ukuran_dokumen' => Storage::size($item),
-            ]);
-
-            Storage::copy($item, $folderLampiran . $explodeFile[5]);
-        }
-
-        // Simpan Database
-        $saveData = PremiumBonusFile::insert($fileInfo);
-
-        return $saveData;
+        return FileStorageLibrary::instance()->deleteDirectory(self::PATH_LAMPIRAN, $bonusId);
     }
 }

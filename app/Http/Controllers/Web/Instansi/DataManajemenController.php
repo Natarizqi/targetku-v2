@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Web\Instansi;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 use App\Helpers\Helpers;
 use App\Http\Requests\Instansi\DataManajemenRequest;
 use App\Imports\DataManajemenImport;
+use App\Libraries\FileStorageLibrary;
 use App\Services\Instansi\DataManajemenService;
 
 use App\Models\DataInstansi;
@@ -177,17 +176,13 @@ class DataManajemenController extends Controller
 
         $fileOriginal = $request->file('data_manajemen_import');
         $originalName = $fileOriginal->getClientOriginalName();
-        $filename = Str::random(15) . '-' . $originalName;
-        $fileOriginal->storeAs($this->pathImportDataManajemenTemp, $filename);
-        $urlFile = $this->pathImportDataManajemenTemp . $filename;
+        $uploaded = FileStorageLibrary::instance()->uploadTemp($fileOriginal, $this->pathImportDataManajemenTemp);
 
         $import = new DataManajemenImport;
         Excel::import($import, $fileOriginal);
         $getRowCount = $import->getRowCount();
 
-        if (Storage::exists($urlFile)) {
-            Storage::delete($urlFile);
-        }
+        FileStorageLibrary::instance()->deleteTemp($this->pathImportDataManajemenTemp, $uploaded['filename']);
 
         if ($getRowCount <= 0) {
             return $this->helpers->retunJson(400, 'Tidak ada data yang terimpor, periksa kembali isi file Excel Anda');

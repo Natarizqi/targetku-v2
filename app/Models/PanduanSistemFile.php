@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
+use App\Libraries\FileStorageLibrary;
 
 use Carbon\Carbon;
 
@@ -14,9 +14,13 @@ class PanduanSistemFile extends Model
 {
     use HasFactory;
 
-    public $pathLampiran = 'private/panduan-sistem/lampiran/';
+    public const PATH_LAMPIRAN = 'private/panduan-sistem/lampiran/';
 
-    public $pathLampiranTemp = 'private/panduan-sistem/lampiran/temp/';
+    public const PATH_LAMPIRAN_TEMP = 'private/panduan-sistem/lampiran/temp/';
+
+    public string $pathLampiran = self::PATH_LAMPIRAN;
+
+    public string $pathLampiranTemp = self::PATH_LAMPIRAN_TEMP;
 
     protected $table = 'panduan_sistem_file';
 
@@ -27,94 +31,57 @@ class PanduanSistemFile extends Model
         'ukuran_dokumen',
     ];
 
-    public function premiumBonus()
+    public function panduanSistem()
     {
-        return $this->belongsTo(PremiumBonus::class, 'panduan_sistem_id', 'id');
+        return $this->belongsTo(PanduanSistem::class, 'panduan_sistem_id', 'id');
     }
 
-    public function getLampiranDownloadAttribute()
+    public function getLampiranDownloadAttribute(): ?string
     {
-        $location = $this->panduan_sistem_id;
-        $filename = $this->nama_dokumen;
+        $dir = self::PATH_LAMPIRAN . $this->panduan_sistem_id;
 
-        $dokumenPath = $this->pathLampiran . $location . '/' . $filename;
+        return FileStorageLibrary::instance()->exists($dir, $this->nama_dokumen)
+            ? $dir . '/' . $this->nama_dokumen
+            : null;
+    }
 
-        if (! (Storage::exists($dokumenPath))) {
-            return null;
+    public function getUkuranDokumenHumanAttribute(): string
+    {
+        return Helpers::instance()->formatBytes($this->ukuran_dokumen);
+    }
+
+    public function getCreatedAtHumanAttribute(): string
+    {
+        return Carbon::parse($this->created_at)->diffForHumans();
+    }
+
+    public static function commitFromTemp(int $panduanId, ?string $tempFolder): bool
+    {
+        $committed = FileStorageLibrary::instance()->commitTempFolder(
+            self::PATH_LAMPIRAN_TEMP,
+            $tempFolder,
+            self::PATH_LAMPIRAN . $panduanId
+        );
+
+        if ($committed === []) {
+            return true;
         }
 
-        return $dokumenPath;
+        $now = now();
+        $rows = array_map(fn (array $file) => [
+            'panduan_sistem_id' => $panduanId,
+            'nama_dokumen' => $file['filename'],
+            'type_dokumen' => $file['extension'] ?: null,
+            'ukuran_dokumen' => $file['size'],
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $committed);
+
+        return self::insert($rows);
     }
 
-    public function getUkuranDokumenHumanAttribute()
+    public static function deleteAllFilesFor(int $panduanId): bool
     {
-        $helper = Helpers::instance();
-
-        $ukuranFile = $helper->formatBytes($this->ukuran_dokumen);
-
-        return $ukuranFile;
-    }
-
-    public function getCreatedAtHumanAttribute()
-    {
-        $createdAt = Carbon::parse($this->created_at)->diffForHumans();
-
-        return $createdAt;
-    }
-
-    public function hapusFileLampiranAll($location)
-    {
-        $filePath = $this->pathLampiran . '/' . $location;
-
-        if (! (Storage::exists($filePath))) {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
-        }
-
-        $hapusFile = Storage::deleteDirectory($filePath);
-
-        if ($hapusFile) {
-            return [
-                'code' => 200,
-                'pesan' => 'File berhasil dihapus',
-            ];
-        } else {
-            return [
-                'code' => 400,
-                'pesan' => 'File gagal dihapus',
-            ];
-        }
-    }
-
-    public function simpanFileLampiran($id, $folderFileTemp)
-    {
-        $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp;
-        $folderLampiran = $this->pathLampiran . $id . '/';
-
-        $allFiles = Storage::files($folderLampiranTemp);
-
-        // File
-
-        $fileInfo = [];
-
-        foreach ($allFiles as $item) {
-            $explodeFile = explode('/', $item);
-
-            array_push($fileInfo, [
-                'panduan_sistem_id' => $id,
-                'nama_dokumen' => $explodeFile[5],
-                'type_dokumen' => null,
-                'ukuran_dokumen' => Storage::size($item),
-            ]);
-
-            Storage::copy($item, $folderLampiran . $explodeFile[5]);
-        }
-
-        // Simpan Database
-        $saveData = PanduanSistemFile::insert($fileInfo);
-
-        return $saveData;
+        return FileStorageLibrary::instance()->deleteDirectory(self::PATH_LAMPIRAN, $panduanId);
     }
 }

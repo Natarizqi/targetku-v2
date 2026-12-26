@@ -5,34 +5,21 @@ namespace App\Http\Controllers\Web\Setting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Setting\FileImageUpload;
 use App\Http\Requests\Setting\PremiumBonusRequest;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\PremiumBonus;
 use App\Models\PremiumBonusFile;
 
 class PremiumBonusController extends Controller
 {
-    public $pathFile = 'private/premium-bonus/thumbnail/';
+    private const PATH_THUMBNAIL = 'private/premium-bonus/thumbnail/';
 
-    public $pathFileTemp = 'private/premium-bonus/thumbnail/temp/';
+    private const PATH_THUMBNAIL_TEMP = 'private/premium-bonus/thumbnail/temp/';
 
-    public $helpers;
-
-    public $premiumBonus;
-
-    public $premiumBonusFile;
-
-    public function __construct()
-    {
-        $this->helpers = Helpers::instance();
-        $this->premiumBonus = new PremiumBonus;
-        $this->premiumBonusFile = new PremiumBonusFile;
-    }
+    public function __construct(private readonly FileStorageLibrary $files) {}
 
     public function index()
     {
@@ -41,172 +28,134 @@ class PremiumBonusController extends Controller
 
     public function store(PremiumBonusRequest $request)
     {
-        $saveData = DB::transaction(function () use ($request) {
-            $item = PremiumBonus::create([
+        $item = DB::transaction(function () use ($request) {
+            $bonus = PremiumBonus::create([
                 'judul' => $request->get('judulBonus'),
                 'deskripsi' => $request->get('deskripsiBonus'),
                 'unggulan' => $request->get('unggulanType'),
             ]);
-            $this->premiumBonus->simpanFile($item->id, $request->get('folderFile'));
-            $this->premiumBonusFile->simpanFileLampiran($item->id, $request->get('folderLampiran'));
+            $bonus->commitThumbnail($request->get('folderFile'));
+            PremiumBonusFile::commitFromTemp($bonus->id, $request->get('folderLampiran'));
 
-            return $item;
+            return $bonus;
         });
 
-        return $saveData
-            ? $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil ditambahkan')
-            : $this->helpers->retunJson(400, 'Data Premium Bonus Gagal ditambahkan');
+        return $item
+            ? $this->jsonSuccess('Data Premium Bonus berhasil ditambahkan')
+            : $this->jsonError('Data Premium Bonus gagal ditambahkan');
     }
 
     public function edit($id)
     {
-        $premiumBonus = PremiumBonus::where('id', $id)
-            ->first();
+        $premiumBonus = PremiumBonus::find($id);
 
-        if ($premiumBonus == null) {
-            return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
+        if (! $premiumBonus) {
+            return $this->jsonError('Data Premium Bonus tidak ditemukan', 404);
         }
 
-        $dataPremiumBonus = [
+        return $this->jsonSuccess('Data Premium Bonus ditemukan', [
             'judulBonus' => $premiumBonus->judul,
             'deskripsiBonus' => $premiumBonus->deskripsi,
             'unggulanType' => $premiumBonus->unggulan,
-        ];
-
-        return $this->helpers->retunJson(200, 'Data Premium Bonus ditemukan', $dataPremiumBonus);
+        ]);
     }
 
     public function update(PremiumBonusRequest $request, $id)
     {
-        $data = PremiumBonus::find($id);
+        $bonus = PremiumBonus::find($id);
 
-        if (! $data) {
-            return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
+        if (! $bonus) {
+            return $this->jsonError('Data Premium Bonus tidak ditemukan', 404);
         }
 
-        $saveData = DB::transaction(function () use ($data, $request, $id) {
-            $updated = $data->update([
+        $saved = DB::transaction(function () use ($bonus, $request) {
+            $updated = $bonus->update([
                 'judul' => $request->get('judulBonus'),
                 'deskripsi' => $request->get('deskripsiBonus'),
                 'unggulan' => $request->get('unggulanType'),
             ]);
-            $this->premiumBonus->simpanFile($id, $request->get('folderFile'));
-            $this->premiumBonusFile->simpanFileLampiran($id, $request->get('folderLampiran'));
+            $bonus->commitThumbnail($request->get('folderFile'));
+            PremiumBonusFile::commitFromTemp($bonus->id, $request->get('folderLampiran'));
 
             return $updated;
         });
 
-        return $saveData
-            ? $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil diupdate')
-            : $this->helpers->retunJson(400, 'Data Premium Bonus Gagal diupdate');
+        return $saved
+            ? $this->jsonSuccess('Data Premium Bonus berhasil diupdate')
+            : $this->jsonError('Data Premium Bonus gagal diupdate');
     }
 
     public function destroy($id)
     {
-        $premiumBonus = PremiumBonus::with('lampiranFile')->find($id);
+        $bonus = PremiumBonus::find($id);
 
-        if (! $premiumBonus) {
-            return $this->helpers->retunJson(404, 'Data Premium Bonus tidak ditemukan');
+        if (! $bonus) {
+            return $this->jsonError('Data Premium Bonus tidak ditemukan', 404);
         }
 
-        $recordId = $premiumBonus->id;
-        $thumb = $premiumBonus->nama_thumbnail;
-        $hasLampiran = $premiumBonus->lampiranFile->isNotEmpty();
+        $recordId = $bonus->id;
 
-        DB::transaction(fn () => $premiumBonus->delete());
+        DB::transaction(fn () => $bonus->delete());
 
-        if ($thumb !== null) {
-            $this->premiumBonus->hapusFile($recordId, $thumb);
-        }
+        $this->files->deleteDirectory(self::PATH_THUMBNAIL, $recordId);
+        PremiumBonusFile::deleteAllFilesFor($recordId);
 
-        if ($hasLampiran) {
-            $this->premiumBonusFile->hapusFileLampiranAll($recordId);
-        }
-
-        return $this->helpers->retunJson(200, 'Data Premium Bonus Berhasil dihapus');
+        return $this->jsonSuccess('Data Premium Bonus berhasil dihapus');
     }
 
     public function uploadFile(FileImageUpload $request)
     {
-        // Temp Folder
-        $tempFolder = $request->get('folderFile');
-        $originalName = $request->file('file-upload')->getClientOriginalName();
+        $uploaded = $this->files->uploadTemp(
+            $request->file('file-upload'),
+            self::PATH_THUMBNAIL_TEMP,
+            $request->get('folderFile')
+        );
 
-        $filename = Str::random(15) . '-' . $originalName;
-
-        $request->file('file-upload')->storeAs($this->pathFileTemp . $tempFolder . '/', $filename);
-
-        return $this->helpers->retunJson(200, 'File Thumbnail berhasil diupload', ['filename' => $filename]);
+        return $this->jsonSuccess('File thumbnail berhasil diupload', ['filename' => $uploaded['filename']]);
     }
 
     public function hapusFile(Request $request)
     {
-        $urlFile = $request->get('filename');
-        $folderFileTemp = $request->get('folderFile');
+        $filename = (string) $request->get('filename');
+        $deleted = $this->files->deleteTemp(self::PATH_THUMBNAIL_TEMP, $filename, $request->get('folderFile'));
 
-        $folderFileTemp = $this->pathFileTemp . $folderFileTemp . '/' . $urlFile;
-
-        if (! (Storage::exists($folderFileTemp))) {
-            return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
-        }
-
-        $hapusFolderTemp = Storage::delete($folderFileTemp);
-
-        // Hapus Folder Jika Kosong
-        $semuaFile = Storage::files($this->pathFileTemp . $folderFileTemp);
-
-        if (count($semuaFile) == 0) {
-            Storage::deleteDirectory($this->pathFileTemp . $folderFileTemp);
-        }
-
-        return $hapusFolderTemp
-            ? $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus', ['filename' => $urlFile])
-            : $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus', ['filename' => $urlFile]);
+        return $deleted
+            ? $this->jsonSuccess('File thumbnail berhasil dihapus', ['filename' => $filename])
+            : $this->jsonError('File thumbnail gagal dihapus', 400, ['filename' => $filename]);
     }
 
     public function hapusFileMain($premiumBonusId)
     {
-        $itemModul = $premiumBonusId;
+        $bonus = PremiumBonus::find($premiumBonusId);
 
-        // Cek DB
-        $premiumBonus = PremiumBonus::find($itemModul);
-
-        if ($premiumBonus == null) {
-            return $this->helpers->retunJson(400, 'File Thumbnail gagal dihapus');
+        if (! $bonus) {
+            return $this->jsonError('File thumbnail tidak ditemukan', 404);
         }
 
-        $thumb = $premiumBonus->nama_thumbnail;
-        $recordId = $premiumBonus->id;
+        $thumb = $bonus->nama_thumbnail;
+        $recordId = $bonus->id;
 
-        DB::transaction(fn () => $premiumBonus->update([
+        DB::transaction(fn () => $bonus->update([
             'nama_thumbnail' => null,
             'type_thumbnail' => null,
             'ukuran_thumbnail' => null,
         ]));
 
         if ($thumb) {
-            $this->premiumBonus->hapusFile($recordId, $thumb);
+            $this->files->deletePermanent(self::PATH_THUMBNAIL . $recordId, $thumb);
         }
 
-        return $this->helpers->retunJson(200, 'File Thumbnail berhasil dihapus');
+        return $this->jsonSuccess('File thumbnail berhasil dihapus');
     }
 
     public function showFileMain($filename)
     {
-        // Cek DB
-        $premiumBonus = PremiumBonus::where('nama_thumbnail', $filename)->first();
+        $bonus = PremiumBonus::where('nama_thumbnail', $filename)->first();
 
-        if ($premiumBonus == null) {
-            return null;
+        if (! $bonus) {
+            abort(404);
         }
 
-        $path = $premiumBonus->fileDownload;
-
-        if ($path) {
-            $file = Storage::get($path);
-
-            return response($file, 200)->header('Content-Type', 'image/jpeg');
-        } else {
-        }
+        return $this->files->inlineImage(self::PATH_THUMBNAIL . $bonus->id, $bonus->nama_thumbnail);
     }
 }

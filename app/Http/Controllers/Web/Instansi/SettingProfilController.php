@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Web\Instansi;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Instansi\SettingProfilRequest;
+use App\Libraries\FileStorageLibrary;
 use App\Services\Instansi\SettingProfilService;
 
 use App\Models\DataInstansi;
@@ -17,12 +15,10 @@ use App\Models\DataManajemen;
 
 class SettingProfilController extends Controller
 {
-    public Helpers $helpers;
-
-    public function __construct(private readonly SettingProfilService $service)
-    {
-        $this->helpers = Helpers::instance();
-    }
+    public function __construct(
+        private readonly SettingProfilService $service,
+        private readonly FileStorageLibrary $files
+    ) {}
 
     public function index()
     {
@@ -49,49 +45,47 @@ class SettingProfilController extends Controller
             $ok = $this->service->updateForUser(Auth::user(), $payload);
 
             return $ok
-                ? $this->helpers->retunJson(200, 'Profil berhasil diperbarui')
-                : $this->helpers->retunJson(400, 'Profil gagal diperbarui');
+                ? $this->jsonSuccess('Profil berhasil diperbarui')
+                : $this->jsonError('Profil gagal diperbarui');
         } catch (\Throwable $th) {
-            return $this->helpers->retunJson(400, 'Terjadi kesalahan saat memperbarui profil');
+            return $this->jsonError('Terjadi kesalahan saat memperbarui profil');
         }
     }
 
     public function upload(Request $request)
     {
-        if (! $request->hasFile('file')) {
-            return $this->helpers->retunJson(422, 'File gambar tidak ditemukan');
-        }
+        $request->validate([
+            'file' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ], [
+            'file.required' => 'Pilih file gambar terlebih dahulu.',
+            'file.image' => 'File harus berupa gambar yang valid.',
+            'file.mimes' => 'Format gambar harus PNG, JPG, JPEG, atau WEBP.',
+            'file.max' => 'Ukuran gambar maksimal 2 MB.',
+        ]);
 
-        $originalName = $request->file('file')->getClientOriginalName();
-        $filename = Str::random(15) . '-' . $originalName;
+        $tempDir = Auth::user()->user_type === DataInstansi::class
+            ? SettingProfilService::PATH_LOGO_INSTANSI_TEMP
+            : SettingProfilService::PATH_FOTO_SDM_TEMP;
 
-        if (Auth::user()->user_type === DataInstansi::class) {
-            $request->file('file')->storeAs(SettingProfilService::PATH_LOGO_INSTANSI_TEMP, $filename);
-        } elseif (Auth::user()->user_type === DataManajemen::class) {
-            $request->file('file')->storeAs(SettingProfilService::PATH_FOTO_SDM_TEMP, $filename);
-        }
+        $uploaded = $this->files->uploadTemp($request->file('file'), $tempDir);
 
-        return $this->helpers->retunJson(200, 'Foto profil berhasil diunggah', ['filename' => $filename]);
+        return $this->jsonSuccess('Foto profil berhasil diunggah', ['filename' => $uploaded['filename']]);
     }
 
     public function delete(Request $request)
     {
         $foto = (string) $request->get('foto', '');
 
-        if ($foto === '') {
-            return $this->helpers->retunJson(200, 'Foto profil dihapus');
-        }
-
-        $paths = Auth::user()->user_type === DataInstansi::class
-            ? [SettingProfilService::PATH_LOGO_INSTANSI . $foto, SettingProfilService::PATH_LOGO_INSTANSI_TEMP . $foto]
-            : [SettingProfilService::PATH_FOTO_SDM . $foto, SettingProfilService::PATH_FOTO_SDM_TEMP . $foto];
-
-        foreach ($paths as $path) {
-            if (Storage::exists($path)) {
-                Storage::delete($path);
+        if ($foto !== '') {
+            if (Auth::user()->user_type === DataInstansi::class) {
+                $this->files->deletePermanent(SettingProfilService::PATH_LOGO_INSTANSI, $foto);
+                $this->files->deleteTemp(SettingProfilService::PATH_LOGO_INSTANSI_TEMP, $foto);
+            } else {
+                $this->files->deletePermanent(SettingProfilService::PATH_FOTO_SDM, $foto);
+                $this->files->deleteTemp(SettingProfilService::PATH_FOTO_SDM_TEMP, $foto);
             }
         }
 
-        return $this->helpers->retunJson(200, 'Foto profil berhasil dihapus');
+        return $this->jsonSuccess('Foto profil berhasil dihapus');
     }
 }

@@ -4,12 +4,10 @@ namespace App\Http\Controllers\Web\Instansi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
-use App\Helpers\Helpers;
 use App\Http\Requests\Instansi\RegistrasiRequest;
+use App\Libraries\FileStorageLibrary;
 use App\Services\Instansi\DataInstansiService;
 
 use App\Models\SistemParameter;
@@ -17,21 +15,18 @@ use App\Models\Term;
 
 class RegistrasiController extends Controller
 {
-    public Helpers $helpers;
+    public const PATH_SURAT = 'public/instansi/surat-pernyataan/data/';
 
-    public string $pathUploadSuratRegistrasi = 'public/instansi/surat-pernyataan/data/';
+    public const PATH_SURAT_TEMP = 'public/instansi/surat-pernyataan/data/temp/';
 
-    public string $pathUploadSuratRegistrasiTemp = 'public/instansi/surat-pernyataan/data/temp/';
-
-    public function __construct(private readonly DataInstansiService $instansiService)
-    {
-        $this->helpers = Helpers::instance();
-    }
+    public function __construct(
+        private readonly DataInstansiService $instansiService,
+        private readonly FileStorageLibrary $files
+    ) {}
 
     public function index()
     {
-        $sistemParameter = new SistemParameter;
-        $globalLabel = $sistemParameter->settingDefault();
+        $globalLabel = (new SistemParameter)->settingDefault();
         $kebijakanPrivasi = Term::where('slug', 'kebijakan-privasi-platform')->first();
         $syaratKetentuan = Term::where('slug', 'syarat-dan-ketentuan-pengguna')->first();
         $pesanNonAktif = SistemParameter::where('nama_parameter', 'pesan_user_nonaktif')->first();
@@ -57,66 +52,51 @@ class RegistrasiController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return $this->helpers->retunJson(422, $validator->errors()->first(), $validator->errors());
+            return $this->jsonError($validator->errors()->first(), 422, $validator->errors());
         }
 
-        $file = $request->file('data_upload_surat');
-        $safeOriginal = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-        $filename = Str::random(15) . '-' . $safeOriginal;
-        $upload = $file->storeAs($this->pathUploadSuratRegistrasiTemp, $filename);
+        $uploaded = $this->files->uploadTemp($request->file('data_upload_surat'), self::PATH_SURAT_TEMP);
 
-        return $upload
-            ? $this->helpers->retunJson(200, 'Surat pernyataan berhasil diunggah', ['filename' => $filename])
-            : $this->helpers->retunJson(400, 'Gagal mengunggah surat pernyataan');
+        return $this->jsonSuccess('Surat pernyataan berhasil diunggah', ['filename' => $uploaded['filename']]);
     }
 
     public function delete(Request $request)
     {
-        $fileSurat = basename((string) $request->filename);
-        $fileSuratPath = $this->pathUploadSuratRegistrasiTemp . $fileSurat;
+        $this->files->deleteTemp(self::PATH_SURAT_TEMP, (string) $request->filename);
 
-        if ($fileSurat !== '' && Storage::exists($fileSuratPath)) {
-            Storage::delete($fileSuratPath);
-        }
-
-        return $this->helpers->retunJson(200, 'File surat pernyataan dihapus');
+        return $this->jsonSuccess('File surat pernyataan dihapus');
     }
 
     public function verifikasi()
     {
-        $sistemParameter = new SistemParameter;
-
         return view('contents.registrasi.verifikasi', [
-            'globalLabel' => $sistemParameter->settingDefault(),
+            'globalLabel' => (new SistemParameter)->settingDefault(),
         ]);
     }
 
     public function store(RegistrasiRequest $request)
     {
-        $filename = basename((string) $request->get('filename'));
-        $tempPath = $this->pathUploadSuratRegistrasiTemp . $filename;
-        $finalPath = $this->pathUploadSuratRegistrasi . $filename;
+        $committed = $this->files->commitTempFile(
+            self::PATH_SURAT_TEMP,
+            (string) $request->get('filename'),
+            self::PATH_SURAT
+        );
 
-        if (! Storage::exists($tempPath) && ! Storage::exists($finalPath)) {
-            return $this->helpers->retunJson(422, 'File surat pernyataan tidak ditemukan, silakan unggah ulang', [
+        if (! $committed) {
+            return $this->jsonError('File surat pernyataan tidak ditemukan, silakan unggah ulang', 422, [
                 'filename' => ['File surat pernyataan tidak ditemukan, silakan unggah ulang'],
             ]);
         }
 
         try {
-            if (Storage::exists($tempPath)) {
-                Storage::copy($tempPath, $finalPath);
-                Storage::delete($tempPath);
-            }
-
             $payload = $request->validated();
-            $payload['filename'] = $filename;
+            $payload['filename'] = $committed['filename'];
 
             $this->instansiService->registerPublic($payload);
 
-            return $this->helpers->retunJson(200, 'Registrasi instansi berhasil dikirim');
+            return $this->jsonSuccess('Registrasi instansi berhasil dikirim');
         } catch (\Throwable $th) {
-            return $this->helpers->retunJson(400, 'Registrasi gagal diproses, silakan coba kembali');
+            return $this->jsonError('Registrasi gagal diproses, silakan coba kembali');
         }
     }
 }

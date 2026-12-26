@@ -10,63 +10,35 @@ use App\Helpers\Helpers;
 
 class FileImageUpload extends FormRequest
 {
-    public $helpers;
-
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->helpers = new Helpers;
-    }
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'folderFile' => 'required',
-            'file-upload' => 'required|mimes:png,jpg,jpeg|max:512',
+            'folderFile' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'file-upload' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'folderFile.required' => 'Folder File tidak boleh kosong',
-            'file-upload.required' => 'File Upload tidak boleh kosong',
-            'file-upload.mimes' => 'Format File Upload tidak sesuai',
-            'file-upload.max' => 'File Upload tidak boleh lebih dari 2MB',
+            'folderFile.required' => 'Folder file tidak boleh kosong.',
+            'folderFile.regex' => 'Format folder file tidak valid.',
+            'file-upload.required' => 'File gambar tidak boleh kosong.',
+            'file-upload.image' => 'File harus berupa gambar yang valid.',
+            'file-upload.mimes' => 'Format gambar harus PNG, JPG, JPEG, atau WEBP.',
+            'file-upload.max' => 'Ukuran gambar tidak boleh lebih dari 2 MB.',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     *
-     * @return array
-     */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));
+        throw new HttpResponseException(
+            Helpers::instance()->retunJson(422, 'Periksa kembali file gambar Anda.', $validator->errors())
+        );
     }
 }

@@ -10,63 +10,34 @@ use App\Helpers\Helpers;
 
 class LampiranFileRequest extends FormRequest
 {
-    public $helpers;
-
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->helpers = new Helpers;
-    }
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'folderLampiran' => 'required',
-            'lampiran-file' => 'required|mimes:png,jpg,jpeg,pdf,pptx,doc,docx,csv,xls,xlsx|max:10240',
+            'folderLampiran' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'lampiran-file' => ['required', 'file', 'mimes:png,jpg,jpeg,webp,pdf,pptx,doc,docx,csv,xls,xlsx,zip', 'max:10240'],
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'folderLampiran.required' => 'Folder Lampiran tidak boleh kosong',
-            'lampiran-file.required' => 'Dokumen Lampiran tidak boleh kosong',
-            'lampiran-file.mimes' => 'Format Dokumen Lampiran tidak sesuai',
-            'lampiran-file.max' => 'Dokumen Lampiran tidak boleh lebih dari 10MB',
+            'folderLampiran.required' => 'Folder lampiran tidak boleh kosong.',
+            'folderLampiran.regex' => 'Format folder lampiran tidak valid.',
+            'lampiran-file.required' => 'Dokumen lampiran tidak boleh kosong.',
+            'lampiran-file.mimes' => 'Format dokumen lampiran tidak didukung.',
+            'lampiran-file.max' => 'Ukuran dokumen lampiran tidak boleh lebih dari 10 MB.',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     *
-     * @return array
-     */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));
+        throw new HttpResponseException(
+            Helpers::instance()->retunJson(422, 'Periksa kembali file lampiran Anda.', $validator->errors())
+        );
     }
 }

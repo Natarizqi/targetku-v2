@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
+use App\Libraries\FileStorageLibrary;
 
 use App\Models\Scopes\CheckInstansi;
 
@@ -14,9 +14,13 @@ class EDokumen extends Model
 {
     use HasFactory;
 
-    public $pathLampiran = 'private/e-dokumen/lampiran';
+    public const PATH_LAMPIRAN = 'private/e-dokumen/lampiran/';
 
-    public $pathLampiranTemp = 'private/e-dokumen/lampiran/temp/';
+    public const PATH_LAMPIRAN_TEMP = 'private/e-dokumen/lampiran/temp/';
+
+    public string $pathLampiran = self::PATH_LAMPIRAN;
+
+    public string $pathLampiranTemp = self::PATH_LAMPIRAN_TEMP;
 
     protected $table = 'e_dokumen';
 
@@ -28,17 +32,9 @@ class EDokumen extends Model
         'ukuran_dokumen',
     ];
 
-    protected static function staticMode()
-    {
-        return [
-            'mode' => 'E_Dokumen',
-        ];
-    }
-
-    protected static function booted()
+    protected static function booted(): void
     {
         static::addGlobalScope(new CheckInstansi);
-        // static::addGlobalScope(new CheckInstansiNullScope);
     }
 
     public function instansi()
@@ -46,53 +42,18 @@ class EDokumen extends Model
         return $this->belongsTo(DataInstansi::class, 'instansi_id', 'id');
     }
 
-    public function hapusLampiran($location, $filename)
+    public function getLampiranDownloadAttribute(): ?string
     {
-        $lampiranPath = $this->pathLampiran . '/' . $location . '/' . $filename;
+        $dir = self::PATH_LAMPIRAN . $this->id;
 
-        if (! (Storage::exists($lampiranPath))) {
-            return [
-                'code' => 200,
-                'pesan' => 'Lampiran gagal dihapus',
-            ];
-        }
-
-        $hapusLampiran = Storage::delete($lampiranPath);
-
-        if ($hapusLampiran) {
-            return [
-                'code' => 200,
-                'pesan' => 'Lampiran berhasil dihapus',
-            ];
-        } else {
-            return [
-                'code' => 400,
-                'pesan' => 'Lampiran gagal dihapus',
-            ];
-        }
+        return FileStorageLibrary::instance()->exists($dir, $this->nama_dokumen)
+            ? $dir . '/' . $this->nama_dokumen
+            : null;
     }
 
-    public function getLampiranDownloadAttribute()
+    public function getUkuranDokumenHumanAttribute(): string
     {
-        $location = $this->id;
-        $filename = $this->nama_dokumen;
-
-        $dokumenPath = $this->pathLampiran . '/' . $location . '/' . $filename;
-
-        if (! (Storage::exists($dokumenPath))) {
-            return null;
-        }
-
-        return $dokumenPath;
-    }
-
-    public function getUkuranDokumenHumanAttribute()
-    {
-        $helper = Helpers::instance();
-
-        $ukuranFile = $helper->formatBytes($this->ukuran_dokumen);
-
-        return $ukuranFile;
+        return Helpers::instance()->formatBytes($this->ukuran_dokumen);
     }
 
     public function getEkstensiAttribute(): string
@@ -112,44 +73,31 @@ class EDokumen extends Model
         return 'FILE';
     }
 
-    public function simpanFileLampiran($id, $folderFileTemp)
+    public function commitLampiran(?string $tempFolder): bool
     {
-        if (empty($folderFileTemp)) {
-            return true;
-        }
+        $committed = FileStorageLibrary::instance()->commitTempFolder(
+            self::PATH_LAMPIRAN_TEMP,
+            $tempFolder,
+            self::PATH_LAMPIRAN . $this->id,
+            true,
+            $this->nama_dokumen
+        );
 
-        $dataStrTemp = EDokumen::where('id', $id)->first();
-
-        if (! $dataStrTemp) {
+        if ($committed === []) {
             return false;
         }
 
-        $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp;
-        $folderLampiran = $this->pathLampiran . '/' . $id . '/';
+        $latest = end($committed);
 
-        $allFiles = Storage::files($folderLampiranTemp);
+        return $this->update([
+            'nama_dokumen' => $latest['filename'],
+            'type_dokumen' => $latest['extension'] ?: null,
+            'ukuran_dokumen' => $latest['size'],
+        ]);
+    }
 
-        foreach ($allFiles as $item) {
-            $filename = basename($item);
-            $ext = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
-
-            if ($dataStrTemp->nama_dokumen && Storage::exists($folderLampiran . $dataStrTemp->nama_dokumen)) {
-                Storage::delete($folderLampiran . $dataStrTemp->nama_dokumen);
-            }
-
-            Storage::copy($item, $folderLampiran . $filename);
-
-            EDokumen::where('id', $id)->update([
-                'nama_dokumen' => $filename,
-                'type_dokumen' => $ext ?: null,
-                'ukuran_dokumen' => Storage::size($item),
-            ]);
-        }
-
-        if (Storage::exists($folderLampiranTemp)) {
-            Storage::deleteDirectory($folderLampiranTemp);
-        }
-
-        return true;
+    public function deleteLampiranFile(): bool
+    {
+        return FileStorageLibrary::instance()->deletePermanent(self::PATH_LAMPIRAN . $this->id, $this->nama_dokumen);
     }
 }
