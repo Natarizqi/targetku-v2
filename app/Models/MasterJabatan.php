@@ -47,7 +47,12 @@ class MasterJabatan extends Model
 
     public function dataPegawai()
     {
-        return $this->belongsTo(DataManajemen::class, 'jabatan', 'id');
+        return $this->hasMany(DataManajemen::class, 'jabatan', 'id');
+    }
+
+    public function manajemen()
+    {
+        return $this->hasMany(DataManajemen::class, 'jabatan', 'id');
     }
 
     /**

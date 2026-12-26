@@ -2,69 +2,47 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Auth;
 
 class MasterUnitKerjaRequest extends FormRequest
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
+        parent::__construct();
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
+        $isAdmin = Auth::user()?->user_type === 'App\Models\Admin';
+
         return [
-            'instansiId' => 'required',
-            'namaUnitKerja' => 'required|string',
-            'statusData' => 'required'
+            'instansiId' => $isAdmin ? 'required|integer|exists:data_instansi,id' : 'nullable',
+            'namaUnitKerja' => 'required|string|max:255',
+            'statusData' => 'required|in:Y,T',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'instansiId.required' => 'Instansi tidak boleh kosong',
-            'namaUnitKerja.required' => 'Nama Unit Kerja tidak boleh kosong',
-            'namaUnitKerja.string' => 'Nama Unit Kerja harus berupa string',
-            'statusData.required' => 'Status tidak boleh kosong',
+            'instansiId.required' => 'Instansi wajib dipilih',
+            'namaUnitKerja.required' => 'Nama unit kerja tidak boleh kosong',
+            'statusData.required' => 'Status wajib dipilih',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));

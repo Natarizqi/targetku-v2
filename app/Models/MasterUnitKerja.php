@@ -45,6 +45,11 @@ class MasterUnitKerja extends Model
         return $this->belongsTo(DataInstansi::class, 'instansi_id', 'id');
     }
 
+    public function manajemen()
+    {
+        return $this->hasMany(DataManajemen::class, 'unit_kerja_id', 'id');
+    }
+
     public function programKerja()
     {
         return $this

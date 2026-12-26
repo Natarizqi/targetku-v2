@@ -2,460 +2,228 @@
 
 namespace App\Http\Controllers\Web\Instansi;
 
-use App\Http\Controllers\Controller;
-use App\Exceptions\Handler;
 use App\Helpers\Helpers;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Instansi\DataManajemenRequest;
 use App\Imports\DataManajemenImport;
-use Illuminate\Support\Facades\DB;
-
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
-use Maatwebsite\Excel\Facades\Excel;
-
+use App\Models\DataInstansi;
 use App\Models\DataManajemen;
 use App\Models\MasterSubscribeManajemen;
-use App\Models\DataInstansi;
-use App\Models\User;
-
-use Carbon\Carbon;
+use App\Models\MasterUnitKerja;
+use App\Services\Instansi\DataManajemenService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DataManajemenController extends Controller
 {
-    public $helpers, $pathFotoPeserta;
+    public Helpers $helpers;
 
-    public $pathImportDataManajemenTemp = 'public/dataSedih/data/temp/';
+    public string $pathImportDataManajemenTemp = 'public/dataSedih/data/temp/';
 
-    public function __construct()
+    public function __construct(private readonly DataManajemenService $service)
     {
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $instansiManajemen = DataInstansi::all();
-        $paketSubscribe = MasterSubscribeManajemen::all();
-        return view('contents.instansi.dataManajemen.index', compact('instansiManajemen', 'paketSubscribe'));
+        $isAdmin = Auth::user()?->user_type === 'App\Models\Admin';
+        $selectedInstansiId = $isAdmin
+            ? ($request->filled('instansi_id') ? (int) $request->get('instansi_id') : null)
+            : (int) (Auth::user()?->user?->instansi_id ?? Auth::user()?->user_id);
+
+        return view('contents.instansi.dataManajemen.index', [
+            'instansiManajemen' => DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(),
+            'paketSubscribe' => MasterSubscribeManajemen::orderBy('id')->get(),
+            'unitKerjas' => MasterUnitKerja::orderBy('nama')->get(['id', 'nama', 'instansi_id']),
+            'selectedInstansiId' => $selectedInstansiId,
+            'summary' => $this->service->getSummary($selectedInstansiId),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(DataManajemenRequest $request)
     {
-        if (Auth::user()->user_type == 'App\Models\DataInstansi') {
-            $instansi_id = Auth::user()->user->id;
-            $request['instansiId'] = $instansi_id;
-        } else {
-            $instansi_id = $request->instansiId;
-        }
-
-        //Generate No. Registasi Manajemen
-        $noregistrasi = $this->createNoRegistrasi($instansi_id);
-
-
-        $request['noreg'] = $noregistrasi;
-
-        // Hitung Max Manajemen
-        $jumlahPeserta = DataManajemen::where('instansi_id', $instansi_id)->count();
-
-        if ($jumlahPeserta >= 50) {
-            return $this->helpers->retunJson(400, 'Anda Sudah Melebihi Kuota 50 Manajemen');
-        }
+        $instansiId = Auth::user()->user_type === 'App\Models\DataInstansi'
+            ? (int) Auth::user()->user->id
+            : (int) $request->instansiId;
 
         try {
-            DB::beginTransaction();
+            $result = $this->service->create($request->validated(), $instansiId);
 
-            $dataManajemen = DataManajemen::create([
-                'noreg' => $noregistrasi,
-                'nama_lengkap' => $request->namaLengkap,
-                'gelar_depan' => $request->gelarDepan,
-                'gelar_belakang' => $request->gelarBelakang,
-                'kelamin' => $request->kelamin,
-                'jabatan' => $request->jabatan,
-                'unit_kerja_id' => $request->unitKerja,
-                'status' => $request->status,
-                'instansi_id' => $request->instansiId,
-                'no_hp' => $request->noHp
-            ]);
-            if ($dataManajemen) {
-                try {
-                    //Save User
-                    $saveData = $dataManajemen->user()->create([
-                        'username' => $noregistrasi,
-                        'name' => $request->namaLengkap,
-                        'email' => $request->email,
-                        'password' => \Hash::make('12345678'),
-                        'is_aktif' => 'aktif'
-                    ]);
-
-                    $user = User::where('id', $saveData->id)->first();
-                    if ($user) {
-                        $simpan = $user->roles()->sync('3');
-                    }
-
-                    $simpan ?
-                        $response = $this->helpers->retunJson(200, 'Data Manajemen Berhasil ditambahkan') :
-                        $response = $this->helpers->retunJson(400, 'Data Manajemen Gagal ditambahkan');
-                } catch (\Exception $e) {
-                    DataManajemen::where('id', $dataManajemen->id)->delete();
-                    $response = $this->helpers->retunJson(400, 'Data Manajemen Gagal ditambahkan, E-mail Sudah Digunakan');
-                }
-            } else {
-                $response = $this->helpers->retunJson(400, 'Data Manajemen Gagal ditambahkan');
-            }
-
-            DB::commit();
-
-            return $response;
+            return $this->helpers->retunJson($result['ok'] ? 200 : 400, $result['message']);
         } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data Manajemen Gagal ditambahkan');
+            return $this->helpers->retunJson(400, 'Data Manajemen SDM gagal ditambahkan');
         }
     }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
 
     public function preview($id)
     {
-        $manajemen = DataManajemen::where('id', $id)
-            ->with(['instansiManajemen', 'jabatanPegawai', 'unitKerja'])
-            ->first();
-        $user = $manajemen->user()->first();
-        $gambarbase64Foto = '';
-        if ($manajemen->foto) {
-            $fileFoto = Storage::get($this->pathFotoPeserta . $manajemen->foto);
-            $gambarbase64Foto = base64_encode($fileFoto);
+        $manajemen = DataManajemen::with(['instansiManajemen', 'jabatanPegawai', 'unitKerja', 'paketSubscribe', 'user'])
+            ->find($id);
+
+        if (! $manajemen) {
+            return $this->helpers->retunJson(404, 'Data Manajemen SDM tidak ditemukan');
         }
-        $dataManajemen = $manajemen->toArray();
 
-        $dataManajemen['status'] = $manajemen->statusBadge;
-        $dataManajemen['user'] = $user;
-        $dataManajemen['base64Foto'] = $gambarbase64Foto;
-        $dataManajemen['gelar_depan'] = $dataManajemen['gelar_depan'] ?? '';
-        $dataManajemen['gelar_belakang'] = $dataManajemen['gelar_belakang'] ?? '';
-        $dataManajemen['nama_lengkap'] = $dataManajemen['nama_lengkap'] ?? '';
-        $dataManajemen['jabatanNama'] = $dataManajemen['jabatan_pegawai'] ? $dataManajemen['jabatan_pegawai']['nama'] : '-';
-        $dataManajemen['unitKerjaNama'] = $dataManajemen['unit_kerja'] ? $dataManajemen['unit_kerja']['nama'] : '-';
-
-        $gelarDepan = $dataManajemen['gelar_depan'] ? $dataManajemen['gelar_depan'] . ' ' : '';
-        $gelarBelakang = $dataManajemen['gelar_belakang'] ? ' ' . $dataManajemen['gelar_belakang'] : '';
-        $namaLengkap = $gelarDepan . $manajemen['nama_lengkap'] . $gelarBelakang;
-
-        $dataManajemen['namaLengkap'] = $namaLengkap;
-        $manajemen ?
-            $response = $this->helpers->retunJson(200, 'Data Manajemen ditemukan', $dataManajemen) :
-            $response = $this->helpers->retunJson(404, 'Data Manajemen tidak ditemukan');
-        return $response;
+        return $this->helpers->retunJson(200, 'Data Manajemen ditemukan', [
+            'id' => $manajemen->id,
+            'noreg' => $manajemen->noreg,
+            'namaLengkap' => $manajemen->nama_gelar,
+            'kelamin' => $manajemen->kelamin === 'P' ? 'Perempuan' : 'Laki-laki',
+            'no_hp' => $manajemen->no_hp,
+            'status' => $manajemen->status_badge,
+            'statusCode' => $manajemen->status,
+            'jabatanNama' => $manajemen->jabatan_display,
+            'unitKerjaNama' => $manajemen->unitKerja?->nama ?? '-',
+            'instansiNama' => $manajemen->instansiManajemen?->nama_instansi ?? '-',
+            'paketNama' => $manajemen->paketSubscribe?->nama_paket,
+            'expiredLabel' => $manajemen->expired_date
+                ? \Carbon\Carbon::parse($manajemen->expired_date)->translatedFormat('d M Y')
+                : null,
+            'base64Foto' => $manajemen->foto_base64,
+            'user' => $manajemen->user ? [
+                'username' => $manajemen->user->username,
+                'email' => $manajemen->user->email,
+            ] : null,
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $manajemen = DataManajemen::where('id', $id)
-            ->with(['user', 'jabatanPegawai', 'unitKerja'])
-            ->first();
-        $gambarbase64Foto = '';
-        if ($manajemen->foto) {
-            if (Storage::exists($this->pathFotoPeserta . $manajemen->foto)) {
-                $fileFoto = Storage::get($this->pathFotoPeserta . $manajemen->foto);
-                $gambarbase64Foto = base64_encode($fileFoto);
-            }
-        }
-        $dataManajemen = $manajemen->toArray();
-        $dataManajemen['base64Foto'] = $gambarbase64Foto;
-        $dataManajemen['jabatanNama'] =  $manajemen['jabatanPegawai'] ? $manajemen['jabatanPegawai']['nama'] : '-';
-        $dataManajemen['unitKerjaNama'] =  $manajemen['unitKerja'] ? $manajemen['unitKerja']['nama'] : '-';
+        $manajemen = DataManajemen::with(['user', 'jabatanPegawai', 'unitKerja'])->find($id);
 
-        $manajemen ?
-            $response = $this->helpers->retunJson(200, 'Data Manajemen ditemukan', $dataManajemen) :
-            $response = $this->helpers->retunJson(404, 'Data Manajemen tidak ditemukan');
-        return $response;
+        if (! $manajemen) {
+            return $this->helpers->retunJson(404, 'Data Manajemen SDM tidak ditemukan');
+        }
+
+        $payload = $manajemen->toArray();
+        $payload['base64Foto'] = $manajemen->foto_base64;
+        $payload['jabatanNama'] = $manajemen->jabatan_display;
+        $payload['unitKerjaNama'] = $manajemen->unitKerja?->nama ?? '-';
+
+        return $this->helpers->retunJson(200, 'Data Manajemen ditemukan', $payload);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(DataManajemenRequest $request, $id)
     {
-        // Hapus Foto Lama
-        $dataLama = DataManajemen::where('id', $id)->first();
-
-        // Hitung Max Manajemen
-        $jumlahPeserta = DataManajemen::where('instansi_id', $request->instansi_id)->count();
-
-        if ($jumlahPeserta >= 50) {
-            return $this->helpers->retunJson(400, 'Anda Sudah Melebihi Kuota 50 Manajemen');
-        }
-
-        if (Auth::user()->user_type == 'App\Models\DataInstansi') {
-            $instansi_id = Auth::user()->user->id;
-            $request['instansiId'] = $instansi_id;
-        } else {
-            $instansi_id = $request->instansiId;
-        }
-
-        $saveRequest = $request->only('gelarDepan', 'gelarBelakang', 'namaLengkap', 'email', 'status', 'instansi_id', 'no_hp', 'jabatan', 'kelamin');
+        $instansiId = Auth::user()->user_type === 'App\Models\DataInstansi'
+            ? (int) Auth::user()->user->id
+            : (int) $request->instansiId;
 
         try {
-            DB::beginTransaction();
+            $result = $this->service->update((int) $id, $request->validated(), $instansiId);
 
-            $dataManajemen = DataManajemen::where('id', $id)->update([
-                'nama_lengkap' => $request->namaLengkap,
-                'gelar_depan' => $request->gelarDepan,
-                'gelar_belakang' => $request->gelarBelakang,
-                'kelamin' => $request->kelamin,
-                'jabatan' => $request->jabatan,
-                'unit_kerja_id' => $request->unitKerja,
-                'status' => $request->status,
-                'instansi_id' => $request->instansiId,
-                'no_hp' => $request->noHp
-            ]);
-
-            if ($dataManajemen) {
-                try {
-                    //Save User
-                    $saveData = User::where('user_id', $id)->where('user_type', 'App\Models\DataManajemen')->update([
-                        'name' => $request->namaLengkap,
-                        'email' => $request->email
-                    ]);
-
-                    // $user = User::where('user_id', $id)->first();
-                    $user = User::where('user_id', $id)->where('user_type', 'App\Models\DataManajemen')->first();
-                    if ($user) {
-                        $simpan = $user->roles()->sync('3');
-                    }
-
-                    $saveData ?
-                        $response = $this->helpers->retunJson(200, 'Data Manajemen Berhasil diupdate') :
-                        $response = $this->helpers->retunJson(400, 'Data Manajemen Gagal diupdate');
-                } catch (\Exception $e) {
-                    $response = $this->helpers->retunJson(400, 'Data Manajemen Gagal Diupdate, E-mail Mungkin Sudah Digunakan');
-                }
-            } else {
-                $response = $this->helpers->retunJson(400, 'Data Manajemen Gagal diupdate');
-            }
-
-            DB::commit();
-
-            return $response;
+            return $this->helpers->retunJson($result['ok'] ? 200 : 400, $result['message']);
         } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data Manajemen Gagal diupdate');
+            return $this->helpers->retunJson(400, 'Data Manajemen SDM gagal diperbarui');
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        $dataManajemen = DataManajemen::where('id', $id)->first();
-        if (!$dataManajemen) {
-            return $this->helpers->retunJson(400, 'Data Manajemen Gagal dihapus');
-        }
-
         try {
-            DB::beginTransaction();
-            $user = User::where('user_id', $id)->where('user_type', 'App\Models\DataManajemen')->first();
-            $user->roles()->detach('3');
+            $ok = $this->service->destroy((int) $id);
 
-            $dataManajemen->user()->delete();
-
-            $dataManajemen->destroy($id);
-
-            DB::commit();
-
-            $response = $this->helpers->retunJson(200, 'Data Manajemen Berhasil dihapus');
-            return $response;
+            return $ok
+                ? $this->helpers->retunJson(200, 'Data Manajemen SDM berhasil dihapus')
+                : $this->helpers->retunJson(400, 'Data Manajemen SDM tidak ditemukan');
         } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Data Manajemen gagal dihapus');
+            return $this->helpers->retunJson(400, 'Data Manajemen SDM gagal dihapus');
         }
-    }
-
-
-    public function createNoRegistrasi($instansi_id)
-    {
-        $dataInstansi = DataInstansi::where('id', $instansi_id)->first();
-        $kodeManajemen = $dataInstansi->kode_instansi ?? 'JYI' . $dataInstansi->id . '-';
-        $last_data = DataManajemen::where('instansi_id', $instansi_id)->orderBy('id', 'DESC')->first();
-
-        if ($last_data) {
-            $last_code = $last_data->noreg;
-            $new_code = $last_data->noreg;
-        } else {
-            $last_code = $kodeManajemen . '000000';
-            $new_code = $kodeManajemen . '000001';
-        }
-
-
-        if ($new_code == $last_code) {
-            //Untuk Peserta Jaya Institute Beri Prefix Code JYI
-            $last_number = substr($last_code, -6);
-            $new_number = (int)$last_number + 1;
-            $new_number_format = str_pad($new_number, 6, '0', STR_PAD_LEFT);
-            $new_code = $kodeManajemen . $new_number_format;
-        }
-
-        return $new_code;
     }
 
     public function resetAkun(Request $request)
     {
-        $id = $request->id;
-        $dataManajemen = DataManajemen::where('id', $id)->first();
+        $manajemen = $this->service->resetAkun((int) $request->id);
 
-        //Save User
-        $saveData = User::where('user_id', $id)->where('user_type', 'App\Models\DataManajemen')->update([
-            'username' => $dataManajemen->noreg,
-            'name' => $dataManajemen->nama_lengkap,
-            'password' => \Hash::make('12345678'),
-            'is_aktif' => 'aktif'
-        ]);
-
-        $saveData ?
-            $response = $this->helpers->retunJson(200, 'Akun User Berhasil di Reset', $dataManajemen) :
-            $response = $this->helpers->retunJson(404, 'Akun User Gagal di Reset');
-
-        return $response;
+        return $manajemen
+            ? $this->helpers->retunJson(200, 'Password akun berhasil direset ke 12345678', $manajemen)
+            : $this->helpers->retunJson(404, 'Data SDM tidak ditemukan');
     }
 
     public function import(Request $request)
     {
-        if (!isset($request->instansi_id) || $request->instansi_id == '') {
-            if (Auth::user()->user_type == 'App\Models\Admin') {
-                return $this->helpers->retunJson(402, 'Pilih Instansi/Instansi Manajemen Terlebih Dahulu');
-            } else {
-                session(['instansi_id_temp' => Auth::user()->user_id]);
+        if (! $request->filled('instansi_id')) {
+            if (Auth::user()->user_type === 'App\Models\Admin') {
+                return $this->helpers->retunJson(422, 'Pilih instansi tujuan terlebih dahulu', [
+                    'instansi_id' => ['Instansi tujuan wajib dipilih'],
+                ]);
             }
+            $instansiId = (int) Auth::user()->user_id;
         } else {
-            session(['instansi_id_temp' => $request->instansi_id]);
+            $instansiId = (int) $request->instansi_id;
         }
 
-        // Hitung Max Manajemen
-        $jumlahPeserta = DataManajemen::where('instansi_id', $request->instansi_id)->count();
-
-        if ($jumlahPeserta >= 50) {
-            return $this->helpers->retunJson(417, 'Anda Sudah Melebihi Kuota 50 Manajemen');
+        if (! $request->hasFile('data_manajemen_import')) {
+            return $this->helpers->retunJson(422, 'File Excel belum dipilih', [
+                'data_manajemen_import' => ['File Excel wajib diunggah'],
+            ]);
         }
 
-        $userBaru = [];
+        session(['instansi_id_temp' => $instansiId]);
+
+        $jumlahPeserta = DataManajemen::where('instansi_id', $instansiId)->count();
+        if ($jumlahPeserta >= DataManajemenService::MAX_QUOTA_PER_INSTANSI) {
+            return $this->helpers->retunJson(400, 'Kuota instansi sudah mencapai batas maksimal 50 SDM');
+        }
 
         $fileOriginal = $request->file('data_manajemen_import');
-        $originalName = $request->file('data_manajemen_import')->getClientOriginalName();
-
+        $originalName = $fileOriginal->getClientOriginalName();
         $filename = Str::random(15) . '-' . $originalName;
-        $path = $request->file('data_manajemen_import')->storeAs($this->pathImportDataManajemenTemp, $filename);
-
+        $fileOriginal->storeAs($this->pathImportDataManajemenTemp, $filename);
         $urlFile = $this->pathImportDataManajemenTemp . $filename;
-        $file = Storage::get($urlFile);
 
         $import = new DataManajemenImport;
         Excel::import($import, $fileOriginal);
         $getRowCount = $import->getRowCount();
 
-        if ($getRowCount <= 0) {
-            return $this->helpers->retunJson(417, 'Tidak Ada Data yang Terimport, Periksa Kembali File Anda');
-        }
-        for ($i = 1; $i < $getRowCount + 1; $i++) {
-            $userBaru['id'][] = session('new_user_' . $i);
+        if (Storage::exists($urlFile)) {
+            Storage::delete($urlFile);
         }
 
-        if (Storage::exists($urlFile)) {
-            $hapus = Storage::delete($urlFile);
+        if ($getRowCount <= 0) {
+            return $this->helpers->retunJson(400, 'Tidak ada data yang terimpor, periksa kembali isi file Excel Anda');
+        }
+
+        $userBaru = [];
+        for ($i = 1; $i <= $getRowCount; $i++) {
+            $userBaru['id'][] = session('new_user_' . $i);
         }
 
         $data = [
             'filename' => $originalName,
             'import' => $import,
-            'id_user_baru' => $userBaru
+            'id_user_baru' => $userBaru,
         ];
 
-        // Hitung Max Manajemen
-        $jumlahPeserta = DataManajemen::where('instansi_id', $request->instansi_id)->count();
+        $jumlahSetelah = DataManajemen::where('instansi_id', $instansiId)->count();
+        $msg = $jumlahSetelah >= DataManajemenService::MAX_QUOTA_PER_INSTANSI
+            ? 'Impor berhasil, kuota instansi kini telah mencapai 50 SDM'
+            : 'Impor Data Manajemen SDM berhasil';
 
-        if ($jumlahPeserta >= 50) {
-            return $this->helpers->retunJson(200, 'Import Data Manajemen Berhasil, Kuota Manajemen Anda Sudah Penuh 50 Manajemen', $data);
-        } else {
-            return $this->helpers->retunJson(200, 'Import Data Manajemen Berhasil', $data);
-        }
+        return $this->helpers->retunJson(200, $msg, $data);
     }
 
     public function updateSubscribe(Request $request, $id)
     {
-        // Update Status Registrasi
-        $paketId = $request->selectUpdateSubscribe;
-        $paketSubscribe = MasterSubscribeManajemen::where('id', $paketId)->first();
-        $lamaMasaSubscribe = $paketSubscribe->lama_masa_subscribe ?? 30;
-        $expiredDate =  Carbon::now()->addDays($lamaMasaSubscribe);
+        $paketId = (int) $request->selectUpdateSubscribe;
+        if (! $paketId) {
+            return $this->helpers->retunJson(422, 'Paket subscribe wajib dipilih', [
+                'selectUpdateSubscribe' => ['Paket subscribe wajib dipilih'],
+            ]);
+        }
 
         try {
-            DB::beginTransaction();
+            $ok = $this->service->updateSubscribe((int) $id, $paketId);
 
-            $saveData = DataManajemen::where('id', $id)
-                ->update([
-                    'status' => 'Y',
-                    'expired_date' => $expiredDate,
-                    'subscribe_id' => $paketId
-                ]);
-
-            $saveUser = User::where('user_id', $id)->where('user_type', 'App\Models\DataManajemen')->update([
-                'is_aktif' => 'aktif'
-            ]);
-
-            $saveData && $saveUser ?
-                $response = $this->helpers->retunJson(200, 'Update Paket Subscribe Berhasil') :
-                $response = $this->helpers->retunJson(400, 'Update Paket Subscribe Gagal');
-
-            DB::commit();
-
-            return $response;
+            return $ok
+                ? $this->helpers->retunJson(200, 'Paket subscribe SDM berhasil diperbarui')
+                : $this->helpers->retunJson(400, 'Paket subscribe SDM gagal diperbarui');
         } catch (\Throwable $th) {
-            DB::rollBack();
-
-            return $this->helpers->retunJson(400, 'Update Paket Subscribe Gagal');
+            return $this->helpers->retunJson(400, 'Paket subscribe SDM gagal diperbarui');
         }
     }
 }

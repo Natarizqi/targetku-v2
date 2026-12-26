@@ -2,122 +2,89 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
-use Validator as Validator_extends;
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Validator as Validator_extends;
 
 class DataInstansiRequest extends FormRequest
 {
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
+    public Helpers $helpers;
+
     public function __construct()
     {
+        parent::__construct();
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
-        Validator_extends::extend('without_spaces', function($attr, $value){
-            return preg_match('/^\S*$/u', $value);
+        Validator_extends::extend('without_spaces', function ($attr, $value) {
+            return preg_match('/^\S*$/u', (string) $value);
         });
 
-        if($this->id != '')
-        {
-            if($this->statusReg){
-                return [];
-            }elseif($this->mulaiMasaSubscribe){
-                return [];
-            }elseif($this->selectUpdateSubscribe){
-                return [];
-            }else{
+        $id = $this->route('id') ?? $this->id;
+
+        if (! empty($id)) {
+            if ($this->statusReg || $this->mulaiMasaSubscribe || $this->selectUpdateSubscribe) {
                 return [
-                    'namaInstansi' => 'required|string',
-                    'kodeInstansi' => 'string|without_spaces|unique:data_instansi,kode_instansi,'.$this->id,
-                    'alamat' => 'string',
-                    'email' => 'email|required',
-                    'telepon' => 'numeric',
-                    'status' => 'required|in:Y,N'
+                    'selectUpdateSubscribe' => 'sometimes|required|integer',
                 ];
             }
 
-
-        }else{
             return [
-                'namaInstansi' => 'required|unique:data_instansi,nama_instansi|string' ,
-                'kodeInstansi' => 'required|string|without_spaces|unique:data_instansi,kode_instansi',
-                'alamat' => 'string',
-                'email' => 'email|required',
-                'telepon' => 'numeric',
+                'namaInstansi' => 'required|string|max:255',
+                'kodeInstansi' => 'nullable|string|max:50|without_spaces|unique:data_instansi,kode_instansi,' . $id,
+                'alamat' => 'nullable|string',
+                'email' => 'required|email|max:255',
+                'telepon' => 'nullable|string|max:30',
                 'status' => 'required|in:Y,N',
-                'statusReg' => 'required|in:Setuju,Ditolak,Menunggu',
-                'username' => 'required|string|without_spaces|unique:users,username',
-                'password' => 'required|min:8|confirmed'
             ];
         }
 
+        return [
+            'namaInstansi' => 'required|string|max:255|unique:data_instansi,nama_instansi',
+            'kodeInstansi' => 'required|string|max:50|without_spaces|unique:data_instansi,kode_instansi',
+            'alamat' => 'nullable|string',
+            'email' => 'required|email|max:255',
+            'telepon' => 'nullable|string|max:30',
+            'status' => 'required|in:Y,N',
+            'statusReg' => 'required|in:Setuju,Ditolak,Menunggu',
+            'username' => 'required|string|max:100|without_spaces|unique:users,username',
+            'password' => 'required|min:8|confirmed',
+        ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
             'namaInstansi.required' => 'Nama instansi tidak boleh kosong',
             'namaInstansi.unique' => 'Nama instansi sudah pernah dimasukkan',
-            'namaInstansi.string' => 'Nama instansi harus berupa string',
-            'alamat.required' => 'Alamat instansi tidak boleh kosong',
-            'alamat.string' => 'Alamat instansi harus berupa string',
-            'kodeInstansi.required' => 'Kode Instansi tidak boleh kosong',
-            'kodeInstansi.string' => 'Kode Instansi harus berupa string',
-            'kodeInstansi.unique' => 'Kode Instansi sudah digunakan, masukan Kode yang lain',
-            'kodeInstansi.without_spaces' => 'Kode Instansi tidak boleh menggunakan spasi. Gunakan hanya huruf dan angka',
-            'telepon.required' => 'Nomor telepon tidak boleh kosong ',
-            'telepon.numeric' => 'Format nomor telepon tidak benar, hanya diperbolehkan menggunakan angka',
-            'email.email' => 'Format email tidak benar',
+            'kodeInstansi.required' => 'Kode instansi tidak boleh kosong',
+            'kodeInstansi.unique' => 'Kode instansi sudah digunakan',
+            'kodeInstansi.without_spaces' => 'Kode instansi tidak boleh mengandung spasi',
             'email.required' => 'Email instansi tidak boleh kosong',
-            'status.required' => 'Status instansi tidak boleh kosong',
-            'status.in' => 'Status instansi tidak sesuai',
-            'statusReg.required' => 'Status Registrasi instansi tidak boleh kosong',
-            'statusReg.in' => 'Status Registrasi instansi tidak sesuai',
+            'email.email' => 'Format email tidak valid',
+            'status.required' => 'Status aktif wajib dipilih',
+            'status.in' => 'Status aktif tidak sesuai',
+            'statusReg.required' => 'Status registrasi wajib dipilih',
+            'statusReg.in' => 'Status registrasi tidak sesuai',
             'username.required' => 'Username tidak boleh kosong',
-            'username.string' => 'Username harus berupa string',
-            'username.unique' => 'Username sudah digunakan, masukan username yang lain',
-            'username.without_spaces' => 'Username tidak boleh menggunakan spasi. Gunakan hanya huruf, angka, dan simbol',
+            'username.unique' => 'Username sudah digunakan',
+            'username.without_spaces' => 'Username tidak boleh mengandung spasi',
             'password.required' => 'Password tidak boleh kosong',
             'password.min' => 'Password minimal 8 karakter',
-            'password.confirmed' => 'Password dan Konfirmasi Password Tidak Sama',
+            'password.confirmed' => 'Konfirmasi password tidak cocok',
+            'selectUpdateSubscribe.required' => 'Paket subscribe wajib dipilih',
         ];
-
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));

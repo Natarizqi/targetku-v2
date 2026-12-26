@@ -2,68 +2,45 @@
 
 namespace App\Http\Requests\Instansi;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Request;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
 use App\Helpers\Helpers;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Auth;
 
 class EDokumenRequest extends FormRequest
 {
-    public $helpers;
+    public Helpers $helpers;
 
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
     public function __construct()
     {
+        parent::__construct();
         $this->helpers = new Helpers;
     }
 
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules(Request $request)
+    public function rules(): array
     {
+        $isAdmin = Auth::user()?->user_type === 'App\Models\Admin';
+
         return [
-            'instansiId' => 'required',
-            'namaDokumen' => 'required|string'
+            'instansiId' => $isAdmin ? 'required|integer|exists:data_instansi,id' : 'nullable',
+            'namaDokumen' => 'required|string|max:255',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'instansiId.required' => 'Instansi tidak boleh kosong',
-            'namaDokumen.required' => 'Nama Dokumen tidak boleh kosong',
-            'namaDokumen.string' => 'Nama Dokumen harus berupa string'
+            'instansiId.required' => 'Instansi wajib dipilih',
+            'namaDokumen.required' => 'Nama dokumen tidak boleh kosong',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     * @return array
-     */
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));

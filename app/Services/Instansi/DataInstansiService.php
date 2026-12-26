@@ -1,0 +1,249 @@
+<?php
+
+namespace App\Services\Instansi;
+
+use App\Models\DataInstansi;
+use App\Models\DataManajemen;
+use App\Models\MasterPrioritasPekerjaan;
+use App\Models\MasterSubscribe;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+class DataInstansiService
+{
+    public function getSummary(): array
+    {
+        $now = Carbon::today();
+        $soonThreshold = Carbon::today()->addDays(30);
+
+        $all = DataInstansi::withoutGlobalScope('statusAktif')
+            ->withCount('manajemen')
+            ->get(['id', 'status', 'expired_date']);
+
+        $total = $all->count();
+        $aktif = $all->where('status', 'Y')->count();
+        $nonaktif = $total - $aktif;
+        $subscribeAktif = $all->filter(fn ($i) => $i->expired_date && Carbon::parse($i->expired_date)->gte($now))->count();
+        $segeraHabis = $all->filter(fn ($i) => $i->expired_date && Carbon::parse($i->expired_date)->between($now, $soonThreshold))->count();
+        $totalSdm = (int) $all->sum('manajemen_count');
+
+        return [
+            'total' => $total,
+            'aktif' => $aktif,
+            'nonaktif' => $nonaktif,
+            'subscribeAktif' => $subscribeAktif,
+            'segeraHabis' => $segeraHabis,
+            'totalSdm' => $totalSdm,
+        ];
+    }
+
+    public function create(array $data): DataInstansi
+    {
+        return DB::transaction(function () use ($data) {
+            $instansi = DataInstansi::create([
+                'instansi_id' => 99999,
+                'nama_instansi' => $data['namaInstansi'],
+                'alamat' => $data['alamat'] ?? null,
+                'kode_instansi' => $data['kodeInstansi'],
+                'telepon' => $data['telepon'] ?? null,
+                'email' => $data['email'],
+                'status' => $data['status'],
+                'status_reg' => $data['statusReg'],
+            ]);
+
+            $instansi->update(['instansi_id' => $instansi->id]);
+
+            $user = $instansi->user()->create([
+                'username' => $data['username'],
+                'name' => $data['namaInstansi'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'is_aktif' => $data['status'] === 'Y' ? 'aktif' : 'tidak',
+            ]);
+
+            $user->roles()->sync(['2']);
+
+            MasterPrioritasPekerjaan::insert([
+                ['instansi_id' => $instansi->id, 'nama' => 'Rendah'],
+                ['instansi_id' => $instansi->id, 'nama' => 'Medium'],
+                ['instansi_id' => $instansi->id, 'nama' => 'Tinggi'],
+            ]);
+
+            return $instansi;
+        });
+    }
+
+    public function update(int $id, array $data): bool
+    {
+        return DB::transaction(function () use ($id, $data) {
+            $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+            if (! $instansi) {
+                return false;
+            }
+
+            $kodeLama = $instansi->kode_instansi;
+            $kodeBaru = $data['kodeInstansi'] ?? $kodeLama;
+
+            $instansi->update([
+                'nama_instansi' => $data['namaInstansi'],
+                'alamat' => $data['alamat'] ?? null,
+                'kode_instansi' => $kodeBaru,
+                'telepon' => $data['telepon'] ?? null,
+                'email' => $data['email'],
+                'status' => $data['status'],
+            ]);
+
+            if ($kodeBaru && $kodeBaru !== $kodeLama) {
+                $this->updatePrefixManajemen($id, $kodeBaru);
+            }
+
+            $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
+            if (! $user) {
+                $username = preg_replace('/[^a-z0-9]/', '', Str::lower($data['namaInstansi'])) ?: 'instansi' . $id;
+                if (User::where('username', $username)->exists()) {
+                    $username .= Str::lower(Str::random(4));
+                }
+
+                $user = $instansi->user()->create([
+                    'username' => $username,
+                    'name' => $data['namaInstansi'],
+                    'email' => $data['email'],
+                    'password' => Hash::make('12345678'),
+                    'is_aktif' => $data['status'] === 'Y' ? 'aktif' : 'tidak',
+                ]);
+            } else {
+                $user->update([
+                    'name' => $data['namaInstansi'],
+                    'email' => $data['email'],
+                    'is_aktif' => $data['status'] === 'Y' ? 'aktif' : 'tidak',
+                ]);
+            }
+
+            $user->roles()->sync(['2']);
+
+            return true;
+        });
+    }
+
+    public function updateSubscribe(int $id, int $paketId): bool
+    {
+        $paket = MasterSubscribe::find($paketId);
+        $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
+        $expiredDate = Carbon::now()->addDays($lamaHari);
+
+        return DB::transaction(function () use ($id, $paketId, $expiredDate) {
+            $updated = DataInstansi::withoutGlobalScope('statusAktif')
+                ->where('id', $id)
+                ->update([
+                    'status' => 'Y',
+                    'expired_date' => $expiredDate,
+                    'subscribe_id' => $paketId,
+                ]);
+
+            User::where('user_id', $id)
+                ->where('user_type', DataInstansi::class)
+                ->update(['is_aktif' => 'aktif']);
+
+            return $updated > 0;
+        });
+    }
+
+    public function updateStatusRegistrasi(int $id, string $statusReg, ?int $paketId = null): bool
+    {
+        $paket = $paketId ? MasterSubscribe::find($paketId) : MasterSubscribe::orderBy('id')->first();
+        $lamaHari = (int) ($paket->lama_masa_subscribe ?? 30);
+        $expiredDate = Carbon::now()->addDays($lamaHari);
+        $isApproved = $statusReg === 'Setuju';
+
+        return DB::transaction(function () use ($id, $statusReg, $isApproved, $paket, $expiredDate) {
+            $updated = DataInstansi::withoutGlobalScope('statusAktif')
+                ->where('id', $id)
+                ->update([
+                    'status_reg' => $statusReg,
+                    'status' => $isApproved ? 'Y' : 'N',
+                    'subscribe_id' => $isApproved ? $paket?->id : null,
+                    'expired_date' => $isApproved ? $expiredDate : null,
+                ]);
+
+            User::where('user_id', $id)
+                ->where('user_type', DataInstansi::class)
+                ->update(['is_aktif' => $isApproved ? 'aktif' : 'tidak']);
+
+            if ($isApproved && ! MasterPrioritasPekerjaan::where('instansi_id', $id)->exists()) {
+                MasterPrioritasPekerjaan::insert([
+                    ['instansi_id' => $id, 'nama' => 'Rendah'],
+                    ['instansi_id' => $id, 'nama' => 'Medium'],
+                    ['instansi_id' => $id, 'nama' => 'Tinggi'],
+                ]);
+            }
+
+            return $updated > 0;
+        });
+    }
+
+    public function updateAkunUser(int $id, string $username, ?string $password = null): bool
+    {
+        return DB::transaction(function () use ($id, $username, $password) {
+            $payload = ['username' => $username];
+            if (! empty($password)) {
+                $payload['password'] = Hash::make($password);
+            }
+
+            $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
+            if (! $user) {
+                return false;
+            }
+
+            $user->update($payload);
+            $user->roles()->sync(['2']);
+
+            return true;
+        });
+    }
+
+    public function destroy(int $id): bool
+    {
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+        if (! $instansi) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($instansi, $id) {
+            $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
+            if ($user) {
+                $user->roles()->detach();
+                $user->delete();
+            }
+
+            $instansi->delete();
+
+            return true;
+        });
+    }
+
+    public function updatePrefixManajemen(int $id, ?string $prefix = null): void
+    {
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->with('manajemen')->find($id);
+        if (! $instansi) {
+            return;
+        }
+
+        $kode = $prefix ?: $instansi->kode_instansi;
+        if (empty($kode)) {
+            return;
+        }
+
+        foreach ($instansi->manajemen as $manajemen) {
+            $nomor = substr((string) $manajemen->noreg, -6);
+            $noRegBaru = $kode . $nomor;
+
+            DataManajemen::where('id', $manajemen->id)->update(['noreg' => $noRegBaru]);
+            User::where('user_id', $manajemen->id)
+                ->where('user_type', DataManajemen::class)
+                ->update(['username' => $noRegBaru]);
+        }
+    }
+}

@@ -114,34 +114,57 @@ class EDokumen extends Model
         return $ukuranFile;
     }
 
+    public function getEkstensiAttribute(): string
+    {
+        if (! empty($this->type_dokumen)) {
+            return strtoupper(ltrim((string) $this->type_dokumen, '.'));
+        }
+
+        if (! empty($this->nama_dokumen)) {
+            $ext = pathinfo((string) $this->nama_dokumen, PATHINFO_EXTENSION);
+            if ($ext !== '') {
+                return strtoupper($ext);
+            }
+        }
+
+        return 'FILE';
+    }
+
     public function simpanFileLampiran($id, $folderFileTemp)
     {
-        $dataStr = EDokumen::where('id', $id)->first();
-        $dataStrTemp = $dataStr;
+        if (empty($folderFileTemp)) {
+            return true;
+        }
+
+        $dataStrTemp = EDokumen::where('id', $id)->first();
+        if (! $dataStrTemp) {
+            return false;
+        }
 
         $folderLampiranTemp = $this->pathLampiranTemp . $folderFileTemp;
         $folderLampiran = $this->pathLampiran . '/' . $id . '/';
 
         $allFiles = Storage::files($folderLampiranTemp);
 
-        // File
-        $fileInfo = [];
-
         foreach ($allFiles as $item) {
-            $explodeFile = explode('/', $item);
+            $filename = basename($item);
+            $ext = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
+
+            if ($dataStrTemp->nama_dokumen && Storage::exists($folderLampiran . $dataStrTemp->nama_dokumen)) {
+                Storage::delete($folderLampiran . $dataStrTemp->nama_dokumen);
+            }
+
+            Storage::copy($item, $folderLampiran . $filename);
 
             EDokumen::where('id', $id)->update([
-                'nama_dokumen' => $explodeFile[5],
-                'type_dokumen' => null,
+                'nama_dokumen' => $filename,
+                'type_dokumen' => $ext ?: null,
                 'ukuran_dokumen' => Storage::size($item),
             ]);
+        }
 
-            if ($dataStrTemp->nama_dokumen) {
-                Storage::delete($folderLampiran . $dataStrTemp->nama_dokumen);
-                Storage::copy($item, $folderLampiran . $explodeFile[5]);
-            } else {
-                Storage::copy($item, $folderLampiran . $explodeFile[5]);
-            }
+        if (Storage::exists($folderLampiranTemp)) {
+            Storage::deleteDirectory($folderLampiranTemp);
         }
 
         return true;

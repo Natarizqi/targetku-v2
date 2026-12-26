@@ -39,12 +39,41 @@ class DataManajemen extends Model
 
     public function jabatanPegawai()
     {
-        return $this->belongsTo(MasterJabatan::class, 'jabatan', 'id');
+        return $this->belongsTo(MasterJabatan::class, 'jabatan', 'id')->withoutGlobalScope('cekStatus');
     }
 
     public function unitKerja()
     {
-        return $this->belongsTo(MasterUnitKerja::class, 'unit_kerja_id', 'id');
+        return $this->belongsTo(MasterUnitKerja::class, 'unit_kerja_id', 'id')->withoutGlobalScope('cekStatus');
+    }
+
+    public function getJabatanDisplayAttribute(): string
+    {
+        if ($this->jabatanPegawai?->nama) {
+            return $this->jabatanPegawai->nama;
+        }
+
+        if (! empty($this->jabatan) && ! is_numeric($this->jabatan)) {
+            return (string) $this->jabatan;
+        }
+
+        return '-';
+    }
+
+    public function getFotoBase64Attribute(): ?string
+    {
+        if (empty($this->foto)) {
+            return null;
+        }
+
+        $path = 'public/manajemen/foto/' . $this->foto;
+        if (! \Illuminate\Support\Facades\Storage::exists($path)) {
+            return null;
+        }
+
+        $content = \Illuminate\Support\Facades\Storage::get($path);
+
+        return $content ? base64_encode($content) : null;
     }
 
     public function getStatusBadgeAttribute()
@@ -58,7 +87,11 @@ class DataManajemen extends Model
 
     public function getNamaGelarAttribute()
     {
-        return $this->gelar_depan . ' ' . $this->nama_lengkap . ' ' . $this->gelar_belakang;
+        return trim(implode(' ', array_filter([
+            $this->gelar_depan,
+            $this->nama_lengkap,
+            $this->gelar_belakang,
+        ])));
     }
 
     public function programKerja()
