@@ -12,8 +12,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.programKerja.partials.tabs', ['activeTab' => 'jenis-pekerjaan'])
-
     <x-datatable-card title="Daftar Jenis Pekerjaan" tableId="table_jenis_pekerjaan">
         <x-slot:thead>
             <tr>

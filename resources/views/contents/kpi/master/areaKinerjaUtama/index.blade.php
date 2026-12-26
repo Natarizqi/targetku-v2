@@ -16,8 +16,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.kpi.partials.tabs', ['activeTab' => 'area-kinerja'])
-
     <x-datatable-card title="Daftar Area Kinerja Utama" tableId="table_aku">
         <x-slot:filters>
             @if($isAdmin)

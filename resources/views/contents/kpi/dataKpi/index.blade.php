@@ -28,8 +28,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.kpi.partials.tabs', ['activeTab' => 'data-kpi'])
-
     <div class="mb-6">
         @livewire('kpi.rangkuman-kpi')
     </div>

@@ -26,8 +26,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.programKerja.partials.tabs', ['activeTab' => 'semua'])
-
     <div class="mb-6">
         @livewire('program-kerja.statistik-semua-program-kerja')
     </div>

@@ -14,8 +14,6 @@
         </x-slot:actions>
     </x-page-header>
 
-    @include('contents.programKerja.partials.tabs', ['activeTab' => 'prioritas'])
-
     <x-datatable-card title="Daftar Prioritas Pekerjaan" tableId="table_prioritas">
         @if($isAdmin)
             <x-slot:filters>
