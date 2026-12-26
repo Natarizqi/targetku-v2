@@ -81,19 +81,19 @@ class AnggotaPekerjaanController extends Controller
 
             $instansiId = $pekerjaan->programKerja->instansi_id ?? 1;
             foreach ($names as $nama) {
-                $anggota = Anggota::firstOrCreate([
-                    'nama_anggota' => $nama,
-                    'instansi_id' => $instansiId,
-                ]);
+                $anggota = Anggota::firstOrCreate(
+                    [
+                        'nama_anggota' => $nama,
+                        'instansi_id' => $instansiId,
+                    ],
+                    [
+                        'status' => 'Y',
+                    ]
+                );
                 $anggotaIds[] = $anggota->id;
             }
 
             $pekerjaan->anggota()->sync($anggotaIds);
-
-            // Bersihkan anggota yatim yang tidak lagi terhubung ke pekerjaan mana pun
-            Anggota::where('instansi_id', $instansiId)
-                ->whereDoesntHave('pekerjaan')
-                ->delete();
 
             DB::commit();
 
@@ -127,13 +127,19 @@ class AnggotaPekerjaanController extends Controller
         $instansiId = $pekerjaan->programKerja->instansi_id ?? 1;
         $now = date('Y-m-d');
 
+        $assignedIds = $pekerjaan->anggota()->pluck('anggota.id')->all();
+        $assignedSet = array_flip($assignedIds);
+
         $instansiMembers = Anggota::where('instansi_id', $instansiId)
+            ->where(function ($q) use ($assignedIds) {
+                $q->where('status', 'Y');
+                if (! empty($assignedIds)) {
+                    $q->orWhereIn('id', $assignedIds);
+                }
+            })
             ->kontribusiAnggota($programKerjaId, $now)
             ->orderBy('nama_anggota')
             ->get();
-
-        $assignedIds = $pekerjaan->anggota()->pluck('anggota.id')->all();
-        $assignedSet = array_flip($assignedIds);
 
         $mapMember = fn (Anggota $a) => [
             'id' => $a->id,

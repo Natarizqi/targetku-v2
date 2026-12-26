@@ -16,6 +16,7 @@ class DatabaseSeederInstansi extends Seeder
         $this->call([
             InstansiDataSeeder::class,
             InstansiDataManajemenSeeder::class,
+            InstansiDataKaryawanSeeder::class,
             InstansiSettingProfilSeeder::class,
             InstansiForumSeeder::class,
             InstansiEDokumenSeeder::class

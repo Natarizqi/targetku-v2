@@ -31,6 +31,7 @@ class MenuLengkapSeeder extends Seeder
                 'children' => [
                     ['nama' => 'Data Instansi', 'url' => 'data-instansi.index'],
                     ['nama' => 'Data Manajemen / SDM', 'url' => 'data-manajemen.index'],
+                    ['nama' => 'Data Karyawan / Anggota', 'url' => 'data-karyawan.index'],
                 ],
             ],
             [

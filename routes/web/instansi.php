@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Web\Instansi\DataInstansiController;
+use App\Http\Controllers\Web\Instansi\DataKaryawanController;
 use App\Http\Controllers\Web\Instansi\DataManajemenController;
 use App\Http\Controllers\Web\Instansi\SettingProfilController;
 use App\Http\Controllers\Web\Instansi\RegistrasiController;
@@ -59,6 +60,15 @@ Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], 
 
         Route::post('reset', [DataManajemenController::class, 'resetAkun'])->name('data-manajemen.reset');
         Route::post('import', [DataManajemenController::class, 'import'])->name('data-manajemen.import');
+    });
+
+    // Data Karyawan / Anggota Pelaksana
+    Route::group(['prefix' => 'data-karyawan'], function () {
+        Route::get('/', [DataKaryawanController::class, 'index'])->name('data-karyawan.index');
+        Route::post('store', [DataKaryawanController::class, 'store'])->name('data-karyawan.store');
+        Route::get('{id}/edit', [DataKaryawanController::class, 'edit'])->name('data-karyawan.edit');
+        Route::put('{id}/update', [DataKaryawanController::class, 'update'])->name('data-karyawan.update');
+        Route::delete('{id}/destroy', [DataKaryawanController::class, 'destroy'])->name('data-karyawan.destroy');
     });
 
     // Setting Profil Instansi dan SDM
