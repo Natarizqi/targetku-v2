@@ -76,6 +76,12 @@
                 : `<div class="text-[11px] text-primary/90 truncate" title="${escapeHtml(item.kpi)}"><i class="ki-filled ki-chart-line-up text-[10px] me-1"></i>${escapeHtml(item.kpi)}</div>`)
             : '';
 
+        const anggaranNum = Number(item.anggaran ?? 0);
+        const biayaNum = Number(item.biaya ?? 0);
+        const biayaPct = anggaranNum > 0 ? Math.min(100, Math.round((biayaNum / anggaranNum) * 100)) : 0;
+        const biayaOver = anggaranNum > 0 && biayaNum > anggaranNum;
+        const fmtRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+
         card.innerHTML = `
             <div class="flex flex-wrap items-center gap-1.5">${badges.join('')}</div>
             <button type="button" onclick="openDetailPekerjaanModal(${item.id})" class="text-left text-sm font-medium text-foreground hover:text-primary transition-colors leading-snug">${escapeHtml(item.judul)}</button>
@@ -86,9 +92,18 @@
                     <span class="shrink-0 tabular-nums ${item.is_late ? 'text-destructive font-medium' : 'text-muted-foreground'}">${escapeHtml(item.batas_waktu)}</span>
                 </div>
                 ${anggotaSummary}
-                <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${Number(item.biaya ?? 0)})" class="group flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 hover:border-primary/50 hover:bg-primary/5 px-2 py-1 text-[11px] text-muted-foreground tabular-nums transition-colors text-left w-full" title="Klik untuk input/ubah realisasi biaya">
-                    <span class="truncate">Realisasi: <strong class="text-foreground group-hover:text-primary">${escapeHtml(item.biaya_human)}</strong></span>
-                    <i class="ki-filled ki-notepad-edit text-[11px] shrink-0 group-hover:text-primary"></i>
+                <button type="button" onclick="openBiayaPekerjaanModal(${item.id}, ${biayaNum})" class="group flex flex-col gap-1 rounded-md border border-border bg-muted/30 hover:border-primary/50 hover:bg-primary/5 px-2 py-1.5 text-[11px] text-muted-foreground tabular-nums transition-colors text-left w-full" title="Klik untuk input/ubah realisasi biaya">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="font-semibold text-foreground group-hover:text-primary truncate">${fmtRp(biayaNum)}</span>
+                        <i class="ki-filled ki-notepad-edit text-[11px] shrink-0 group-hover:text-primary"></i>
+                    </div>
+                    <div class="flex items-center gap-1.5 w-full">
+                        <div class="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <div class="h-full rounded-full ${biayaOver ? 'bg-destructive' : 'bg-primary'}" style="width: ${biayaPct}%"></div>
+                        </div>
+                        <span class="text-[10px] font-medium ${biayaOver ? 'text-destructive' : 'text-secondary-foreground'} shrink-0">${biayaPct}%</span>
+                    </div>
+                    <div class="text-[10px] text-muted-foreground truncate">Anggaran: ${fmtRp(anggaranNum)}</div>
                 </button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-border/60">
