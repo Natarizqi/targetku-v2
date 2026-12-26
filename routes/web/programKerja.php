@@ -7,7 +7,6 @@ use App\Http\Controllers\Web\ProgramKerja\MasterPrioritasPekerjaanController;
 use App\Http\Controllers\Web\ProgramKerja\MasterKategoriProgramKerjaController;
 
 use App\Http\Controllers\Web\ProgramKerja\SemuaProgramKerjaController;
-use App\Http\Controllers\Web\ProgramKerja\AktifitasController;
 use App\Http\Controllers\Web\ProgramKerja\DokumenController;
 use App\Http\Controllers\Web\ProgramKerja\LihatProgramKerjaController;
 use App\Http\Controllers\Web\ProgramKerja\PekerjaanController;
@@ -103,11 +102,6 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
             Route::get('/', [LihatProgramKerjaController::class, 'index'])->name('program-kerja.lihat.index');
         });
 
-        // Aktifitas Program Kerja
-        Route::group(['prefix' => 'aktifitas'], function () {
-            Route::get('/', [AktifitasController::class, 'index'])->name('program-kerja.aktifitas.index');
-        });
-
         // Biaya Program Kerja
         Route::group(['prefix' => 'anggaran'], function () {
             Route::get('/', [BiayaController::class, 'index'])->name('program-kerja.biaya.index');
@@ -152,9 +146,8 @@ Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermis
             Route::delete('{id}/destroy', [KpiProkerController::class, 'destroy'])->name('program-kerja.kpi.destroy');
         });
 
-        // Unit Kerja Program Kerja
+        // Unit Kerja Program Kerja (dikelola di Tab Pengaturan)
         Route::group(['prefix' => 'unit-kerja'], function () {
-            Route::get('/', [UnitKerjaProkerController::class, 'index'])->name('program-kerja.unit-kerja.index');
             Route::post('store', [UnitKerjaProkerController::class, 'store'])->name('program-kerja.unit-kerja.store');
             Route::get('{id}/edit', [UnitKerjaProkerController::class, 'edit'])->name('program-kerja.unit-kerja.edit');
             Route::put('{id}/update', [UnitKerjaProkerController::class, 'update'])->name('program-kerja.unit-kerja.update');

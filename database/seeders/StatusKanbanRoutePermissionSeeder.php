@@ -66,7 +66,7 @@ class StatusKanbanRoutePermissionSeeder extends Seeder
             }
         }
 
-        // Bersihkan route_permission legacy usang (digantikan oleh program-kerja.pekerjaan.*)
+        // Bersihkan route_permission legacy/usang
         $obsoleteRoutes = [
             'project.pekerjaan.index',
             'project.pekerjaan.store',
@@ -74,6 +74,8 @@ class StatusKanbanRoutePermissionSeeder extends Seeder
             'project.pekerjaan.update',
             'project.pekerjaan.destroy',
             'project.pekerjaan.datatable',
+            'program-kerja.aktifitas.index',
+            'program-kerja.unit-kerja.index',
         ];
 
         RoutePermission::whereIn('name', $obsoleteRoutes)->get()->each(function (RoutePermission $rp) {

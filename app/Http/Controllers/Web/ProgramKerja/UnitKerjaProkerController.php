@@ -55,11 +55,11 @@ class UnitKerjaProkerController extends Controller
 
             DB::commit();
 
-            return $this->helpers->retunJson(200, 'Data KPI Berhasil ditambahkan');
+            return $this->helpers->retunJson(200, 'Unit Kerja berhasil ditambahkan');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            return $this->helpers->retunJson(400, 'Data KPI Gagal ditambahkan');
+            return $this->helpers->retunJson(400, 'Unit Kerja gagal ditambahkan');
         }
     }
 
@@ -73,7 +73,7 @@ class UnitKerjaProkerController extends Controller
     {
         $returnKpi = [];
 
-        return $this->helpers->retunJson(200, 'Data KPI ditemukan', $returnKpi);
+        return $this->helpers->retunJson(200, 'Unit Kerja ditemukan', $returnKpi);
     }
 
     /**
@@ -93,11 +93,11 @@ class UnitKerjaProkerController extends Controller
 
             DB::commit();
 
-            return $this->helpers->retunJson(200, 'Data KPI Berhasil diupdate');
+            return $this->helpers->retunJson(200, 'Unit Kerja berhasil diperbarui');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            return $this->helpers->retunJson(400, 'Data KPI Gagal diupdate');
+            return $this->helpers->retunJson(400, 'Unit Kerja gagal diperbarui');
         }
     }
 
@@ -117,11 +117,11 @@ class UnitKerjaProkerController extends Controller
 
             DB::commit();
 
-            return $this->helpers->retunJson(200, 'Data KPI Berhasil dihapus');
+            return $this->helpers->retunJson(200, 'Unit Kerja berhasil dihapus');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            return $this->helpers->retunJson(400, 'Data KPI Gagal dihapus');
+            return $this->helpers->retunJson(400, 'Unit Kerja gagal dihapus');
         }
     }
 }

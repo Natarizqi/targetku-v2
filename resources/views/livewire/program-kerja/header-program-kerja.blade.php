@@ -10,11 +10,9 @@
                 ['label' => 'Ringkasan', 'route' => 'program-kerja.lihat.index', 'count' => null],
                 ['label' => 'Pekerjaan', 'route' => 'program-kerja.pekerjaan.index', 'count' => $totalPekerjaan],
                 ['label' => 'Anggota', 'route' => 'program-kerja.anggota.index', 'count' => (int) ($anggotaCount ?? 0)],
-                ['label' => 'Aktifitas', 'route' => 'program-kerja.aktifitas.index', 'count' => null],
                 ['label' => 'Anggaran', 'route' => 'program-kerja.biaya.index', 'count' => null],
                 ['label' => 'Dokumen', 'route' => 'program-kerja.dokumen.index', 'count' => (int) ($dokumenCount ?? 0)],
                 ['label' => 'KPI', 'route' => 'program-kerja.kpi.index', 'count' => (int) ($programKerja->kpi_count ?? 0)],
-                ['label' => 'Unit Kerja', 'route' => 'program-kerja.unit-kerja.index', 'count' => (int) ($programKerja->unit_kerja_count ?? 0)],
                 ['label' => 'Pengaturan', 'route' => 'program-kerja.pengaturan.index', 'count' => null],
             ];
         @endphp
@@ -44,19 +42,17 @@
                         <span class="text-muted-foreground">Periode:</span>
                         <span class="font-medium text-foreground tabular-nums">{{ $programKerja->mulai_program_kerja_human }} – {{ $programKerja->batas_waktu_human }}</span>
                     </div>
-                    <div>
-                        <span class="text-muted-foreground">Pekerjaan:</span>
+                    <div class="inline-flex items-center gap-2">
+                        <span class="text-muted-foreground">Progres Pekerjaan:</span>
                         <span class="font-medium text-foreground tabular-nums">{{ $selesaiPekerjaan }} / {{ $totalPekerjaan }} selesai</span>
+                        <div class="w-20 h-1.5 rounded-full bg-muted overflow-hidden" title="Progres penyelesaian pekerjaan: {{ $progressPct }}%">
+                            <div class="h-full bg-primary rounded-full transition-all" style="width: {{ $progressPct }}%"></div>
+                        </div>
+                        <span class="font-semibold text-foreground tabular-nums">{{ $progressPct }}%</span>
                     </div>
                     <div>
                         <span class="text-muted-foreground">Anggaran:</span>
                         <span class="font-medium text-foreground tabular-nums">{{ $programKerja->totalBiaya->totalBiayaFormatHuman ?? 'Rp 0,00' }}</span>
-                    </div>
-                    <div class="flex items-center gap-2 min-w-[160px]">
-                        <div class="w-24 h-1.5 rounded-full bg-muted overflow-hidden">
-                            <div class="h-full bg-primary rounded-full transition-all" style="width: {{ $progressPct }}%"></div>
-                        </div>
-                        <span class="font-semibold text-foreground tabular-nums">{{ $progressPct }}%</span>
                     </div>
                 </div>
             </div>
