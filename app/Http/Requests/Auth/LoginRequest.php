@@ -68,8 +68,8 @@ class LoginRequest extends FortifyLoginRequest
     public function messages(): array
     {
         return [
-            'username.required' => 'Username tidak boleh kosong',
-            'username.max' => 'Username maksimal 100 karakter',
+            'username.required' => 'No. Register / Username tidak boleh kosong',
+            'username.max' => 'No. Register / Username maksimal 100 karakter',
             'password.required' => 'Password tidak boleh kosong',
             'password.max' => 'Password maksimal 128 karakter',
             'captcha_code.required' => 'Kode keamanan wajib diisi',

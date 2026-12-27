@@ -60,10 +60,17 @@ class SettingProfilService
                 }
 
                 $instansi->update($payload);
-                $authUser->update([
+
+                $userPayload = [
                     'name' => $data['namaInstansi'],
                     'email' => $data['email'],
-                ]);
+                ];
+
+                if (! empty($data['kodeInstansi']) && $data['kodeInstansi'] !== $kodeLama && ! User::where('username', $data['kodeInstansi'])->where('id', '!=', $authUser->id)->exists()) {
+                    $userPayload['username'] = $data['kodeInstansi'];
+                }
+
+                $authUser->update($userPayload);
 
                 if ($data['kodeInstansi'] !== $kodeLama) {
                     $this->instansiService->updatePrefixManajemen($instansiId, $data['kodeInstansi']);

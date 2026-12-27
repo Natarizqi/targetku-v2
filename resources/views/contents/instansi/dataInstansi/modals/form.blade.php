@@ -9,9 +9,9 @@
                 <input type="text" id="namaInstansi" name="namaInstansi" class="kt-input" placeholder="Nama instansi" required />
             </div>
             <div class="flex flex-col gap-1.5">
-                <label class="kt-form-label text-sm" for="kodeInstansi">Kode Instansi</label>
-                <input type="text" id="kodeInstansi" name="kodeInstansi" class="kt-input" placeholder="Contoh: RSUD-01-" required />
-                <span class="text-2xs text-muted-foreground">Digunakan sebagai prefix No. Registrasi SDM instansi.</span>
+                <label class="kt-form-label text-sm" for="kodeInstansi">Kode / No. Register Instansi</label>
+                <input type="text" id="kodeInstansi" name="kodeInstansi" class="kt-input" placeholder="Contoh: RSUD-HB-01" required />
+                <span class="text-2xs text-muted-foreground">Digunakan sebagai No. Register login Admin Instansi &amp; prefix SDM.</span>
             </div>
         </div>
 
@@ -51,11 +51,7 @@
         </div>
 
         <div id="instansi_akun_fields" class="flex flex-col gap-4 pt-3 border-t border-border">
-            <div class="text-xs font-medium text-secondary-foreground">Akun Login Administrator Instansi</div>
-            <div class="flex flex-col gap-1.5">
-                <label class="kt-form-label text-sm" for="instansi_username">Username Login</label>
-                <input type="text" id="instansi_username" name="username" class="kt-input" placeholder="Tanpa spasi, mis. rsud_harapan" />
-            </div>
+            <div class="text-xs font-medium text-secondary-foreground">Password Login Administrator Instansi <span class="font-normal text-muted-foreground">(No. Register login otomatis mengikuti Kode Instansi)</span></div>
             <div class="grid sm:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
                     <label class="kt-form-label text-sm" for="instansi_password">Password</label>

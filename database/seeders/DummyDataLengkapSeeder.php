@@ -108,13 +108,6 @@ class DummyDataLengkapSeeder extends Seeder
             ],
         ];
         $instansiIds = [];
-        $instansiUsernames = [
-            'RSUD-HB-01' => 'admin_rsud',
-            'DINKES-NS-02' => 'admin_dinkes',
-            'UCM-EDU-03' => 'admin_ucm',
-            'KPS-CORP-04' => 'admin_kps',
-            'KMS-REG-05' => 'admin_kms',
-        ];
         foreach ($instansiRows as $row) {
             DB::table('data_instansi')->updateOrInsert(
                 ['kode_instansi' => $row['kode_instansi']],
@@ -123,15 +116,15 @@ class DummyDataLengkapSeeder extends Seeder
             $instansiId = DB::table('data_instansi')->where('kode_instansi', $row['kode_instansi'])->value('id');
             $instansiIds[] = $instansiId;
 
-            $username = $instansiUsernames[$row['kode_instansi']] ?? ('admin_instansi_' . $instansiId);
+            $loginNoReg = $row['kode_instansi'];
             $existingUser = DB::table('users')
                 ->where('user_type', \App\Models\DataInstansi::class)
                 ->where('user_id', $instansiId)
                 ->first();
 
-            if (! $existingUser && ! DB::table('users')->where('username', $username)->exists()) {
+            if (! $existingUser && ! DB::table('users')->where('username', $loginNoReg)->exists()) {
                 $newUserId = DB::table('users')->insertGetId([
-                    'username' => $username,
+                    'username' => $loginNoReg,
                     'name' => 'Admin ' . $row['nama_instansi'],
                     'email' => $row['email'],
                     'password' => Hash::make('Password#123'),
@@ -209,27 +202,27 @@ class DummyDataLengkapSeeder extends Seeder
             $mid = DB::table('data_manajemen')->where('noreg', $m['noreg'])->value('id');
             $manajemenIds[] = $mid;
 
-            // Buat user login contoh untuk 3 SDM pertama
-            if ($idx < 3) {
-                $uname = Str::slug(explode(' ', trim(str_replace('dr.', '', $m['nama_lengkap'])))[0]) . ($idx + 1);
-                DB::table('users')->updateOrInsert(
-                    ['username' => $uname],
-                    [
-                        'name' => $m['nama_lengkap'],
-                        'email' => $uname . '@targetku.id',
-                        'password' => Hash::make('password123'),
-                        'is_aktif' => 'aktif',
-                        'user_type' => \App\Models\DataManajemen::class,
-                        'user_id' => $mid,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]
-                );
-                $uid = DB::table('users')->where('username', $uname)->value('id');
-                $userModel = \App\Models\User::find($uid);
-                if ($userModel && ! $userModel->hasRole($roleManajemen->name)) {
-                    $userModel->assignRole($idx === 0 ? $roleInstansi : $roleManajemen);
-                }
+            // Buat user login menggunakan noreg sebagai No. Register login
+            $uname = $m['noreg'];
+            DB::table('users')->updateOrInsert(
+                ['user_type' => \App\Models\DataManajemen::class, 'user_id' => $mid],
+                [
+                    'username' => $uname,
+                    'name' => $m['nama_lengkap'],
+                    'email' => Str::lower($uname) . '@targetku.id',
+                    'password' => Hash::make('Password#123'),
+                    'is_aktif' => 'aktif',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]
+            );
+            $uid = DB::table('users')
+                ->where('user_type', \App\Models\DataManajemen::class)
+                ->where('user_id', $mid)
+                ->value('id');
+            $userModel = \App\Models\User::find($uid);
+            if ($userModel && $userModel->roles->isEmpty()) {
+                $userModel->assignRole($idx === 0 ? $roleInstansi : $roleManajemen);
             }
         }
 

@@ -6,8 +6,8 @@
         <div class="rounded-lg border border-border bg-muted/30 p-3.5 text-xs flex flex-col gap-1.5" id="akun_instansi_info"></div>
 
         <div class="flex flex-col gap-1.5">
-            <label class="kt-form-label text-sm" for="akun_username">Username</label>
-            <input type="text" id="akun_username" name="username" class="kt-input" required />
+            <label class="kt-form-label text-sm" for="akun_username">No. Register / Username Login</label>
+            <input type="text" id="akun_username" name="username" class="kt-input" placeholder="Sesuai Kode Instansi (mis. RSUD-HB-01)" required />
         </div>
 
         <div class="flex flex-col gap-1.5">

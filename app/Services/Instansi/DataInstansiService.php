@@ -87,8 +87,12 @@ class DataInstansiService
                 'status_reg' => $data['statusReg'],
             ]);
 
+            $loginNoReg = ! empty($data['kodeInstansi'])
+                ? (string) $data['kodeInstansi']
+                : (string) ($data['username'] ?? ('INS-' . $instansi->id));
+
             $user = $instansi->user()->create([
-                'username' => $data['username'],
+                'username' => $loginNoReg,
                 'name' => $data['namaInstansi'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
@@ -135,25 +139,31 @@ class DataInstansiService
             $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
 
             if (! $user) {
-                $username = preg_replace('/[^a-z0-9]/', '', Str::lower($data['namaInstansi'])) ?: 'instansi' . $id;
+                $username = $kodeBaru ?: ('INS-' . $id);
 
                 if (User::where('username', $username)->exists()) {
-                    $username .= Str::lower(Str::random(4));
+                    $username .= '-' . Str::lower(Str::random(4));
                 }
 
                 $user = $instansi->user()->create([
                     'username' => $username,
                     'name' => $data['namaInstansi'],
                     'email' => $data['email'],
-                    'password' => Hash::make('12345678'),
+                    'password' => Hash::make('Password#123'),
                     'is_aktif' => $data['status'] === 'Y' ? 'aktif' : 'tidak',
                 ]);
             } else {
-                $user->update([
+                $userPayload = [
                     'name' => $data['namaInstansi'],
                     'email' => $data['email'],
                     'is_aktif' => $data['status'] === 'Y' ? 'aktif' : 'tidak',
-                ]);
+                ];
+
+                if ($kodeBaru && $kodeBaru !== $kodeLama && ! User::where('username', $kodeBaru)->where('id', '!=', $user->id)->exists()) {
+                    $userPayload['username'] = $kodeBaru;
+                }
+
+                $user->update($userPayload);
             }
 
             $this->assignAdminInstansiRole($user);
@@ -277,9 +287,19 @@ class DataInstansiService
                 ->where('id', $id)
                 ->update($payload);
 
-            User::where('user_id', $id)
+            $instansiUser = User::where('user_id', $id)
                 ->where('user_type', DataInstansi::class)
-                ->update(['is_aktif' => $isApproved ? 'aktif' : 'tidak']);
+                ->first();
+
+            if ($instansiUser) {
+                $userUpdate = ['is_aktif' => $isApproved ? 'aktif' : 'tidak'];
+
+                if ($isApproved && ! empty($finalKode) && ! User::where('username', $finalKode)->where('id', '!=', $instansiUser->id)->exists()) {
+                    $userUpdate['username'] = $finalKode;
+                }
+
+                $instansiUser->update($userUpdate);
+            }
 
             if ($isApproved) {
                 if (! MasterPrioritasPekerjaan::where('instansi_id', $id)->exists()) {

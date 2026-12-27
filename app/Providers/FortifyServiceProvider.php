@@ -160,7 +160,7 @@ class FortifyServiceProvider extends ServiceProvider
         } else {
             $response = $response->with(
                 'error-login',
-                'Username atau password tidak sesuai. Silakan periksa kembali.'
+                'No. Register / Username atau password tidak sesuai. Silakan periksa kembali.'
             );
         }
 

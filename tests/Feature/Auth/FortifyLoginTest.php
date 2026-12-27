@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 use App\Services\Auth\LocalCaptchaService;
 
+use App\Models\DataInstansi;
 use App\Models\User;
 
 use Mockery;
@@ -32,6 +33,7 @@ class FortifyLoginTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Masuk ke TargetKu');
+        $response->assertSee('No. Register / Username');
         $response->assertSee('Lupa password?');
         $response->assertSee('Admin Instansi');
         $response->assertSee('captcha_image');
@@ -167,5 +169,38 @@ class FortifyLoginTest extends TestCase
         $this->assertGuest();
         $this->assertNull(Cache::get('check-user-permission_' . $user->id));
         $this->assertNull(Cache::get('menu-web_' . $user->id));
+    }
+
+    public function test_instansi_and_manajemen_can_login_using_noregister(): void
+    {
+        $instansi = DataInstansi::create([
+            'nama_instansi' => 'RSUD Uji NoReg',
+            'kode_instansi' => 'RSUD-UJI-01',
+            'email' => 'uji@example.test',
+            'status' => 'Y',
+            'status_reg' => 'Setuju',
+            'expired_date' => now()->addYear()->toDateString(),
+        ]);
+
+        $instansiUser = $instansi->user()->create([
+            'name' => 'Admin RSUD Uji',
+            'username' => 'RSUD-UJI-01',
+            'email' => 'uji@example.test',
+            'password' => Hash::make('Password#123'),
+            'is_aktif' => 'aktif',
+        ]);
+
+        $mockCaptcha = Mockery::mock(LocalCaptchaService::class);
+        $mockCaptcha->shouldReceive('shouldUseLocalCaptcha')->andReturn(true);
+        $mockCaptcha->shouldReceive('verify')->andReturn(true);
+        $this->app->instance(LocalCaptchaService::class, $mockCaptcha);
+
+        $this->post('/login', [
+            'username' => 'RSUD-UJI-01',
+            'password' => 'Password#123',
+            'captcha_code' => 'VALID',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($instansiUser);
     }
 }

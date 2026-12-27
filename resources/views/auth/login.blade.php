@@ -45,14 +45,14 @@
             @endif
 
             <div class="flex flex-col gap-1.5">
-                <label class="kt-form-label text-sm font-normal text-mono" for="username">Username</label>
+                <label class="kt-form-label text-sm font-normal text-mono" for="username">No. Register / Username</label>
                 <input id="username"
                        name="username"
                        type="text"
                        value="{{ old('username') }}"
                        maxlength="100"
                        class="kt-input @error('username') is-invalid @enderror"
-                       placeholder="Masukkan username"
+                       placeholder="Masukkan No. Register (mis. RSUD-HB-01 / SDM-2026-001)"
                        autocomplete="username"
                        required
                        autofocus />

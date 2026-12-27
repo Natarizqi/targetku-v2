@@ -67,13 +67,13 @@ class DataInstansiRequest extends FormRequest
 
         return [
             'namaInstansi' => 'required|string|max:255|unique:data_instansi,nama_instansi',
-            'kodeInstansi' => 'required|string|max:50|without_spaces|unique:data_instansi,kode_instansi',
+            'kodeInstansi' => 'required|string|max:50|without_spaces|unique:data_instansi,kode_instansi|unique:users,username',
             'alamat' => 'nullable|string',
             'email' => 'required|email|max:255',
             'telepon' => 'nullable|string|max:30',
             'status' => 'required|in:Y,N',
             'statusReg' => 'required|in:Setuju,Ditolak,Menunggu',
-            'username' => 'required|string|max:100|without_spaces|unique:users,username',
+            'username' => 'nullable|string|max:100|without_spaces|unique:users,username',
             'password' => 'required|min:8|confirmed',
         ];
     }
