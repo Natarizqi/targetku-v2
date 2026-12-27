@@ -10,6 +10,7 @@ use App\Http\Requests\Instansi\DataInstansiRequest;
 use App\Libraries\FileStorageLibrary;
 use App\Services\Instansi\DataInstansiService;
 
+use App\Models\Anggota;
 use App\Models\DataInstansi;
 use App\Models\MasterSubscribe;
 
@@ -66,6 +67,61 @@ class DataInstansiController extends Controller
             $dataInstansi->surat_pernyataan,
             'Surat Pernyataan ' . $dataInstansi->nama_instansi . ($extension ? '.' . $extension : '')
         );
+    }
+
+    public function preview($id)
+    {
+        $dataInstansi = DataInstansi::withoutGlobalScope('statusAktif')
+            ->with(['paketSubscribe', 'user'])
+            ->withCount(['manajemen', 'programKerja'])
+            ->find($id);
+
+        if (! $dataInstansi) {
+            return $this->helpers->retunJson(404, 'Data Instansi tidak ditemukan');
+        }
+
+        $expiredDate = $dataInstansi->expired_date ? Carbon::parse($dataInstansi->expired_date) : null;
+        $isExpired = $expiredDate ? $expiredDate->endOfDay()->isPast() : false;
+        $statusReg = $dataInstansi->status_reg ?? 'Setuju';
+
+        $statusBadge = $dataInstansi->status === 'Y'
+            ? '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-success">Aktif</span>'
+            : '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Tidak Aktif</span>';
+
+        $statusRegBadge = match ($statusReg) {
+            'Menunggu' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-warning">Menunggu Verifikasi</span>',
+            'Ditolak' => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-destructive">Ditolak</span>',
+            default => '<span class="kt-badge kt-badge-sm kt-badge-light kt-badge-primary">Disetujui</span>',
+        };
+
+        $karyawanCount = Anggota::where('instansi_id', $dataInstansi->id)->count();
+
+        return $this->helpers->retunJson(200, 'Data Instansi ditemukan', [
+            'id' => $dataInstansi->id,
+            'namaInstansi' => $dataInstansi->nama_instansi,
+            'kodeInstansi' => $dataInstansi->kode_instansi ?: '-',
+            'alamat' => $dataInstansi->alamat ?: '-',
+            'email' => $dataInstansi->email ?: '-',
+            'telepon' => $dataInstansi->telepon ?: '-',
+            'statusBadge' => $statusBadge,
+            'statusReg' => $statusReg,
+            'statusRegBadge' => $statusRegBadge,
+            'paketNama' => $dataInstansi->paketSubscribe?->nama_paket,
+            'expiredLabel' => $expiredDate ? $expiredDate->translatedFormat('d M Y') : null,
+            'isExpired' => $isExpired,
+            'manajemenCount' => (int) ($dataInstansi->manajemen_count ?? 0),
+            'programKerjaCount' => (int) ($dataInstansi->program_kerja_count ?? 0),
+            'karyawanCount' => $karyawanCount,
+            'base64Logo' => $dataInstansi->gambar_base64_ava,
+            'suratDownloadUrl' => $dataInstansi->surat_pernyataan
+                ? route('data-instansi.unduh-surat', $dataInstansi->id)
+                : null,
+            'user' => $dataInstansi->user ? [
+                'username' => $dataInstansi->user->username,
+                'email' => $dataInstansi->user->email,
+                'is_aktif' => $dataInstansi->user->is_aktif,
+            ] : null,
+        ]);
     }
 
     public function edit($id)

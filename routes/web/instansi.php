@@ -40,6 +40,7 @@ Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], 
         Route::get('/', [DataInstansiController::class, 'index'])->name('data-instansi.index');
         Route::post('store', [DataInstansiController::class, 'store'])->name('data-instansi.store');
         Route::get('{id}/edit', [DataInstansiController::class, 'edit'])->name('data-instansi.edit');
+        Route::get('{id}/preview', [DataInstansiController::class, 'preview'])->name('data-instansi.preview');
         Route::put('{id}/update', [DataInstansiController::class, 'update'])->name('data-instansi.update');
         Route::delete('{id}/destroy', [DataInstansiController::class, 'destroy'])->name('data-instansi.destroy');
 

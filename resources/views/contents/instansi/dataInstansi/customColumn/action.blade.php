@@ -3,6 +3,12 @@
     $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
 @endphp
 <div class="flex items-center justify-end gap-1">
+    <button type="button"
+            onclick="previewInstansi({{ $dataInstansi->id }})"
+            class="kt-btn kt-btn-sm kt-btn-icon kt-btn-ghost text-secondary-foreground hover:text-primary"
+            title="Detail Instansi">
+        <i class="ki-filled ki-eye text-sm"></i>
+    </button>
     @if($isSuperAdmin && ($statusReg === 'Menunggu' || $statusReg === 'Ditolak'))
         <button type="button"
                 onclick="openVerifikasiInstansiModal({{ $dataInstansi->id }})"

@@ -491,10 +491,12 @@ class TenantIsolationTest extends TestCase
         $this->assertSame(1, (int) $dtA->json('recordsTotal'));
 
         // Admin Instansi A can view/edit own instansi & akun-user, NOT Instansi B
+        $this->actingAs($userA)->getJson(route('data-instansi.preview', $instansiA->id))->assertOk();
         $this->actingAs($userA)->getJson(route('data-instansi.edit', $instansiA->id))->assertOk();
         $this->actingAs($userA)->getJson(route('data-instansi.edit-akun-user', $instansiA->id))->assertOk();
         $this->actingAs($userA)->getJson(route('data-instansi.riwayat-subscribe', $instansiA->id))->assertOk();
 
+        $this->actingAs($userA)->getJson(route('data-instansi.preview', $instansiB->id))->assertNotFound();
         $this->actingAs($userA)->getJson(route('data-instansi.edit', $instansiB->id))->assertNotFound();
         $this->actingAs($userA)->getJson(route('data-instansi.edit-akun-user', $instansiB->id))->assertNotFound();
         $this->actingAs($userA)->getJson(route('data-instansi.riwayat-subscribe', $instansiB->id))->assertNotFound();

@@ -89,6 +89,7 @@
     </x-datatable-card>
 
     @include('contents.instansi.dataInstansi.modals.form')
+    @include('contents.instansi.dataInstansi.modals.preview')
     @include('contents.instansi.dataInstansi.modals.verifikasi')
     @include('contents.instansi.dataInstansi.modals.subscribe')
     @include('contents.instansi.dataInstansi.modals.akun')
@@ -97,6 +98,7 @@
 @push('scripts')
     @include('contents.instansi.dataInstansi.js.datatable')
     @include('contents.instansi.dataInstansi.js.crud')
+    @include('contents.instansi.dataInstansi.js.preview')
     @include('contents.instansi.dataInstansi.js.verifikasi')
     @include('contents.instansi.dataInstansi.js.subscribe')
     @include('contents.instansi.dataInstansi.js.akun')

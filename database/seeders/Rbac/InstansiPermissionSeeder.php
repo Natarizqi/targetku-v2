@@ -11,6 +11,7 @@ class InstansiPermissionSeeder extends BasePermissionSeeder
                 'routes' => [
                     'data-instansi.index' => 'Halaman Data Instansi',
                     'data-instansi.datatable' => 'Datatable Data Instansi',
+                    'data-instansi.preview' => 'Detail Data Instansi',
                     'data-instansi.riwayat-subscribe' => 'Riwayat Subscribe Instansi',
                     'data-instansi.unduh-surat' => 'Unduh Surat Pernyataan Instansi',
                     'data-instansi.store' => 'Simpan Data Instansi',
@@ -24,6 +25,7 @@ class InstansiPermissionSeeder extends BasePermissionSeeder
                     'Halaman Data Instansi' => [
                         'data-instansi.index',
                         'data-instansi.datatable',
+                        'data-instansi.preview',
                         'data-instansi.riwayat-subscribe',
                     ],
                     'Unduh Surat Pernyataan Instansi' => ['data-instansi.unduh-surat'],
