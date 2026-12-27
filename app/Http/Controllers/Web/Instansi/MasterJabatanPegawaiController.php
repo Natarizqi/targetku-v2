@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web\Instansi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
@@ -31,9 +30,7 @@ class MasterJabatanPegawaiController extends Controller
 
     public function store(MasterJabatanPegawaiRequest $request)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $saveData = DB::transaction(fn () => MasterJabatan::create([
             'instansi_id' => $instansiId,
@@ -68,9 +65,7 @@ class MasterJabatanPegawaiController extends Controller
 
     public function update(MasterJabatanPegawaiRequest $request, $id)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $jabatan = MasterJabatan::withoutGlobalScope('cekStatus')->find($id);
 
@@ -102,7 +97,7 @@ class MasterJabatanPegawaiController extends Controller
 
     public function listJabatan(Request $request)
     {
-        $instansiId = $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId', nullable: true);
         $search = (string) $request->get('search', '');
 
         $listJabatan = MasterJabatan::select('id', 'nama', 'instansi_id')

@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Helpers\Helpers;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Scopes\CheckInstansiNullScope;
 
 class DataKpi extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'data_kpi';
@@ -31,7 +32,6 @@ class DataKpi extends Model
 
     protected static function booted()
     {
-        static::addGlobalScope(new CheckInstansi);
         static::addGlobalScope(new CheckInstansiNullScope);
     }
 

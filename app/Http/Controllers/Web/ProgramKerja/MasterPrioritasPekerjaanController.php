@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
@@ -30,12 +29,7 @@ class MasterPrioritasPekerjaanController extends Controller
 
     public function store(MasterPrioritasPekerjaanRequest $request)
     {
-        // Jika Login Sebagai Super Admin
-        if (Auth::user()->user_type != 'App\Models\Admin') {
-            $instansiId = Auth::user()->user->instansi_id;
-        } else {
-            $instansiId = $request->get('instansiId');
-        }
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $saveData = DB::transaction(fn () => MasterPrioritasPekerjaan::create([
             'instansi_id' => $instansiId,
@@ -81,16 +75,15 @@ class MasterPrioritasPekerjaanController extends Controller
 
     public function update(MasterPrioritasPekerjaanRequest $request, $id)
     {
-        // Jika Login Sebagai Super Admin
-        if (Auth::user()->user_type != 'App\Models\Admin') {
-            $instansiId = Auth::user()->user->instansi_id;
-        } else {
-            $instansiId = $request->get('instansiId');
-        }
-
         $prioritasPekerjaan = MasterPrioritasPekerjaan::find($id);
 
-        $saveData = DB::transaction(fn () => MasterPrioritasPekerjaan::where('id', $id)->update([
+        if (! $prioritasPekerjaan) {
+            return $this->helpers->retunJson(404, 'Prioritas Pekerjaan tidak ditemukan');
+        }
+
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
+
+        $saveData = DB::transaction(fn () => $prioritasPekerjaan->update([
             'instansi_id' => $instansiId,
             'nama' => $request->get('namaPrioritasPekerjaan'),
         ]));

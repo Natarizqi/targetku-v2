@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web\Instansi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use App\Http\Requests\Instansi\EDokumenRequest;
@@ -36,9 +35,7 @@ class EDokumenController extends Controller
 
     public function store(EDokumenRequest $request)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         DB::transaction(function () use ($request, $instansiId) {
             $dokumen = EDokumen::create([
@@ -67,9 +64,7 @@ class EDokumenController extends Controller
 
     public function update(EDokumenRequest $request, $id)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $dokumen = EDokumen::find($id);
 

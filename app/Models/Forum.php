@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 
 use Carbon\Carbon;
 
 class Forum extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
     use SoftDeletes;
 
@@ -25,12 +26,6 @@ class Forum extends Model
         return [
             'mode' => 'forum',
         ];
-    }
-
-    protected static function booted()
-    {
-        static::addGlobalScope(new CheckInstansi);
-        // static::addGlobalScope(new CheckInstansiNullScope);
     }
 
     public function penulis()

@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Concerns\CheckInstansiManajemen;
 
 class DataManajemen extends Model
 {
+    use BelongsToTenant;
     use CheckInstansiManajemen;
     use HasFactory;
 

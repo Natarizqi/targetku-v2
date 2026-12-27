@@ -57,9 +57,7 @@ class DataKaryawanController extends Controller
 
     public function store(DataKaryawanRequest $request)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? (Auth::user()->user?->instansi_id ?? Auth::user()->user_id)
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $karyawan = DB::transaction(fn () => Anggota::create([
             'instansi_id' => $instansiId,
@@ -104,9 +102,7 @@ class DataKaryawanController extends Controller
             return $this->helpers->retunJson(404, 'Data Karyawan tidak ditemukan');
         }
 
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? (Auth::user()->user?->instansi_id ?? Auth::user()->user_id)
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         DB::transaction(fn () => $karyawan->update([
             'instansi_id' => $instansiId,

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web\Kpi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
@@ -59,7 +58,7 @@ class MasterNamaKpiController extends Controller
             return abort(404);
         }
 
-        $namaKpi = MasterNamaKpi::find($id);
+        $namaKpi = MasterNamaKpi::where('area_kinerja_utama_id', $areaKinerjaUtama)->find($id);
 
         if ($namaKpi == null) {
             return $this->helpers->retunJson(404, 'Data Nama KPI tidak ditemukan');
@@ -81,7 +80,7 @@ class MasterNamaKpiController extends Controller
             return abort(404);
         }
 
-        $namaKpi = MasterNamaKpi::find($id);
+        $namaKpi = MasterNamaKpi::where('area_kinerja_utama_id', $areaKinerjaUtama)->find($id);
 
         if (! $namaKpi) {
             return $this->helpers->retunJson(404, 'Data Nama KPI tidak ditemukan');
@@ -105,7 +104,8 @@ class MasterNamaKpiController extends Controller
             return abort(404);
         }
 
-        $namaKpi = MasterNamaKpi::where('id', $id)
+        $namaKpi = MasterNamaKpi::where('area_kinerja_utama_id', $areaKinerjaUtama)
+            ->where('id', $id)
             ->withCount('dataKpi')
             ->first();
 
@@ -126,19 +126,7 @@ class MasterNamaKpiController extends Controller
 
     public function listNamaKpi(Request $request, $areaKinerjaUtama)
     {
-        $userLogin = Auth::user();
-
         $namaKpi = MasterNamaKpi::where('area_kinerja_utama_id', $areaKinerjaUtama)
-            ->when($userLogin->user_type == 'App\Models\DataInstansi', function ($query) use ($userLogin) {
-                return $query->whereHas('areaKinerjaUtama', function ($query) use ($userLogin) {
-                    $query->where('instansi_id', $userLogin->user->instansi_id)
-                        ->orWhere(function ($query) {
-                            $query->where('instansi_id', null)
-                                ->where('jenis_data', 'main');
-                        })
-                        ->withoutGlobalScope('cekInstansi');
-                });
-            })
             ->select('id', 'nama')
             ->get();
 

@@ -5,11 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Scopes\CheckInstansiNullScope;
 
 class MasterUnitKerja extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'master_unit_kerja';
@@ -23,10 +24,9 @@ class MasterUnitKerja extends Model
     protected static function booted()
     {
         static::addGlobalScope('cekStatus', function ($builder) {
-            $builder->where('status', 'Y');
+            $builder->where($builder->qualifyColumn('status'), 'Y');
         });
 
-        static::addGlobalScope(new CheckInstansi);
         static::addGlobalScope(new CheckInstansiNullScope);
     }
 

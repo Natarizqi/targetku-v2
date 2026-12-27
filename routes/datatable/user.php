@@ -10,7 +10,7 @@ use App\Http\Controllers\Datatables\User\MenuDatatable;
 use App\Http\Controllers\Datatables\User\GrupPermissionDatatable;
 use App\Http\Controllers\Datatables\User\ListRoutePermissionDatatable;
 
-Route::middleware(['auth', 'checkpermission'])->group(function () {
+Route::middleware(['auth', 'checkpermission', 'checkuserexpired'])->group(function () {
     // User
     Route::post('user-datatable', UserDatatable::class)->name('user.datatable');
     Route::post('route-permission-datatable', RoutePermissionDatatable::class)->name('route-permission.datatable');

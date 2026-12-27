@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
+use App\Models\Scopes\CheckInstansi;
+
 class DataInstansi extends Model
 {
     use HasFactory;
@@ -31,8 +33,15 @@ class DataInstansi extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('statusAktif', function ($builder) {
-            $builder->where('status', 'Y');
+            $builder->where($builder->qualifyColumn('status'), 'Y');
         });
+
+        static::addGlobalScope(new CheckInstansi);
+    }
+
+    public function tenantColumn(): string
+    {
+        return 'id';
     }
 
     // -------------------------------------------------------------------------

@@ -33,7 +33,7 @@ class ForumController extends Controller
     public function store(ForumRequest $request)
     {
         $user = Auth::user();
-        $instansiId = $user->user_type !== 'App\Models\Admin' ? ($user->user?->instansi_id ?? null) : null;
+        $instansiId = $this->resolveInstansiId($request, 'instansiId', nullable: true);
 
         $saveData = DB::transaction(fn () => Forum::create([
             'judul' => $request->get('judul'),

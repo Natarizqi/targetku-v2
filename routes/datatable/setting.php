@@ -10,7 +10,7 @@ use App\Http\Controllers\Datatables\Setting\PromosiProdukDatatable;
 use App\Http\Controllers\Datatables\Setting\PremiumBonusDatatable;
 use App\Http\Controllers\Datatables\Setting\PanduanSistemDatatable;
 
-Route::group(['prefix' => 'setting', 'middleware' => ['auth', 'checkpermission']], function () {
+Route::group(['prefix' => 'setting', 'middleware' => ['auth', 'checkpermission', 'checkuserexpired']], function () {
     Route::post('pesan-sistem-datatable', PesanSistemDatatable::class)->name('setting.pesan-sistem.datatable');
     Route::post('term-datatable', TermDatatable::class)->name('setting.term.datatable');
     Route::post('paket-subscribe-datatable', PaketSubscribeDatatable::class)->name('setting.paket-subscribe.datatable');

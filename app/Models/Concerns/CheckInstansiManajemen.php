@@ -2,59 +2,41 @@
 
 namespace App\Models\Concerns;
 
-use Illuminate\Support\Facades\Auth;
+use App\Support\Tenancy\TenantContext;
 
 trait CheckInstansiManajemen
 {
     public function scopeCheckLoginInstansiManajemen($query)
     {
-        $authUser = Auth::user();
-        $instansiManajemen = null;
-
-        if ($authUser && $authUser->user_type === 'App\Models\DataInstansi') {
-            $authUser->loadMissing('user');
-            $instansiManajemen = $authUser->user?->id;
-        }
-
-        return $query->with('instansiManajemen')
-            ->when($instansiManajemen, function ($query) use ($instansiManajemen) {
-                $query->where('instansi_id', $instansiManajemen);
-            })
-            ->whereHas('instansiManajemen');
+        return $this->applyTenantManajemenScope($query);
     }
 
     public function scopeCheckLoginManajemen($query)
     {
-        $authUser = Auth::user();
-        $instansiManajemen = null;
-
-        if ($authUser && $authUser->user_type === 'App\Models\DataManajemen') {
-            $authUser->loadMissing('user');
-            $instansiManajemen = $authUser->user?->instansi_id;
-        }
-
-        return $query->with('instansiManajemen')
-            ->when($instansiManajemen, function ($query) use ($instansiManajemen) {
-                $query->where('instansi_id', $instansiManajemen);
-            })
-            ->whereHas('instansiManajemen');
+        return $this->applyTenantManajemenScope($query);
     }
 
     public function scopeCheckInstansiManual($query)
     {
-        if (auth()->check()) {
-            $authUser = Auth::user();
+        return $this->applyTenantManajemenScope($query);
+    }
 
-            if ($authUser->user_type !== 'App\Models\Admin') {
-                $authUser->loadMissing('user');
+    private function applyTenantManajemenScope($query)
+    {
+        $tenant = TenantContext::current();
 
-                return $query->where('instansi_id', $authUser->user?->instansi_id)
-                    ->whereHas('instansiManajemen');
+        if ($tenant->shouldScope()) {
+            $instansiId = $tenant->instansiId();
+
+            if ($instansiId === null) {
+                return $query->whereRaw('1 = 0');
             }
 
-            return $query->whereHas('instansiManajemen');
+            return $query->with('instansiManajemen')
+                ->where($this->qualifyColumn('instansi_id'), $instansiId)
+                ->whereHas('instansiManajemen');
         }
 
-        return $query;
+        return $query->with('instansiManajemen')->whereHas('instansiManajemen');
     }
 }

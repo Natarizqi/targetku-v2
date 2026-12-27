@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -15,6 +16,7 @@ use App\Actions\Fortify\EnsureLoginSecurityChecks;
 use App\Http\Requests\Auth\LoginRequest as AppLoginRequest;
 use App\Services\Auth\AuthSecurityService;
 use App\Services\Auth\LocalCaptchaService;
+use App\Support\Tenancy\TenantContext;
 
 use App\Models\SistemParameter;
 use App\Models\User;
@@ -29,6 +31,7 @@ class FortifyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(TenantContext::class, fn () => new TenantContext);
         $this->app->bind(FortifyLoginRequest::class, AppLoginRequest::class);
 
         $this->app->instance(LogoutResponse::class, new class implements LogoutResponse
@@ -119,7 +122,13 @@ class FortifyServiceProvider extends ServiceProvider
 
     private function configureLogoutCacheCleanup(): void
     {
+        Event::listen(Login::class, function (): void {
+            TenantContext::current()->forget();
+        });
+
         Event::listen(Logout::class, function (Logout $event): void {
+            TenantContext::current()->forget();
+
             $user = $event->user;
 
             if (! $user) {

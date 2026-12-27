@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web\ProgramKerja;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
@@ -57,16 +56,15 @@ class PengaturanController extends Controller
 
     public function store(PengaturanProgramKerjaRequest $request, $programKerjaId)
     {
-        // Jika Login Sebagai Super Admin
-        if (Auth::user()->user_type != 'App\Models\Admin') {
-            $instansiId = Auth::user()->user->instansi_id;
-        } else {
-            $instansiId = $request->get('instansiId');
-        }
-
         $programKerja = ProgramKerjaData::find($programKerjaId);
 
-        $saveData = DB::transaction(fn () => ProgramKerjaData::where('id', $programKerjaId)->update([
+        if (! $programKerja) {
+            return $this->helpers->retunJson(404, 'Data Program Kerja tidak ditemukan');
+        }
+
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
+
+        $saveData = DB::transaction(fn () => $programKerja->update([
             'instansi_id' => $instansiId,
             'nama_program_kerja' => $request->get('namaProgramKerja'),
             'deskripsi' => $request->get('deskripsi'),

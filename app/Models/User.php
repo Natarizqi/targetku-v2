@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
+use App\Support\Tenancy\TenantContext;
+
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -110,6 +112,16 @@ class User extends Authenticatable
         $dataCache = Cache::get('check-route-permission_' . $userId);
 
         return $dataCache ? $dataCache->whereIn('route_permission', $routePermission) : collect([]);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return TenantContext::current()->isSuperAdmin($this);
+    }
+
+    public function currentInstansiId(): ?int
+    {
+        return TenantContext::current()->instansiId($this);
     }
 
     public function canAccessRoute(string $routeName): bool

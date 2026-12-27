@@ -2,11 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
-use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Schema;
 
 use App\Services\Auth\LocalCaptchaService;
 
@@ -17,122 +16,14 @@ use Tests\TestCase;
 
 class FortifyLoginTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         config(['captcha.enabled' => false]);
-
-        $this->prepareAuthSchema();
         RateLimiter::clear('login');
-    }
-
-    private function prepareAuthSchema(): void
-    {
-        Schema::dropAllTables();
-
-        Schema::create('users', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('username')->unique();
-            $table->string('email')->nullable();
-            $table->string('password');
-            $table->string('is_aktif')->default('aktif');
-            $table->string('tipe_user')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->rememberToken();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('sistem_parameter', function (Blueprint $table): void {
-            $table->id();
-            $table->string('kategori_parameter')->nullable();
-            $table->string('nama_parameter')->nullable();
-            $table->text('isi')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('login_logs', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->string('username')->nullable();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->string('status', 30);
-            $table->string('reason', 80)->nullable();
-            $table->timestamp('created_at')->nullable();
-        });
-
-        Schema::create('grup_permission', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->timestamps();
-        });
-
-        Schema::create('roles', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('guard_name')->default('web');
-            $table->string('ubah_data_user_lain')->nullable();
-            $table->string('lihat_data_user_lain')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('permissions', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('guard_name')->default('web');
-            $table->unsignedBigInteger('grup_permission_id')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('model_has_roles', function (Blueprint $table): void {
-            $table->unsignedBigInteger('role_id');
-            $table->string('model_type');
-            $table->unsignedBigInteger('model_id');
-        });
-
-        Schema::create('model_has_permissions', function (Blueprint $table): void {
-            $table->unsignedBigInteger('permission_id');
-            $table->string('model_type');
-            $table->unsignedBigInteger('model_id');
-        });
-
-        Schema::create('role_has_permissions', function (Blueprint $table): void {
-            $table->unsignedBigInteger('permission_id');
-            $table->unsignedBigInteger('role_id');
-        });
-
-        Schema::create('route_permission', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('keterangan')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('permission_has_route_permission', function (Blueprint $table): void {
-            $table->unsignedBigInteger('permission_id');
-            $table->unsignedBigInteger('route_permission_id');
-        });
-
-        Schema::create('menu', function (Blueprint $table): void {
-            $table->id();
-            $table->string('nama_menu');
-            $table->string('url')->nullable();
-            $table->string('url_param')->nullable();
-            $table->string('icon')->nullable();
-            $table->unsignedBigInteger('parent_menu')->nullable();
-            $table->string('section_menu')->default('0');
-            $table->string('urutan')->default('0');
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('menu_permission', function (Blueprint $table): void {
-            $table->unsignedBigInteger('menu_id');
-            $table->unsignedBigInteger('permission_id');
-        });
     }
 
     public function test_login_page_and_captcha_endpoint_render_via_fortify(): void
@@ -206,12 +97,16 @@ class FortifyLoginTest extends TestCase
 
     public function test_progressive_lockout_triggers_after_five_failed_attempts(): void
     {
-        User::create([
+        $u = new User;
+        $u->forceFill([
+            'name' => 'Lockout User',
             'username' => 'lockout_user',
             'email' => 'lockout@example.test',
             'password' => Hash::make('CorrectPass#2026'),
             'is_aktif' => 'aktif',
-        ]);
+            'user_type' => 'App\Models\Admin',
+            'user_id' => 1,
+        ])->save();
 
         $mockCaptcha = Mockery::mock(LocalCaptchaService::class);
         $mockCaptcha->shouldReceive('shouldUseLocalCaptcha')->andReturn(true);
@@ -234,12 +129,16 @@ class FortifyLoginTest extends TestCase
 
     public function test_valid_login_and_logout_flow_via_fortify_clears_rbac_cache(): void
     {
-        $user = User::create([
+        $user = new User;
+        $user->forceFill([
+            'name' => 'Fortify User',
             'username' => 'fortify_ok',
             'email' => 'fortify_ok@example.test',
             'password' => Hash::make('StrongPass#2026'),
             'is_aktif' => 'aktif',
-        ]);
+            'user_type' => 'App\Models\Admin',
+            'user_id' => 1,
+        ])->save();
 
         $mockCaptcha = Mockery::mock(LocalCaptchaService::class);
         $mockCaptcha->shouldReceive('shouldUseLocalCaptcha')->andReturn(true);

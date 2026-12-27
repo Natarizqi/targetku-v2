@@ -8,14 +8,15 @@ use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
 
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Scopes\CheckAksesProker;
-use App\Models\Scopes\CheckInstansi;
 use App\Models\Scopes\CheckInstansiNullScope;
 
 use Carbon\Carbon;
 
 class ProgramKerjaData extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'program_kerja_data';
@@ -34,7 +35,6 @@ class ProgramKerjaData extends Model
 
     protected static function booted()
     {
-        static::addGlobalScope(new CheckInstansi);
         static::addGlobalScope(new CheckAksesProker);
         static::addGlobalScope(new CheckInstansiNullScope);
     }

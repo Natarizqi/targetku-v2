@@ -32,10 +32,7 @@ class DataManajemenController extends Controller
 
     public function index(Request $request)
     {
-        $isAdmin = Auth::user()?->user_type === 'App\Models\Admin';
-        $selectedInstansiId = $isAdmin
-            ? ($request->filled('instansi_id') ? (int) $request->get('instansi_id') : null)
-            : (int) (Auth::user()?->user?->instansi_id ?? Auth::user()?->user_id);
+        $selectedInstansiId = $this->resolveInstansiId($request, 'instansi_id', nullable: true);
 
         return view('contents.instansi.dataManajemen.index', [
             'instansiManajemen' => DataInstansi::withoutGlobalScope('statusAktif')->orderBy('nama_instansi')->get(),
@@ -47,9 +44,7 @@ class DataManajemenController extends Controller
 
     public function store(DataManajemenRequest $request)
     {
-        $instansiId = Auth::user()->user_type === 'App\Models\DataInstansi'
-            ? (int) Auth::user()->user->id
-            : (int) $request->instansiId;
+        $instansiId = (int) $this->resolveInstansiId($request, 'instansiId');
 
         try {
             $result = $this->service->create($request->validated(), $instansiId);
@@ -112,9 +107,7 @@ class DataManajemenController extends Controller
 
     public function update(DataManajemenRequest $request, $id)
     {
-        $instansiId = Auth::user()->user_type === 'App\Models\DataInstansi'
-            ? (int) Auth::user()->user->id
-            : (int) $request->instansiId;
+        $instansiId = (int) $this->resolveInstansiId($request, 'instansiId');
 
         try {
             $result = $this->service->update((int) $id, $request->validated(), $instansiId);

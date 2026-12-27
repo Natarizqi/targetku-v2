@@ -5,8 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\Concerns\BelongsToTenant;
+
 class DataInstansiSubscribeLog extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'data_instansi_subscribe_logs';

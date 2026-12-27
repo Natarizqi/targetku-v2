@@ -5,11 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 use App\Models\Scopes\CheckInstansiNullScope;
 
 class MasterPrioritasPekerjaan extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'master_prioritas';
@@ -18,7 +19,6 @@ class MasterPrioritasPekerjaan extends Model
 
     protected static function booted()
     {
-        static::addGlobalScope(new CheckInstansi);
         static::addGlobalScope(new CheckInstansiNullScope);
     }
 

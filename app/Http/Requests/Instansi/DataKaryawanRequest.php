@@ -5,10 +5,10 @@ namespace App\Http\Requests\Instansi;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 use App\Helpers\Helpers;
+use App\Support\Tenancy\TenantContext;
 
 class DataKaryawanRequest extends FormRequest
 {
@@ -27,12 +27,16 @@ class DataKaryawanRequest extends FormRequest
 
     public function rules(): array
     {
-        $isAdmin = Auth::user()?->user_type === 'App\Models\Admin';
+        $tenant = TenantContext::current();
+        $isAdmin = $tenant->isSuperAdmin();
         $instansiId = $isAdmin
-            ? $this->input('instansiId')
-            : (Auth::user()?->user?->instansi_id ?? Auth::user()?->user_id);
+            ? (int) $this->input('instansiId', 0)
+            : (int) ($tenant->instansiId() ?? 0);
 
         $id = $this->route('id');
+
+        $existsInTenant = fn (string $table) => Rule::exists($table, 'id')
+            ->where(fn ($q) => $q->where('instansi_id', $instansiId));
 
         return [
             'instansiId' => $isAdmin ? 'required|integer|exists:data_instansi,id' : 'nullable',
@@ -44,8 +48,8 @@ class DataKaryawanRequest extends FormRequest
                     ->where(fn ($q) => $q->where('instansi_id', $instansiId))
                     ->ignore($id),
             ],
-            'jabatanId' => 'nullable|integer|exists:master_jabatan_pegawai,id',
-            'unitKerjaId' => 'nullable|integer|exists:master_unit_kerja,id',
+            'jabatanId' => ['nullable', 'integer', $existsInTenant('master_jabatan_pegawai')],
+            'unitKerjaId' => ['nullable', 'integer', $existsInTenant('master_unit_kerja')],
             'noHp' => 'nullable|string|max:30',
             'statusData' => 'required|in:Y,T',
         ];

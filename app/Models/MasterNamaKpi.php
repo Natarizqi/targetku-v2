@@ -5,8 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\Concerns\BelongsToTenantViaParent;
+
 class MasterNamaKpi extends Model
 {
+    use BelongsToTenantViaParent;
     use HasFactory;
 
     protected $table = 'master_nama_kpi';
@@ -15,6 +18,11 @@ class MasterNamaKpi extends Model
         'nama',
         'area_kinerja_utama_id',
     ];
+
+    public function tenantParentRelation(): string
+    {
+        return 'areaKinerjaUtama';
+    }
 
     public function areaKinerjaUtama()
     {

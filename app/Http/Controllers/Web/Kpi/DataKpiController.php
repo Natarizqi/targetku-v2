@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web\Kpi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 use App\Exports\DataKpiExport;
 use App\Helpers\Helpers;
@@ -41,9 +40,7 @@ class DataKpiController extends Controller
 
     public function store(DataKpiRequest $request)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $saved = $this->kpiService->createKpi([
             'instansiId' => $instansiId,
@@ -85,9 +82,7 @@ class DataKpiController extends Controller
 
     public function update(DataKpiRequest $request, $id)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         $updated = $this->kpiService->updateKpi((int) $id, [
             'instansiId' => $instansiId,

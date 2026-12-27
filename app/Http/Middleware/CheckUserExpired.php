@@ -3,7 +3,8 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+
+use App\Support\Tenancy\TenantContext;
 
 use Carbon\Carbon;
 use Closure;
@@ -12,17 +13,10 @@ class CheckUserExpired
 {
     public function handle(Request $request, Closure $next)
     {
-        $dataUser = Auth::user();
+        $tenant = TenantContext::current();
 
-        if ($dataUser && in_array($dataUser->user_type, ['App\Models\DataInstansi', 'App\Models\DataManajemen'], true)) {
-            $dataUser->loadMissing('user');
-
-            if ($dataUser->user_type === 'App\Models\DataInstansi') {
-                $expiredDate = $dataUser->user?->expired_date;
-            } else {
-                $manajemen = $dataUser->user?->loadMissing('instansiManajemen');
-                $expiredDate = $manajemen?->instansiManajemen?->expired_date;
-            }
+        if ($tenant->shouldScope()) {
+            $expiredDate = $tenant->expiredDate();
 
             if ($expiredDate && Carbon::parse($expiredDate)->endOfDay()->isPast()) {
                 $tgl = Carbon::parse($expiredDate)->translatedFormat('d M Y');

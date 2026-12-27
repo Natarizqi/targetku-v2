@@ -11,13 +11,13 @@ use App\Http\Controllers\Datatables\ProgramKerja\PekerjaanDatatable;
 use App\Http\Controllers\Datatables\ProgramKerja\SemuaProgramKerjaDatatable;
 use App\Http\Controllers\Datatables\ProgramKerja\UnitKerjaProkerDatatable;
 
-Route::middleware(['auth', 'checkpermission'])->group(function () {
+Route::middleware(['auth', 'checkpermission', 'checkuserexpired'])->group(function () {
     // Master
     Route::post('jenis-pekerjaan-datatable', MasterJenisPekerjaanDatatable::class)->name('jenis-pekerjaan.datatable');
     Route::post('prioritas-pekerjaan-datatable', MasterPrioritasPekerjaanDatatable::class)->name('prioritas-pekerjaan.datatable');
 });
 
-Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermission']], function () {
+Route::group(['prefix' => 'program-kerja', 'middleware' => ['auth', 'checkpermission', 'checkuserexpired']], function () {
     // Semua Program Kerja
     Route::post('semua-program-kerja-datatable', SemuaProgramKerjaDatatable::class)->name('program-kerja.semua.datatable');
 

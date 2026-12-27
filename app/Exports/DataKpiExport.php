@@ -5,6 +5,8 @@ namespace App\Exports;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
+use App\Support\Tenancy\TenantContext;
+
 use App\Models\DataKpi;
 
 use Maatwebsite\Excel\Concerns\FromView;
@@ -20,7 +22,10 @@ class DataKpiExport implements FromView, ShouldAutoSize
 
     public function __construct(Request $request)
     {
-        $this->instansiId = $request->get('instansiId');
+        $tenant = TenantContext::current();
+        $this->instansiId = $tenant->isSuperAdmin()
+            ? $request->get('instansiId')
+            : $tenant->instansiId();
         $this->tahun = $request->get('tahun');
         $this->search = $request->get('search');
     }

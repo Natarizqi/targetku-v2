@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use App\Helpers\Helpers;
 use App\Libraries\FileStorageLibrary;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 
 class EDokumen extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     public const PATH_LAMPIRAN = 'private/e-dokumen/lampiran/';
@@ -31,11 +32,6 @@ class EDokumen extends Model
         'type_dokumen',
         'ukuran_dokumen',
     ];
-
-    protected static function booted(): void
-    {
-        static::addGlobalScope(new CheckInstansi);
-    }
 
     public function instansi()
     {

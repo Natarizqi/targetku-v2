@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web\ProgramKerja;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 use App\Exports\SemuaProgramKerjaExport;
 use App\Helpers\Helpers;
@@ -38,9 +37,7 @@ class SemuaProgramKerjaController extends Controller
 
     public function store(SemuaProgramKerjaRequest $request)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         try {
             $this->programKerjaService->create([
@@ -110,9 +107,7 @@ class SemuaProgramKerjaController extends Controller
 
     public function update(SemuaProgramKerjaRequest $request, $id)
     {
-        $instansiId = Auth::user()->user_type !== 'App\Models\Admin'
-            ? Auth::user()->user->instansi_id
-            : $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId');
 
         try {
             $updated = $this->programKerjaService->update((int) $id, [
@@ -158,8 +153,10 @@ class SemuaProgramKerjaController extends Controller
 
     public function pilihanLeader(Request $request)
     {
+        $instansiFilter = $this->resolveInstansiId($request, 'instansiId', nullable: true);
+
         $dataManajemen = DataManajemen::checkInstansiManual()
-            ->when($request->filled('instansiId'), fn ($q) => $q->where('instansi_id', $request->instansiId))
+            ->when($instansiFilter, fn ($q) => $q->where('data_manajemen.instansi_id', $instansiFilter))
             ->when($request->filled('search'), fn ($q) => $q->where('nama_lengkap', 'like', '%' . $request->search . '%'))
             ->select('data_manajemen.id as id', 'data_manajemen.nama_lengkap as text')
             ->orderBy('nama_lengkap')

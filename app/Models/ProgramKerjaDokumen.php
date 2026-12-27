@@ -8,10 +8,13 @@ use Illuminate\Support\Facades\Storage;
 
 use App\Helpers\Helpers;
 
+use App\Models\Concerns\BelongsToTenantViaParent;
+
 use Carbon\Carbon;
 
 class ProgramKerjaDokumen extends Model
 {
+    use BelongsToTenantViaParent;
     use HasFactory;
 
     public $pathDokumenPendukung = 'private/programKerja/dokumen/';
@@ -19,6 +22,11 @@ class ProgramKerjaDokumen extends Model
     protected $table = 'program_kerja_pekerjaan_dokumen';
 
     protected $fillable = ['pekerjaan_id', 'nama_dokumen', 'type_dokumen', 'ukuran_dokumen'];
+
+    public function tenantParentRelation(): string
+    {
+        return 'pekerjaan';
+    }
 
     public function pekerjaan()
     {

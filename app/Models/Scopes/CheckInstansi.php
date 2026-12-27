@@ -5,25 +5,32 @@ namespace App\Models\Scopes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
-use Illuminate\Support\Facades\Auth;
+
+use App\Support\Tenancy\TenantContext;
 
 class CheckInstansi implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
-        if (! auth()->check()) {
+        $tenant = TenantContext::current();
+
+        if (! $tenant->shouldScope()) {
             return;
         }
 
-        $user = Auth::user();
+        $instansiId = $tenant->instansiId();
 
-        if ($user->user_type !== 'App\Models\Admin') {
-            $user->loadMissing('user');
-            $instansiId = $user->user?->instansi_id;
+        // Fail-closed: user non-Admin tanpa tenant valid tidak boleh melihat data apa pun
+        if ($instansiId === null) {
+            $builder->whereRaw('1 = 0');
 
-            if ($instansiId !== null) {
-                $builder->where('instansi_id', $instansiId)->whereHas('instansi');
-            }
+            return;
         }
+
+        $column = method_exists($model, 'tenantColumn')
+            ? $model->tenantColumn()
+            : 'instansi_id';
+
+        $builder->where($model->qualifyColumn($column), $instansiId);
     }
 }

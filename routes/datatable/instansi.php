@@ -10,7 +10,7 @@ use App\Http\Controllers\Datatables\Instansi\EDokumenDatatable;
 use App\Http\Controllers\Datatables\Instansi\MasterJabatanPegawaiDatatable;
 use App\Http\Controllers\Datatables\Instansi\MasterUnitKerjaDatatable;
 
-Route::group(['middleware' => ['auth', 'checkpermission']], function () {
+Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], function () {
     Route::post('data-instansi-datatable', DataInstansiDatatable::class)->name('data-instansi.datatable');
     Route::post('data-manajemen-datatable', DataManajemenDatatable::class)->name('data-manajemen.datatable');
     Route::post('data-karyawan-datatable', DataKaryawanDatatable::class)->name('data-karyawan.datatable');

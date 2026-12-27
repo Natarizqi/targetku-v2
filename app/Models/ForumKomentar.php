@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+use App\Models\Concerns\BelongsToTenantViaParent;
+
 use Carbon\Carbon;
 
 class ForumKomentar extends Model
 {
+    use BelongsToTenantViaParent;
     use HasFactory;
     use SoftDeletes;
 
@@ -17,9 +20,14 @@ class ForumKomentar extends Model
 
     protected $fillable = ['forum_id', 'user_id', 'komentar', 'status', 'parent_id'];
 
+    public function tenantParentRelation(): string
+    {
+        return 'forum';
+    }
+
     public function forum()
     {
-        return $this->belongsTo(ForumDiklat::class, 'forum_id', 'id');
+        return $this->belongsTo(Forum::class, 'forum_id', 'id');
     }
 
     public function user()

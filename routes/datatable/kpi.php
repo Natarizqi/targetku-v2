@@ -7,7 +7,7 @@ use App\Http\Controllers\Datatables\Kpi\ListProgramKerjaDatatable;
 use App\Http\Controllers\Datatables\Kpi\MasterAreaKinerjaUtamaDatatable;
 use App\Http\Controllers\Datatables\Kpi\MasterNamaKpiDatatable;
 
-Route::middleware(['auth', 'checkpermission'])->group(function () {
+Route::middleware(['auth', 'checkpermission', 'checkuserexpired'])->group(function () {
     Route::post('data-kpi-datatable', DataKpiDatatable::class)->name('data-kpi.datatable');
 
     Route::post('area-kinerja-utama-datatable', MasterAreaKinerjaUtamaDatatable::class)->name('area-kinerja-utama.datatable');

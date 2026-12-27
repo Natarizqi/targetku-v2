@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web\Kpi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
@@ -32,9 +31,11 @@ class MasterAreaKinerjaUtamaController extends Controller
 
     public function store(MasterAreaKinerjaUtamaRequest $request)
     {
+        $instansiId = $this->resolveInstansiId($request, 'instansiId', nullable: true);
+
         $saveData = DB::transaction(fn () => MasterAreaKinerjaUtama::create([
             'nama' => $request->get('namaAreaKinerjaUtama'),
-            'instansi_id' => $request->get('instansiId'),
+            'instansi_id' => $instansiId,
             'tahun' => $request->get('tahun'),
             'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other',
         ]));
@@ -70,9 +71,11 @@ class MasterAreaKinerjaUtamaController extends Controller
             return $this->helpers->retunJson(404, 'Area Kinerja Utama tidak ditemukan');
         }
 
+        $instansiId = $this->resolveInstansiId($request, 'instansiId', nullable: true);
+
         $saveData = DB::transaction(fn () => $areaKinerjaUtama->update([
             'nama' => $request->get('namaAreaKinerjaUtama'),
-            'instansi_id' => $request->get('instansiId'),
+            'instansi_id' => $instansiId,
             'tahun' => $request->get('tahun'),
             'jenis_data' => $request->get('jenisData') ? $request->get('jenisData') : 'other',
         ]));
@@ -103,18 +106,8 @@ class MasterAreaKinerjaUtamaController extends Controller
 
     public function listAreaKinerjaUtama(Request $request)
     {
-        $userLogin = Auth::user();
-
         $areaKinerjaUtama = MasterAreaKinerjaUtama::select('id', 'nama')
             ->where('nama', 'LIKE', '%' . $request->get('search') . '%')
-            ->withoutGlobalScope('cekInstansi')
-            ->when($userLogin->user_type == 'App\Models\DataInstansi', function ($query) use ($userLogin) {
-                return $query->where('instansi_id', $userLogin->user->instansi_id)
-                    ->orWhere(function ($query) {
-                        $query->where('instansi_id', null)
-                            ->where('jenis_data', 'main');
-                    });
-            })
             ->paginate(15, ['*'], 'page', $request->get('page'));
 
         return $areaKinerjaUtama

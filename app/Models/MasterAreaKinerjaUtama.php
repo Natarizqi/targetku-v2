@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 
 class MasterAreaKinerjaUtama extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'master_area_kinerja_utama';
@@ -19,11 +20,6 @@ class MasterAreaKinerjaUtama extends Model
         'jenis_data',
         'tahun',
     ];
-
-    protected static function booted()
-    {
-        static::addGlobalScope(new CheckInstansi);
-    }
 
     public function instansi()
     {

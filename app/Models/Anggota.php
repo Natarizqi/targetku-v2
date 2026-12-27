@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\Scopes\CheckInstansi;
+use App\Models\Concerns\BelongsToTenant;
 
 class Anggota extends Model
 {
+    use BelongsToTenant;
     use HasFactory;
 
     protected $table = 'anggota';
@@ -21,11 +22,6 @@ class Anggota extends Model
         'no_hp',
         'status',
     ];
-
-    protected static function booted(): void
-    {
-        static::addGlobalScope(new CheckInstansi);
-    }
 
     public function instansi()
     {

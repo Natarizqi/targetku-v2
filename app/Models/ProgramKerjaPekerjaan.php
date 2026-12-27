@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\Concerns\BelongsToTenantViaParent;
 use App\Models\Scopes\CheckAksesPekerjaan;
 
 use Carbon\Carbon;
 
 class ProgramKerjaPekerjaan extends Model
 {
+    use BelongsToTenantViaParent;
     use HasFactory;
 
     protected $table = 'program_kerja_pekerjaan';
@@ -36,6 +38,11 @@ class ProgramKerjaPekerjaan extends Model
     protected static function booted()
     {
         static::addGlobalScope(new CheckAksesPekerjaan);
+    }
+
+    public function tenantParentRelation(): string
+    {
+        return 'programKerja';
     }
 
     public function getBatasWaktuFormAttribute()

@@ -24,7 +24,7 @@ class RencanaTerpaduController extends Controller
 
     public function index(Request $request)
     {
-        $isAdmin = (Auth::user()->user_type ?? '') === 'App\Models\Admin';
+        $isAdmin = $this->isSuperAdmin();
         $instansi = DataInstansi::orderBy('nama_instansi')->get();
 
         $prefillKpi = null;
@@ -35,7 +35,7 @@ class RencanaTerpaduController extends Controller
 
         $defaultInstansiId = $prefillKpi
             ? (int) $prefillKpi->instansi_id
-            : ($isAdmin ? (int) ($instansi->first()?->id ?? 0) : (int) (Auth::user()->user?->instansi_id ?? 0));
+            : ($isAdmin ? (int) ($instansi->first()?->id ?? 0) : (int) ($this->resolveInstansiId($request, 'instansiId', nullable: true) ?? 0));
 
         $defaultTahun = $prefillKpi
             ? (int) $prefillKpi->tahun
@@ -58,10 +58,7 @@ class RencanaTerpaduController extends Controller
 
     public function options(Request $request)
     {
-        $isAdmin = (Auth::user()->user_type ?? '') === 'App\Models\Admin';
-        $instansiId = $isAdmin
-            ? (int) $request->input('instansi_id', 0)
-            : (int) (Auth::user()->user?->instansi_id ?? 0);
+        $instansiId = (int) ($this->resolveInstansiId($request, 'instansi_id', nullable: true) ?? 0);
         $tahun = (int) $request->input('tahun', date('Y'));
 
         if ($instansiId <= 0) {
@@ -83,10 +80,7 @@ class RencanaTerpaduController extends Controller
 
     public function store(RencanaTerpaduRequest $request)
     {
-        $isAdmin = (Auth::user()->user_type ?? '') === 'App\Models\Admin';
-        $instansiId = $isAdmin
-            ? (int) $request->input('instansiId')
-            : (int) (Auth::user()->user?->instansi_id ?? 0);
+        $instansiId = (int) $this->resolveInstansiId($request, 'instansiId');
 
         try {
             $result = $this->service->store(

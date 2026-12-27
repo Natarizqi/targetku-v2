@@ -25,20 +25,36 @@ class ForumInteraksiController extends Controller
     {
         $forum = Forum::where('id', $id)->with('penulis')->withCount('komentar')->first();
 
+        if (! $forum) {
+            abort(404);
+        }
+
         return view('contents.instansi.forumInteraksi.index', compact('forum'));
     }
 
     public function sendKomentar(ForumInteraksiRequest $request)
     {
+        $forum = Forum::find($request->forumId);
+
+        if (! $forum) {
+            return $this->helpers->retunJson(422, 'Forum diskusi tidak ditemukan atau di luar akses instansi Anda');
+        }
+
         $data = [
-            'forum_id' => $request->forumId,
+            'forum_id' => $forum->id,
             'user_id' => Auth::id(),
             'komentar' => $request->komentar,
             'status' => 'tampil',
         ];
 
         if ($request->filled('parentId')) {
-            $data['parent_id'] = $request->parentId;
+            $parent = ForumKomentar::where('forum_id', $forum->id)->find($request->parentId);
+
+            if (! $parent) {
+                return $this->helpers->retunJson(422, 'Komentar induk tidak valid');
+            }
+
+            $data['parent_id'] = $parent->id;
         }
 
         $saveData = DB::transaction(fn () => ForumKomentar::create($data));

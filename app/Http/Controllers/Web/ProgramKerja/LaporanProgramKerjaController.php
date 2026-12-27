@@ -93,7 +93,7 @@ class LaporanProgramKerjaController extends Controller
 
     public function exportExcelKpi(Request $request)
     {
-        $instansiId = $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId', nullable: true);
         $tahun = $request->get('tahun');
         $fileName = 'Laporan_KPI_' . ($tahun ?: date('Y')) . '.xlsx';
 
@@ -105,7 +105,7 @@ class LaporanProgramKerjaController extends Controller
         ini_set('max_execution_time', 300);
         ini_set('memory_limit', '512M');
 
-        $instansiId = $request->get('instansiId');
+        $instansiId = $this->resolveInstansiId($request, 'instansiId', nullable: true);
         $tahun = $request->get('tahun');
         $export = new LaporanKpiExport($instansiId, $tahun);
         $pdf = Pdf::loadHtml($export->view()->render())->setPaper('a4', 'landscape');

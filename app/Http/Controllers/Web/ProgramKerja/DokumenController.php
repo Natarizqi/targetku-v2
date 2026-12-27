@@ -11,6 +11,7 @@ use App\Libraries\FileStorageLibrary;
 
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaDokumen;
+use App\Models\ProgramKerjaPekerjaan;
 
 class DokumenController extends Controller
 {
@@ -20,14 +21,25 @@ class DokumenController extends Controller
 
     public function index($programKerjaId)
     {
+        $programKerja = ProgramKerjaData::find($programKerjaId);
+
+        if (! $programKerja) {
+            abort(404);
+        }
+
         return view('contents.programKerja.dokumen.index', [
-            'programKerja' => ProgramKerjaData::find($programKerjaId),
+            'programKerja' => $programKerja,
         ]);
     }
 
     public function uploadFilePendukung(FileUploadRequest $request)
     {
         $pekerjaanId = (int) $request->get('pekerjaan');
+
+        if (! ProgramKerjaPekerjaan::find($pekerjaanId)) {
+            return $this->jsonError('Data pekerjaan tidak ditemukan', 404);
+        }
+
         $targetDir = self::PATH_DOKUMEN . $pekerjaanId;
         $uploaded = $this->files->uploadDirect($request->file('filePendukung'), $targetDir, null, true);
 
