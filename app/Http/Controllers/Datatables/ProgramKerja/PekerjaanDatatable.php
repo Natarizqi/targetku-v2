@@ -14,7 +14,7 @@ class PekerjaanDatatable extends Controller
     public function __invoke(Request $request, $programKerjaId)
     {
         $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)
-            ->with(['prioritas', 'jenisPekerjaan', 'leader', 'kpiPekerjaan.namaKpi', 'anggota'])
+            ->with(['programKerja:id,leader_id,instansi_id', 'prioritas', 'jenisPekerjaan', 'leader', 'kpiPekerjaan.namaKpi', 'anggota'])
             ->withCount('filePendukung')
             ->when($request->filled('statusPekerjaan'), fn ($q) => $q->where('status_pekerjaan', $request->input('statusPekerjaan')))
             ->when($request->filled('prioritasId'), fn ($q) => $q->where('prioritas_id', $request->input('prioritasId')));

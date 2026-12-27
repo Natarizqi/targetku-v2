@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 use App\Helpers\Helpers;
+use App\Support\Tenancy\TenantContext;
 
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\Scopes\CheckAksesProker;
@@ -37,6 +38,35 @@ class ProgramKerjaData extends Model
     {
         static::addGlobalScope(new CheckAksesProker);
         static::addGlobalScope(new CheckInstansiNullScope);
+    }
+
+    /**
+     * Apakah user aktif berhak mengelola penuh Program Kerja ini
+     * (update Proker & CRUD penuh pekerjaan di dalamnya: tambah, impor, validasi, hapus).
+     */
+    public function canBeManagedByCurrentUser(): bool
+    {
+        $tenant = TenantContext::current();
+
+        if (! $tenant->isAuthenticated() || $tenant->isSuperAdmin()) {
+            return true;
+        }
+
+        $manajemenId = $tenant->manajemenId();
+
+        // Admin Instansi (user_type DataInstansi) bebas mengelola proker di instansinya
+        if ($manajemenId === null) {
+            return true;
+        }
+
+        $user = $tenant->user();
+        $user?->loadMissing('roles');
+
+        if ($user && $user->roles->contains(fn ($role) => $role->ubah_data_user_lain === 'ya')) {
+            return true;
+        }
+
+        return (int) $this->leader_id === $manajemenId;
     }
 
     public function getMulaiProgramKerjaFormAttribute()

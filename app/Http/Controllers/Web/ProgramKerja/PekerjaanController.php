@@ -25,6 +25,7 @@ use App\Models\MasterPrioritasPekerjaan;
 use App\Models\ProgramKerjaBiaya;
 use App\Models\ProgramKerjaData;
 use App\Models\ProgramKerjaPekerjaan;
+use App\Models\Scopes\CheckAksesProker;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
@@ -41,9 +42,16 @@ class PekerjaanController extends Controller
 
     public function index($programKerjaId)
     {
+        $programKerja = ProgramKerjaData::find($programKerjaId);
+
+        if (! $programKerja) {
+            abort(404);
+        }
+
         $data['instansi'] = DataInstansi::select(['id', 'nama_instansi'])->orderBy('nama_instansi')->get();
-        $data['programKerja'] = ProgramKerjaData::find($programKerjaId);
-        $data['prioritas'] = MasterPrioritasPekerjaan::where('instansi_id', $data['programKerja']->instansi_id)->get();
+        $data['programKerja'] = $programKerja;
+        $data['canManageProker'] = $programKerja->canBeManagedByCurrentUser();
+        $data['prioritas'] = MasterPrioritasPekerjaan::where('instansi_id', $programKerja->instansi_id)->get();
         $data['biayaTotal'] = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->select('total_biaya')->first()?->total_biaya ?? 0;
         $data['totalBiayaPekerjaan'] = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->sum('biaya');
         $data['statusPekerjaan'] = $this->helpers->listStatusPekerjaan();
@@ -52,8 +60,8 @@ class PekerjaanController extends Controller
             ->whereHas('programKerja', function ($query) use ($programKerjaId) {
                 $query->where('program_kerja_data.id', $programKerjaId);
             })
-            ->where('instansi_id', $data['programKerja']->instansi_id)
-            ->where('tahun', $this->helpers->convertTanggal($data['programKerja']->mulai_program_kerja, 'Y'))
+            ->where('instansi_id', $programKerja->instansi_id)
+            ->where('tahun', $this->helpers->convertTanggal($programKerja->mulai_program_kerja, 'Y'))
             ->get();
 
         return view('contents.programKerja.pekerjaan.index', $data);
@@ -61,6 +69,16 @@ class PekerjaanController extends Controller
 
     public function store(PekerjaanRequest $request, $programKerjaId)
     {
+        $programKerja = ProgramKerjaData::withoutGlobalScope(CheckAksesProker::class)->find($programKerjaId);
+
+        if (! $programKerja) {
+            return $this->helpers->retunJson(404, 'Program Kerja tidak ditemukan');
+        }
+
+        if (! $programKerja->canBeManagedByCurrentUser()) {
+            return $this->helpers->retunJson(403, 'Hanya Leader Program Kerja yang dapat menambahkan pekerjaan baru.');
+        }
+
         // Jika Biaya Belum disetting
         $biayaProgramKerja = ProgramKerjaBiaya::where('program_kerja_id', $programKerjaId)->first();
 
@@ -294,7 +312,11 @@ class PekerjaanController extends Controller
         try {
             DB::beginTransaction();
 
-            $leader = DataManajemen::where('id', $request->get('leaderPekerjaan'))
+            $programKerja = $pekerjaan->programKerja()->withoutGlobalScope(CheckAksesProker::class)->first();
+            $canManageProker = $programKerja?->canBeManagedByCurrentUser() ?? false;
+            $targetLeaderId = $canManageProker ? $request->get('leaderPekerjaan') : $pekerjaan->leader_id;
+
+            $leader = DataManajemen::where('id', $targetLeaderId)
                 ->with('user')
                 ->first();
 
@@ -316,7 +338,7 @@ class PekerjaanController extends Controller
                 'anggaran' => $anggaranBaru,
                 'batas_waktu' => $request->get('batasWaktu'),
                 'status_pekerjaan' => $request->get('statusPekerjaan') ?: 'todo',
-                'leader_id' => $request->get('leaderPekerjaan'),
+                'leader_id' => $targetLeaderId,
             ]);
 
             DB::commit();
@@ -337,6 +359,12 @@ class PekerjaanController extends Controller
 
         if (! $pekerjaan) {
             return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
+        }
+
+        $programKerja = $pekerjaan->programKerja()->withoutGlobalScope(CheckAksesProker::class)->first();
+
+        if (! $programKerja || ! $programKerja->canBeManagedByCurrentUser()) {
+            return $this->helpers->retunJson(403, 'Hanya Leader Program Kerja yang dapat menghapus pekerjaan.');
         }
 
         if ($pekerjaan->status_validasi === 'Y') {
@@ -400,6 +428,12 @@ class PekerjaanController extends Controller
 
         if (! $pekerjaan) {
             return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
+        }
+
+        $programKerja = $pekerjaan->programKerja()->withoutGlobalScope(CheckAksesProker::class)->first();
+
+        if (! $programKerja || ! $programKerja->canBeManagedByCurrentUser()) {
+            return $this->helpers->retunJson(403, 'Hanya Leader Program Kerja yang dapat memvalidasi pekerjaan.');
         }
 
         $nextStatus = $pekerjaan->status_validasi === 'Y' ? 'N' : 'Y';
@@ -513,6 +547,16 @@ class PekerjaanController extends Controller
      */
     public function importPekerjaan(ImportPekerjaanRequest $request, $programKerjaId)
     {
+        $programKerja = ProgramKerjaData::withoutGlobalScope(CheckAksesProker::class)->find($programKerjaId);
+
+        if (! $programKerja) {
+            return $this->helpers->retunJson(404, 'Program Kerja tidak ditemukan');
+        }
+
+        if (! $programKerja->canBeManagedByCurrentUser()) {
+            return $this->helpers->retunJson(403, 'Hanya Leader Program Kerja yang dapat mengimpor pekerjaan.');
+        }
+
         $file = $request->file('filePekerjaan');
         $headings = (new HeadingRowImport)->toArray($file);
 
@@ -555,7 +599,11 @@ class PekerjaanController extends Controller
             return $this->helpers->retunJson(400, 'Biaya Digunakan Gagal di Simpan, Anggaran Biaya Program Kerja Belum Di Input');
         }
 
-        $pekerjaan = ProgramKerjaPekerjaan::find($id);
+        $pekerjaan = ProgramKerjaPekerjaan::where('program_kerja_id', $programKerjaId)->find($id);
+
+        if (! $pekerjaan) {
+            return $this->helpers->retunJson(404, 'Pekerjaan tidak ditemukan');
+        }
 
         // Bisa jadi realisasi biaya pekerjaan lebih dari sisa anggaran
         // Hitung Sisa Biaya

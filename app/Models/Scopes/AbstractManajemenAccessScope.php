@@ -49,7 +49,7 @@ abstract class AbstractManajemenAccessScope implements Scope
         return $canViewOthers ? null : $manajemenId;
     }
 
-    private function isWriteAction(): bool
+    protected function isWriteAction(): bool
     {
         $routeName = Route::currentRouteName() ?? '';
         $segments = explode('.', $routeName);

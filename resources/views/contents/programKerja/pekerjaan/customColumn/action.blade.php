@@ -1,10 +1,11 @@
 @php
     $docCount = (int) ($pekerjaan->file_pendukung_count ?? 0);
+    $canDelete = $pekerjaan->programKerja?->canBeManagedByCurrentUser() ?? false;
 @endphp
 
 <x-action-buttons
     :editOnClick="'editPekerjaan(' . $pekerjaan->id . ')'"
-    :deleteUrl="route('program-kerja.pekerjaan.destroy', [$pekerjaan->program_kerja_id, $pekerjaan->id])"
+    :deleteUrl="$canDelete ? route('program-kerja.pekerjaan.destroy', [$pekerjaan->program_kerja_id, $pekerjaan->id]) : null"
     deleteTable="#table_pekerjaan">
     <button type="button"
             onclick="openDetailPekerjaanModal({{ $pekerjaan->id }})"

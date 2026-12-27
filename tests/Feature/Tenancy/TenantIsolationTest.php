@@ -441,28 +441,104 @@ class TenantIsolationTest extends TestCase
         ]);
     }
 
-    public function test_proker_leader_can_access_all_pekerjaan_in_their_proker_while_non_leader_is_restricted(): void
+    public function test_proker_leader_can_crud_all_pekerjaan_and_update_proker_while_pekerjaan_leader_can_only_update_own(): void
     {
         $prokerId = $this->fx['A']['proker']->id;
+        $pekerjaanLeaderId = $this->fx['A']['pekerjaanLeader']->id;
         $pekerjaanStaffId = $this->fx['A']['pekerjaanStaff']->id;
+        $prokerLeader = $this->fx['A']['manajemenLeaderUser'];
+        $staffLeader = $this->fx['A']['manajemenStaffUser'];
+        $otherManajemen = $this->fx['A']['manajemenOtherUser'];
 
-        // Leader Proker A (A1) MUST be able to view & update-status pekerjaan milik Staff A2 di Proker A!
-        $this->actingAs($this->fx['A']['manajemenLeaderUser'])
+        // 1. Leader Proker (A1) BISA update Proker + CRUD penuh pekerjaan di dalamnya (termasuk pekerjaan milik Staff A2)
+        $this->actingAs($prokerLeader)
+            ->getJson(route('program-kerja.semua.edit', $prokerId))
+            ->assertOk();
+
+        $this->actingAs($prokerLeader)
+            ->patchJson(route('program-kerja.semua.update-status', $prokerId), ['statusPengerjaan' => 'berjalan'])
+            ->assertOk();
+
+        $this->actingAs($prokerLeader)
+            ->postJson(route('program-kerja.pekerjaan.store', $prokerId), [
+                'namaPekerjaan' => 'Pekerjaan Baru Oleh Leader Proker',
+                'prioritasPekerjaan' => $this->fx['A']['prioritas']->id,
+                'anggaranBiayaPekerjaan' => 50000,
+                'batasWaktu' => now()->addDays(5)->format('Y-m-d H:i'),
+                'statusPekerjaan' => 'todo',
+                'leaderPekerjaan' => $this->fx['A']['manajemenStaff']->id,
+            ])
+            ->assertOk();
+
+        $createdByLeader = ProgramKerjaPekerjaan::where('judul', 'Pekerjaan Baru Oleh Leader Proker')->first();
+        $this->assertNotNull($createdByLeader);
+
+        $this->actingAs($prokerLeader)
             ->getJson(route('program-kerja.pekerjaan.show', [$prokerId, $pekerjaanStaffId]))
             ->assertOk();
 
-        $this->actingAs($this->fx['A']['manajemenLeaderUser'])
+        $this->actingAs($prokerLeader)
             ->patchJson(route('program-kerja.pekerjaan.update-status', [$prokerId, $pekerjaanStaffId]), [
                 'statusPekerjaan' => 'done',
             ])
             ->assertOk();
 
-        // Manajemen Other A (A3, bukan leader proker maupun leader pekerjaan, role restricted) MUST be blocked on show & update-status!
-        $this->actingAs($this->fx['A']['manajemenOtherUser'])
+        $this->actingAs($prokerLeader)
+            ->deleteJson(route('program-kerja.pekerjaan.destroy', [$prokerId, $createdByLeader->id]))
+            ->assertOk();
+
+        // 2. Hanya Leader Pekerjaan (A2):
+        //    - BISA melihat Proker induk & update pekerjaannya sendiri
+        //    - TIDAK BISA edit/update Proker induk
+        //    - TIDAK BISA tambah pekerjaan baru, validasi, atau hapus pekerjaannya sendiri
+        //    - TIDAK BISA lihat/update pekerjaan milik orang lain (pekerjaanLeader)
+        $this->actingAs($staffLeader)
+            ->get(route('program-kerja.pekerjaan.index', $prokerId))
+            ->assertOk();
+
+        $this->actingAs($staffLeader)
+            ->getJson(route('program-kerja.semua.edit', $prokerId))
+            ->assertNotFound();
+
+        $this->actingAs($staffLeader)
+            ->patchJson(route('program-kerja.semua.update-status', $prokerId), ['statusPengerjaan' => 'pending'])
+            ->assertStatus(400);
+
+        $this->actingAs($staffLeader)
+            ->postJson(route('program-kerja.pekerjaan.store', $prokerId), [
+                'namaPekerjaan' => 'Percobaan Tambah Oleh Staff',
+                'prioritasPekerjaan' => $this->fx['A']['prioritas']->id,
+                'anggaranBiayaPekerjaan' => 10000,
+                'batasWaktu' => now()->addDays(5)->format('Y-m-d H:i'),
+                'statusPekerjaan' => 'todo',
+                'leaderPekerjaan' => $this->fx['A']['manajemenStaff']->id,
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($staffLeader)
+            ->patchJson(route('program-kerja.pekerjaan.update-status', [$prokerId, $pekerjaanStaffId]), [
+                'statusPekerjaan' => 'doing',
+            ])
+            ->assertOk();
+
+        $this->actingAs($staffLeader)
+            ->deleteJson(route('program-kerja.pekerjaan.destroy', [$prokerId, $pekerjaanStaffId]))
+            ->assertForbidden();
+
+        $this->actingAs($staffLeader)
+            ->postJson(route('program-kerja.pekerjaan.validasi', $prokerId), ['id' => $pekerjaanStaffId])
+            ->assertForbidden();
+
+        $this->actingAs($staffLeader)
+            ->getJson(route('program-kerja.pekerjaan.show', [$prokerId, $pekerjaanLeaderId]))
+            ->assertNotFound();
+
+        // 3. Manajemen lain (A3, bukan leader proker maupun pekerjaan) tetap diblokir penuh
+        $this->actingAs($otherManajemen)
             ->getJson(route('program-kerja.pekerjaan.show', [$prokerId, $pekerjaanStaffId]))
             ->assertNotFound();
 
-        $this->actingAs($this->fx['A']['manajemenOtherUser'])
+        $this->actingAs($otherManajemen)
             ->patchJson(route('program-kerja.pekerjaan.update-status', [$prokerId, $pekerjaanStaffId]), [
                 'statusPekerjaan' => 'todo',
             ])

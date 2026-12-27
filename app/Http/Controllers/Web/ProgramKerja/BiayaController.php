@@ -48,6 +48,12 @@ class BiayaController extends Controller
 
     public function store(BiayaProgramKerjaRequest $request, $programKerjaId)
     {
+        $programKerja = ProgramKerjaData::find($programKerjaId);
+
+        if (! $programKerja || ! $programKerja->canBeManagedByCurrentUser()) {
+            return $this->helpers->retunJson(403, 'Hanya Leader Program Kerja yang dapat mengubah anggaran Program Kerja.');
+        }
+
         $saveData = DB::transaction(fn () => ProgramKerjaBiaya::updateOrCreate(
             ['program_kerja_id' => $programKerjaId],
             [

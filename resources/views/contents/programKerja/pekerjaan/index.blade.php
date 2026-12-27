@@ -32,14 +32,16 @@
                 <i class="ki-filled ki-printer text-sm"></i>
                 PDF
             </a>
-            <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" onclick="App.openModal('modal_import_pekerjaan')">
-                <i class="ki-filled ki-file-up text-sm"></i>
-                Impor
-            </button>
-            <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openPekerjaanModal()">
-                <i class="ki-filled ki-plus text-sm"></i>
-                Tambah Pekerjaan
-            </button>
+            @if($canManageProker ?? false)
+                <button type="button" class="kt-btn kt-btn-outline kt-btn-sm" onclick="App.openModal('modal_import_pekerjaan')">
+                    <i class="ki-filled ki-file-up text-sm"></i>
+                    Impor
+                </button>
+                <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openPekerjaanModal()">
+                    <i class="ki-filled ki-plus text-sm"></i>
+                    Tambah Pekerjaan
+                </button>
+            @endif
         </div>
     </div>
 
