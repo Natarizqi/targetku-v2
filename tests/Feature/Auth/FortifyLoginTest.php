@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -202,5 +203,11 @@ class FortifyLoginTest extends TestCase
         ])->assertRedirect('/dashboard');
 
         $this->assertAuthenticatedAs($instansiUser);
+
+        // Simulasikan cold request baru (SessionGuard memuat user lewat CachedUserProvider::retrieveById)
+        Cache::forget('user_' . $instansiUser->id);
+        Auth::forgetGuards();
+
+        $this->get('/dashboard')->assertOk();
     }
 }

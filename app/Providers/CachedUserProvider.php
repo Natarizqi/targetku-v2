@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class CachedUserProvider extends EloquentUserProvider
 {
@@ -14,7 +15,11 @@ class CachedUserProvider extends EloquentUserProvider
             $model = $this->createModel();
 
             return $this->newModelQuery($model)
-                ->with('user')
+                ->with([
+                    'user' => static function (MorphTo $morphTo): void {
+                        $morphTo->withoutGlobalScopes();
+                    },
+                ])
                 ->where($model->getAuthIdentifierName(), $identifier)
                 ->first();
         });

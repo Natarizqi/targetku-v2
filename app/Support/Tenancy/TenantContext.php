@@ -27,7 +27,9 @@ class TenantContext
 
     public function user(): ?User
     {
-        if (! Auth::hasUser() && ! Auth::check()) {
+        // Wajib pakai hasUser() (bukan Auth::check()) agar tidak memicu rekursi
+        // saat SessionGuard -> CachedUserProvider::retrieveById() sedang eager-load relasi user().
+        if (! Auth::hasUser()) {
             return null;
         }
 
