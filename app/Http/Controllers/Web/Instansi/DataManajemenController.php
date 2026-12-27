@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 use App\Helpers\Helpers;
+use App\Http\Requests\Instansi\AkunDataManajemenRequest;
 use App\Http\Requests\Instansi\DataManajemenRequest;
 use App\Imports\DataManajemenImport;
 use App\Libraries\FileStorageLibrary;
@@ -128,6 +129,63 @@ class DataManajemenController extends Controller
                 : $this->helpers->retunJson(400, 'Data Manajemen SDM tidak ditemukan');
         } catch (\Throwable $th) {
             return $this->helpers->retunJson(400, 'Data Manajemen SDM gagal dihapus');
+        }
+    }
+
+    public function editAkunUser($id)
+    {
+        $manajemen = DataManajemen::with(['instansiManajemen.paketSubscribe', 'jabatanPegawai', 'unitKerja', 'user'])
+            ->find($id);
+
+        if (! $manajemen) {
+            return $this->helpers->retunJson(404, 'Data Manajemen SDM tidak ditemukan');
+        }
+
+        $instansi = $manajemen->instansiManajemen;
+        $expiredLabel = $instansi?->expired_date
+            ? Carbon::parse($instansi->expired_date)->translatedFormat('d M Y')
+            : null;
+
+        return $this->helpers->retunJson(200, 'Akun User SDM ditemukan', [
+            'manajemen' => [
+                'id' => $manajemen->id,
+                'nama_lengkap' => $manajemen->nama_gelar,
+                'noreg' => $manajemen->noreg,
+                'jabatan' => $manajemen->jabatan_display,
+                'unit_kerja' => $manajemen->unitKerja?->nama ?? '-',
+                'instansi_nama' => $instansi?->nama_instansi ?? '-',
+                'paket_nama' => $instansi?->paketSubscribe?->nama_paket,
+                'expired_label' => $expiredLabel,
+            ],
+            'user' => $manajemen->user ? [
+                'id' => $manajemen->user->id,
+                'username' => $manajemen->user->username,
+                'email' => $manajemen->user->email,
+                'is_aktif' => $manajemen->user->is_aktif,
+            ] : null,
+        ]);
+    }
+
+    public function updateAkunUser(AkunDataManajemenRequest $request, $id)
+    {
+        $manajemen = DataManajemen::find($id);
+
+        if (! $manajemen) {
+            return $this->helpers->retunJson(404, 'Data Manajemen SDM tidak ditemukan');
+        }
+
+        try {
+            $ok = $this->service->updateAkunUser(
+                (int) $id,
+                (string) $request->username,
+                $request->password ?: null
+            );
+
+            return $ok
+                ? $this->helpers->retunJson(200, 'Akun login SDM berhasil diperbarui')
+                : $this->helpers->retunJson(400, 'Akun login SDM gagal diperbarui');
+        } catch (\Throwable $th) {
+            return $this->helpers->retunJson(400, 'Akun login SDM gagal diperbarui');
         }
     }
 

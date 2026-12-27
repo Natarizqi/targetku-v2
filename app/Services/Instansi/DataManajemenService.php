@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 
 use App\Models\DataInstansi;
 use App\Models\DataManajemen;
+use App\Models\Role;
 use App\Models\User;
 
 class DataManajemenService
@@ -171,15 +172,62 @@ class DataManajemenService
             return null;
         }
 
-        User::where('user_id', $id)
-            ->where('user_type', DataManajemen::class)
-            ->update([
-                'username' => $manajemen->noreg,
-                'name' => $manajemen->nama_lengkap,
-                'password' => Hash::make('12345678'),
-                'is_aktif' => 'aktif',
-            ]);
+        return DB::transaction(function () use ($manajemen, $id) {
+            User::where('user_id', $id)
+                ->where('user_type', DataManajemen::class)
+                ->update([
+                    'username' => $manajemen->noreg,
+                    'name' => $manajemen->nama_lengkap,
+                    'password' => Hash::make('12345678'),
+                    'is_aktif' => 'aktif',
+                ]);
 
-        return $manajemen;
+            return $manajemen;
+        });
+    }
+
+    public function updateAkunUser(int $id, string $username, ?string $password = null): bool
+    {
+        $manajemen = DataManajemen::find($id);
+
+        if (! $manajemen) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($manajemen, $id, $username, $password) {
+            $user = User::where('user_id', $id)
+                ->where('user_type', DataManajemen::class)
+                ->first();
+
+            if (! $user) {
+                $user = $manajemen->user()->create([
+                    'username' => $username,
+                    'name' => $manajemen->nama_lengkap,
+                    'email' => null,
+                    'password' => Hash::make($password ?: '12345678'),
+                    'is_aktif' => $manajemen->status === 'Y' ? 'aktif' : 'tidak',
+                ]);
+
+                $roleId = Role::where('name', 'Manajemen')->value('id');
+
+                if ($roleId) {
+                    $user->roles()->sync([$roleId]);
+                }
+            } else {
+                $payload = ['username' => $username];
+
+                if (! empty($password)) {
+                    $payload['password'] = Hash::make($password);
+                }
+
+                $user->update($payload);
+            }
+
+            if ($manajemen->noreg !== $username) {
+                $manajemen->update(['noreg' => $username]);
+            }
+
+            return true;
+        });
     }
 }

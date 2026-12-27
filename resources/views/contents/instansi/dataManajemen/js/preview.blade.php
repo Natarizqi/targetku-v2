@@ -53,12 +53,12 @@ window.previewManajemen = async (id) => {
         </div>
     `;
 
-    const resetBtn = document.getElementById('btn_preview_reset_akun');
-    if (resetBtn) {
-        resetBtn.classList.remove('hidden');
-        resetBtn.onclick = () => {
+    const akunBtn = document.getElementById('btn_preview_kelola_akun');
+    if (akunBtn) {
+        akunBtn.classList.remove('hidden');
+        akunBtn.onclick = () => {
             App.closeModal('modal_preview_manajemen');
-            window.resetAkunManajemen(m.id, m.namaLengkap || '');
+            window.editAkunManajemen(m.id);
         };
     }
 

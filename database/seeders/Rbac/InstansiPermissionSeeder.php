@@ -45,6 +45,8 @@ class InstansiPermissionSeeder extends BasePermissionSeeder
                     'data-manajemen.destroy' => 'Hapus Data Manajemen',
                     'data-manajemen.import' => 'Import Data Manajemen',
                     'data-manajemen.reset' => 'Reset Akun Manajemen',
+                    'data-manajemen.edit-akun-user' => 'Edit Akun User Manajemen',
+                    'data-manajemen.update-akun-user' => 'Update Akun User Manajemen',
                     'data-pegawai.jabatan-list.show' => 'List Data Jabatan Pegawai',
                     'data-pegawai.unit-kerja-list.show' => 'List Data Unit Kerja',
                 ],
@@ -64,7 +66,11 @@ class InstansiPermissionSeeder extends BasePermissionSeeder
                     ],
                     'Hapus Data Manajemen' => ['data-manajemen.destroy'],
                     'Import Data Manajemen' => ['data-manajemen.import'],
-                    'Reset Akun Manajemen' => ['data-manajemen.reset'],
+                    'Reset Akun Manajemen' => [
+                        'data-manajemen.reset',
+                        'data-manajemen.edit-akun-user',
+                        'data-manajemen.update-akun-user',
+                    ],
                 ],
             ],
 

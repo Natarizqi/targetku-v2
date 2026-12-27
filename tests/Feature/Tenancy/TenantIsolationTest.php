@@ -398,6 +398,21 @@ class TenantIsolationTest extends TestCase
             ->getJson(route('data-manajemen.edit', $this->fx['B']['manajemenLeader']->id))
             ->assertNotFound();
 
+        $this->actingAs($userA)
+            ->getJson(route('data-manajemen.edit-akun-user', $this->fx['A']['manajemenLeader']->id))
+            ->assertOk();
+
+        $this->actingAs($userA)
+            ->getJson(route('data-manajemen.edit-akun-user', $this->fx['B']['manajemenLeader']->id))
+            ->assertNotFound();
+
+        $this->actingAs($userA)
+            ->putJson(route('data-manajemen.update-akun-user', $this->fx['B']['manajemenLeader']->id), [
+                'username' => 'hijack_sdm_b',
+                'password' => 'Password#999',
+            ])
+            ->assertNotFound();
+
         // Download & delete ProgramKerjaDokumen belonging to Instansi B
         $this->actingAs($userA)
             ->get(route('program-kerja.dokumen.show', [$this->fx['B']['proker']->id, $this->fx['B']['dokumen']->id]))

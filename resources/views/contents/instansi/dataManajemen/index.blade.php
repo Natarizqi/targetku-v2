@@ -88,6 +88,7 @@
 
     @include('contents.instansi.dataManajemen.modals.form')
     @include('contents.instansi.dataManajemen.modals.preview')
+    @include('contents.instansi.dataManajemen.modals.akun')
     @include('contents.instansi.dataManajemen.modals.import')
 @endsection
 
@@ -95,5 +96,6 @@
     @include('contents.instansi.dataManajemen.js.datatable')
     @include('contents.instansi.dataManajemen.js.crud')
     @include('contents.instansi.dataManajemen.js.preview')
+    @include('contents.instansi.dataManajemen.js.akun')
     @include('contents.instansi.dataManajemen.js.import')
 @endpush

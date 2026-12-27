@@ -58,6 +58,8 @@ Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], 
         Route::put('{id}/update', [DataManajemenController::class, 'update'])->name('data-manajemen.update');
         Route::delete('{id}/destroy', [DataManajemenController::class, 'destroy'])->name('data-manajemen.destroy');
 
+        Route::get('{id}/edit/akun-user', [DataManajemenController::class, 'editAkunUser'])->name('data-manajemen.edit-akun-user');
+        Route::put('{id}/update/akun-user', [DataManajemenController::class, 'updateAkunUser'])->name('data-manajemen.update-akun-user');
         Route::post('reset', [DataManajemenController::class, 'resetAkun'])->name('data-manajemen.reset');
         Route::post('import', [DataManajemenController::class, 'import'])->name('data-manajemen.import');
     });
