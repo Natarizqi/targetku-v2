@@ -478,41 +478,38 @@ class TenantIsolationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_data_instansi_endpoints_enforce_per_instansi_isolation_and_super_admin_only_actions(): void
+    public function test_data_instansi_is_restricted_to_super_admin_only(): void
     {
         $userA = $this->fx['A']['adminInstansiUser'];
+        $manajemenA = $this->fx['A']['manajemenLeaderUser'];
         $instansiA = $this->fx['A']['instansi'];
         $instansiB = $this->fx['B']['instansi'];
 
-        // Admin Instansi A only sees Instansi A in /data-instansi datatable
-        $dtA = $this->actingAs($userA)
+        // Admin Instansi & Manajemen dilarang mengakses seluruh endpoint /data-instansi (403 Forbidden)
+        foreach ([$userA, $manajemenA] as $nonAdmin) {
+            $this->actingAs($nonAdmin)->get(route('data-instansi.index'))->assertForbidden();
+            $this->actingAs($nonAdmin)
+                ->postJson(route('data-instansi.datatable'), ['draw' => 1, 'start' => 0, 'length' => 10])
+                ->assertForbidden();
+            $this->actingAs($nonAdmin)->getJson(route('data-instansi.preview', $instansiA->id))->assertForbidden();
+            $this->actingAs($nonAdmin)->getJson(route('data-instansi.edit', $instansiA->id))->assertForbidden();
+            $this->actingAs($nonAdmin)->getJson(route('data-instansi.edit-akun-user', $instansiA->id))->assertForbidden();
+            $this->actingAs($nonAdmin)->getJson(route('data-instansi.riwayat-subscribe', $instansiA->id))->assertForbidden();
+            $this->actingAs($nonAdmin)->putJson(route('data-instansi.update-akun-user', $instansiB->id), [
+                'username' => 'hijack_b',
+                'password' => 'Password#999',
+            ])->assertForbidden();
+            $this->actingAs($nonAdmin)->deleteJson(route('data-instansi.destroy', $instansiA->id))->assertForbidden();
+        }
+
+        // Super Admin dapat mengakses penuh /data-instansi dan membuat akun login instansi baru
+        $this->actingAs($this->fx['superAdmin'])->get(route('data-instansi.index'))->assertOk();
+        $dtSuper = $this->actingAs($this->fx['superAdmin'])
             ->postJson(route('data-instansi.datatable'), ['draw' => 1, 'start' => 0, 'length' => 10])
             ->assertOk();
-        $this->assertSame(1, (int) $dtA->json('recordsTotal'));
+        $this->assertSame(2, (int) $dtSuper->json('recordsTotal'));
+        $this->actingAs($this->fx['superAdmin'])->getJson(route('data-instansi.preview', $instansiA->id))->assertOk();
 
-        // Admin Instansi A can view/edit own instansi & akun-user, NOT Instansi B
-        $this->actingAs($userA)->getJson(route('data-instansi.preview', $instansiA->id))->assertOk();
-        $this->actingAs($userA)->getJson(route('data-instansi.edit', $instansiA->id))->assertOk();
-        $this->actingAs($userA)->getJson(route('data-instansi.edit-akun-user', $instansiA->id))->assertOk();
-        $this->actingAs($userA)->getJson(route('data-instansi.riwayat-subscribe', $instansiA->id))->assertOk();
-
-        $this->actingAs($userA)->getJson(route('data-instansi.preview', $instansiB->id))->assertNotFound();
-        $this->actingAs($userA)->getJson(route('data-instansi.edit', $instansiB->id))->assertNotFound();
-        $this->actingAs($userA)->getJson(route('data-instansi.edit-akun-user', $instansiB->id))->assertNotFound();
-        $this->actingAs($userA)->getJson(route('data-instansi.riwayat-subscribe', $instansiB->id))->assertNotFound();
-        $this->actingAs($userA)->putJson(route('data-instansi.update-akun-user', $instansiB->id), [
-            'username' => 'hijack_b',
-            'password' => 'Password#999',
-        ])->assertNotFound();
-
-        // Admin Instansi A CANNOT create/delete instansi or self-extend subscribe
-        $this->actingAs($userA)->deleteJson(route('data-instansi.destroy', $instansiA->id))->assertForbidden();
-        $this->actingAs($userA)->putJson(route('data-instansi.update', $instansiA->id), [
-            'selectUpdateSubscribe' => 1,
-            'subscribeMode' => 'extend',
-        ])->assertStatus(422);
-
-        // Super Admin can create akun-user for an instansi that doesn't have one yet (no null crash, no confirmed bug)
         $instansiBaru = DataInstansi::create([
             'nama_instansi' => 'Instansi Tanpa Akun',
             'kode_instansi' => 'INS-NEW',

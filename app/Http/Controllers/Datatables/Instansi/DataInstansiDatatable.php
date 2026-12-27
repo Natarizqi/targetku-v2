@@ -13,6 +13,10 @@ class DataInstansiDatatable extends Controller
 {
     public function __invoke(Request $request)
     {
+        if (! $this->isSuperAdmin()) {
+            abort(403, 'Menu Data Instansi hanya dapat diakses oleh Super Admin.');
+        }
+
         $status = $request->get('status');
         $statusReg = $request->get('status_reg');
 

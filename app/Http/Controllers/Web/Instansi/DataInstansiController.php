@@ -25,6 +25,14 @@ class DataInstansiController extends Controller
     public function __construct(private readonly DataInstansiService $service)
     {
         $this->helpers = Helpers::instance();
+
+        $this->middleware(function ($request, $next) {
+            if (! $this->isSuperAdmin()) {
+                abort(403, 'Menu Data Instansi hanya dapat diakses oleh Super Admin.');
+            }
+
+            return $next($request);
+        });
     }
 
     public function index()
