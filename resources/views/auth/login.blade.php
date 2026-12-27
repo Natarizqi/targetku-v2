@@ -62,7 +62,16 @@
             </div>
 
             <div class="flex flex-col gap-1.5">
-                <label class="kt-form-label text-sm font-normal text-mono" for="password">Password</label>
+                <div class="flex items-center justify-between gap-2">
+                    <label class="kt-form-label text-sm font-normal text-mono mb-0" for="password">Password</label>
+                    <button type="button"
+                            id="btn_forgot_password_info"
+                            aria-expanded="false"
+                            aria-controls="forgot_password_notice"
+                            class="text-xs font-medium text-primary hover:underline cursor-pointer">
+                        Lupa password?
+                    </button>
+                </div>
                 <div class="kt-input @error('password') is-invalid @enderror" data-kt-toggle-password="true">
                     <input id="password"
                            name="password"
@@ -86,6 +95,18 @@
                 @error('password')
                     <span class="invalid-feedback">{{ $message }}</span>
                 @enderror
+                <div id="forgot_password_notice"
+                     class="hidden mt-1 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-xs text-secondary-foreground leading-relaxed">
+                    <div class="flex items-start gap-2">
+                        <i class="ki-filled ki-information-2 text-primary text-sm shrink-0 mt-0.5"></i>
+                        <span>
+                            Reset password dilakukan secara manual demi keamanan akun. Silakan hubungi
+                            <strong class="text-mono font-medium">Admin Instansi</strong> atau
+                            <strong class="text-mono font-medium">Super Admin</strong>
+                            untuk mereset password Anda.
+                        </span>
+                    </div>
+                </div>
             </div>
 
             @if($useLocalCaptcha)
@@ -164,6 +185,14 @@
             const refreshIcon = document.getElementById('captcha_refresh_icon');
             const captchaImg = document.getElementById('captcha_image');
             const captchaInput = document.getElementById('captcha_code');
+            const forgotBtn = document.getElementById('btn_forgot_password_info');
+            const forgotNotice = document.getElementById('forgot_password_notice');
+
+            forgotBtn?.addEventListener('click', () => {
+                if (!forgotNotice) return;
+                const isHidden = forgotNotice.classList.toggle('hidden');
+                forgotBtn.setAttribute('aria-expanded', String(!isHidden));
+            });
 
             refreshBtn?.addEventListener('click', async () => {
                 refreshBtn.disabled = true;

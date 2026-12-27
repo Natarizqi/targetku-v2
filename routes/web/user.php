@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\CaptchaController;
 use App\Http\Controllers\Web\User\UserController;
 use App\Http\Controllers\Web\User\GantiPasswordController;
 use App\Http\Controllers\Web\User\RoutePermissionController;
@@ -22,10 +22,10 @@ use App\Http\Controllers\Web\User\RoleController;
 |
 */
 
-Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::get('login/captcha', [LoginController::class, 'captcha'])->name('login.captcha')->middleware('throttle:30,1');
-Route::post('login', [LoginController::class, 'login'])->middleware('throttle:20,1');
-Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+// Route GET/POST login & POST logout ditangani langsung oleh Laravel Fortify.
+Route::get('login/captcha', CaptchaController::class)
+    ->name('login.captcha')
+    ->middleware(['guest', 'throttle:30,1']);
 
 Route::middleware(['auth', 'checkpermission'])->group(function () {
     // Route User
