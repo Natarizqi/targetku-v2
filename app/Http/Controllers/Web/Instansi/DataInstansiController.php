@@ -38,6 +38,10 @@ class DataInstansiController extends Controller
 
     public function store(DataInstansiRequest $request)
     {
+        if (! $this->isSuperAdmin()) {
+            return $this->helpers->retunJson(403, 'Hanya Super Admin yang dapat menambah data instansi baru');
+        }
+
         try {
             $this->service->create($request->validated());
 
@@ -89,6 +93,10 @@ class DataInstansiController extends Controller
     {
         try {
             if ($request->filled('statusReg')) {
+                if (! $this->isSuperAdmin()) {
+                    return $this->helpers->retunJson(403, 'Hanya Super Admin yang dapat memverifikasi registrasi instansi');
+                }
+
                 $ok = $this->service->updateStatusRegistrasi(
                     (int) $id,
                     (string) $request->statusReg,
@@ -106,6 +114,10 @@ class DataInstansiController extends Controller
             }
 
             if ($request->mulaiMasaSubscribe || $request->has('selectUpdateSubscribe')) {
+                if (! $this->isSuperAdmin()) {
+                    return $this->helpers->retunJson(403, 'Hanya Super Admin yang dapat mengubah paket subscribe');
+                }
+
                 $paketId = (int) ($request->paketId ?? $request->selectUpdateSubscribe);
                 $mode = (string) $request->get('subscribeMode', 'extend');
                 $catatan = $request->get('catatan');
@@ -131,6 +143,10 @@ class DataInstansiController extends Controller
 
     public function destroy($id)
     {
+        if (! $this->isSuperAdmin()) {
+            return $this->helpers->retunJson(403, 'Hanya Super Admin yang dapat menghapus data instansi');
+        }
+
         try {
             $ok = $this->service->destroy((int) $id);
 
@@ -178,6 +194,12 @@ class DataInstansiController extends Controller
 
     public function updateAkunUser(AkunDataInstansiRequest $request, $id)
     {
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
+
+        if (! $instansi) {
+            return $this->helpers->retunJson(404, 'Data Instansi tidak ditemukan');
+        }
+
         try {
             $ok = $this->service->updateAkunUser(
                 (int) $id,
@@ -187,7 +209,7 @@ class DataInstansiController extends Controller
 
             return $ok
                 ? $this->helpers->retunJson(200, 'Akun user instansi berhasil diperbarui')
-                : $this->helpers->retunJson(400, 'Akun user instansi tidak ditemukan');
+                : $this->helpers->retunJson(400, 'Akun user instansi gagal diperbarui');
         } catch (\Throwable $th) {
             return $this->helpers->retunJson(400, 'Akun user instansi gagal diperbarui');
         }

@@ -9,89 +9,56 @@ use Illuminate\Validation\Rule;
 
 use App\Helpers\Helpers;
 
+use App\Models\DataInstansi;
 use App\Models\User;
-
-use Validator as Validator_extends;
 
 class AkunDataInstansiRequest extends FormRequest
 {
-    /**
-     * Constructor.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->helpers = new Helpers;
-    }
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
-        Validator_extends::extend('without_spaces', function ($attr, $value) {
-            return preg_match('/^\S*$/u', $value);
-        });
+        $instansiId = (int) $this->route('id');
+        $user = User::where('user_id', $instansiId)
+            ->where('user_type', DataInstansi::class)
+            ->first();
 
-        if ($this->password != '') {
-            $user = User::where('user_id', $this->id)->where('user_type', 'App\Models\DataInstansi')->first();
+        $rules = [
+            'username' => [
+                'required',
+                'string',
+                'max:100',
+                'regex:/^\S+$/u',
+                Rule::unique('users', 'username')->ignore($user?->id),
+            ],
+            'password' => $user
+                ? ['nullable', 'string', 'min:8']
+                : ['required', 'string', 'min:8'],
+        ];
 
-            return [
-                'username' => ['required', 'string', 'without_spaces',
-                    Rule::unique('users', 'username')->ignore($user->id),
-                ],
-                'password' => 'min:8|confirmed',
-            ];
-        } else {
-            $user = User::where('user_id', $this->id)->where('user_type', 'App\Models\DataInstansi')->first();
-
-            return [
-                'username' => [
-                    'required',
-                    'string',
-                    'without_spaces',
-                    Rule::unique('users', 'username')->ignore($user->id),
-                ],
-            ];
-        }
+        return $rules;
     }
 
-    /**
-     * Get the error messages for the defined validation rules.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
             'username.required' => 'Username tidak boleh kosong',
-            'username.string' => 'Username harus berupa string',
-            'username.unique' => 'Username sudah digunakan, masukan username yang lain',
-            'password.min' => 'Password minimal 8 karakter ',
-            'password.confirmed' => 'Password dan Konfirmasi Password Tidak Sama ',
+            'username.string' => 'Username harus berupa teks',
+            'username.max' => 'Username maksimal 100 karakter',
+            'username.regex' => 'Username tidak boleh mengandung spasi',
+            'username.unique' => 'Username sudah digunakan, masukkan username yang lain',
+            'password.required' => 'Password wajib diisi saat membuat akun baru',
+            'password.min' => 'Password minimal 8 karakter',
         ];
     }
 
-    /**
-     * Get the error messages for the defined validation rules.*
-     *
-     * @return array
-     */
-    protected function failedValidation(Validator $validator)
+    protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException($this->helpers->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors()));
+        throw new HttpResponseException(
+            Helpers::instance()->retunJson(422, 'Inputan Error. Mohon Cek Ulang', $validator->errors())
+        );
     }
 }

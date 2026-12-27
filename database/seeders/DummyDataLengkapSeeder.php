@@ -108,12 +108,45 @@ class DummyDataLengkapSeeder extends Seeder
             ],
         ];
         $instansiIds = [];
+        $instansiUsernames = [
+            'RSUD-HB-01' => 'admin_rsud',
+            'DINKES-NS-02' => 'admin_dinkes',
+            'UCM-EDU-03' => 'admin_ucm',
+            'KPS-CORP-04' => 'admin_kps',
+            'KMS-REG-05' => 'admin_kms',
+        ];
         foreach ($instansiRows as $row) {
             DB::table('data_instansi')->updateOrInsert(
                 ['kode_instansi' => $row['kode_instansi']],
                 array_merge($row, ['created_at' => $now, 'updated_at' => $now])
             );
-            $instansiIds[] = DB::table('data_instansi')->where('kode_instansi', $row['kode_instansi'])->value('id');
+            $instansiId = DB::table('data_instansi')->where('kode_instansi', $row['kode_instansi'])->value('id');
+            $instansiIds[] = $instansiId;
+
+            $username = $instansiUsernames[$row['kode_instansi']] ?? ('admin_instansi_' . $instansiId);
+            $existingUser = DB::table('users')
+                ->where('user_type', \App\Models\DataInstansi::class)
+                ->where('user_id', $instansiId)
+                ->first();
+
+            if (! $existingUser && ! DB::table('users')->where('username', $username)->exists()) {
+                $newUserId = DB::table('users')->insertGetId([
+                    'username' => $username,
+                    'name' => 'Admin ' . $row['nama_instansi'],
+                    'email' => $row['email'],
+                    'password' => Hash::make('Password#123'),
+                    'is_aktif' => $row['status'] === 'Y' ? 'aktif' : 'tidak',
+                    'user_type' => \App\Models\DataInstansi::class,
+                    'user_id' => $instansiId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                DB::table('model_has_roles')->updateOrInsert([
+                    'role_id' => $roleInstansi->id,
+                    'model_type' => \App\Models\User::class,
+                    'model_id' => $newUserId,
+                ]);
+            }
         }
         $mainInstansiId = $instansiIds[0];
 

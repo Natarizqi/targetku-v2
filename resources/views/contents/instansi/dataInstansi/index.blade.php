@@ -3,13 +3,18 @@
 @section('title', 'Data Instansi')
 
 @section('content')
+    @php
+        $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
+    @endphp
     <x-page-header title="Data Instansi" subtitle="Kelola instansi terdaftar, verifikasi registrasi baru, paket subscribe terpusat, dan akun administrator">
-        <x-slot:actions>
-            <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openInstansiModal()">
-                <i class="ki-filled ki-plus text-sm"></i>
-                Tambah Instansi
-            </button>
-        </x-slot:actions>
+        @if($isSuperAdmin)
+            <x-slot:actions>
+                <button type="button" class="kt-btn kt-btn-primary kt-btn-sm" onclick="openInstansiModal()">
+                    <i class="ki-filled ki-plus text-sm"></i>
+                    Tambah Instansi
+                </button>
+            </x-slot:actions>
+        @endif
     </x-page-header>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
@@ -35,7 +40,7 @@
             :meta="($summary['totalSdm'] ?? 0) . ' total SDM terdaftar'" />
     </div>
 
-    @if(($summary['menungguVerifikasi'] ?? 0) > 0)
+    @if($isSuperAdmin && ($summary['menungguVerifikasi'] ?? 0) > 0)
         <div class="mb-5 rounded-xl border border-amber-300/70 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 text-xs sm:text-sm text-foreground">
                 <i class="ki-filled ki-information-2 text-amber-600 dark:text-amber-400 text-base shrink-0"></i>

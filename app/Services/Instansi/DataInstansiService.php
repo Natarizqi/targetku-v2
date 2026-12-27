@@ -12,6 +12,7 @@ use App\Models\DataInstansiSubscribeLog;
 use App\Models\DataManajemen;
 use App\Models\MasterPrioritasPekerjaan;
 use App\Models\MasterSubscribe;
+use App\Models\Role;
 use App\Models\User;
 
 use Carbon\Carbon;
@@ -67,7 +68,7 @@ class DataInstansiService
                 'is_aktif' => 'tidak',
             ]);
 
-            $user->roles()->sync(['2']);
+            $this->assignAdminInstansiRole($user);
 
             return $instansi;
         });
@@ -94,7 +95,7 @@ class DataInstansiService
                 'is_aktif' => $data['status'] === 'Y' ? 'aktif' : 'tidak',
             ]);
 
-            $user->roles()->sync(['2']);
+            $this->assignAdminInstansiRole($user);
 
             MasterPrioritasPekerjaan::insert([
                 ['instansi_id' => $instansi->id, 'nama' => 'Rendah'],
@@ -155,7 +156,7 @@ class DataInstansiService
                 ]);
             }
 
-            $user->roles()->sync(['2']);
+            $this->assignAdminInstansiRole($user);
 
             return true;
         });
@@ -308,24 +309,46 @@ class DataInstansiService
 
     public function updateAkunUser(int $id, string $username, ?string $password = null): bool
     {
-        return DB::transaction(function () use ($id, $username, $password) {
-            $payload = ['username' => $username];
+        $instansi = DataInstansi::withoutGlobalScope('statusAktif')->find($id);
 
-            if (! empty($password)) {
-                $payload['password'] = Hash::make($password);
-            }
+        if (! $instansi) {
+            return false;
+        }
 
+        return DB::transaction(function () use ($instansi, $id, $username, $password) {
             $user = User::where('user_id', $id)->where('user_type', DataInstansi::class)->first();
 
             if (! $user) {
-                return false;
+                $user = $instansi->user()->create([
+                    'username' => $username,
+                    'name' => $instansi->nama_instansi,
+                    'email' => $instansi->email,
+                    'password' => Hash::make($password ?: Str::random(16)),
+                    'is_aktif' => $instansi->status === 'Y' ? 'aktif' : 'tidak',
+                ]);
+            } else {
+                $payload = ['username' => $username];
+
+                if (! empty($password)) {
+                    $payload['password'] = Hash::make($password);
+                }
+
+                $user->update($payload);
             }
 
-            $user->update($payload);
-            $user->roles()->sync(['2']);
+            $this->assignAdminInstansiRole($user);
 
             return true;
         });
+    }
+
+    private function assignAdminInstansiRole(User $user): void
+    {
+        $roleId = Role::where('name', 'Admin Instansi')->value('id');
+
+        if ($roleId) {
+            $user->roles()->sync([$roleId]);
+        }
     }
 
     public function destroy(int $id): bool
