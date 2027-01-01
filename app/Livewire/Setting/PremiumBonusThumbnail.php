@@ -15,12 +15,9 @@ class PremiumBonusThumbnail extends Component
 
     public function render()
     {
-        if ($this->premiumBonusId) {
-            $data['data'] = PremiumBonus::where('id', $this->premiumBonusId)
-                ->first();
-        } else {
-            $data['data'] = null;
-        }
+        $data['data'] = $this->premiumBonusId
+            ? PremiumBonus::find($this->premiumBonusId)
+            : null;
 
         $data['loadingData'] = $this->loadingData;
 
@@ -28,15 +25,15 @@ class PremiumBonusThumbnail extends Component
     }
 
     #[On('dataPremiumBonus')]
-    public function dataPremiumBonus($premiumBonusId)
+    public function dataPremiumBonus($premiumBonusId = null, $id = null, $dataPremiumBonusId = null): void
     {
-        $this->premiumBonusId = $premiumBonusId;
+        $this->premiumBonusId = $premiumBonusId ?? $id ?? $dataPremiumBonusId;
         $this->loadingData = false;
     }
 
     #[On('loadingData')]
-    public function loadingData($loadingData)
+    public function loadingData($loadingData = true): void
     {
-        $this->loadingData = true;
+        $this->loadingData = (bool) $loadingData;
     }
 }

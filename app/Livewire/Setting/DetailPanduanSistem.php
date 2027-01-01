@@ -13,22 +13,19 @@ class DetailPanduanSistem extends Component
 
     public function render()
     {
-        if ($this->panduanSistemId) {
-            $data['panduanSistem'] = PanduanSistem::where('id', $this->panduanSistemId)
-                ->with('lampiranFile')
-                ->first();
-        } else {
-            $data['panduanSistem'] = null;
-        }
+        $data['panduanSistem'] = $this->panduanSistemId
+            ? PanduanSistem::with('lampiranFile')->find($this->panduanSistemId)
+            : null;
 
         $this->dispatch('tampilkanData');
 
         return view('livewire.setting.detail-panduan-sistem', $data);
     }
 
+    #[On('detailPanduanSistem')]
     #[On('dataPanduanSistem')]
-    public function dataPanduanSistem($id)
+    public function dataPanduanSistem($id = null, $panduanSistemId = null, $dataPanduanSistemId = null): void
     {
-        $this->panduanSistemId = $id;
+        $this->panduanSistemId = $id ?? $panduanSistemId ?? $dataPanduanSistemId;
     }
 }

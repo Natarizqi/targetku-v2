@@ -59,7 +59,7 @@
     }
 
     function detailPromosi(id) {
-        if (window.Livewire) Livewire.dispatch('dataPromosiProduk', { id: id });
+        if (window.Livewire) Livewire.dispatch('detailPromosiProduk', { id: id });
         App.openModal('modal_detail_promosi');
     }
 

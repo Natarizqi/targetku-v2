@@ -15,12 +15,9 @@ class PanduanSistemThumbnail extends Component
 
     public function render()
     {
-        if ($this->panduanSistemId) {
-            $data['data'] = PanduanSistem::where('id', $this->panduanSistemId)
-                ->first();
-        } else {
-            $data['data'] = null;
-        }
+        $data['data'] = $this->panduanSistemId
+            ? PanduanSistem::find($this->panduanSistemId)
+            : null;
 
         $data['loadingData'] = $this->loadingData;
 
@@ -28,15 +25,15 @@ class PanduanSistemThumbnail extends Component
     }
 
     #[On('dataPanduanSistem')]
-    public function dataPanduanSistem($panduanSistemId)
+    public function dataPanduanSistem($panduanSistemId = null, $id = null, $dataPanduanSistemId = null): void
     {
-        $this->panduanSistemId = $panduanSistemId;
+        $this->panduanSistemId = $panduanSistemId ?? $id ?? $dataPanduanSistemId;
         $this->loadingData = false;
     }
 
     #[On('loadingData')]
-    public function loadingData($loadingData)
+    public function loadingData($loadingData = true): void
     {
-        $this->loadingData = true;
+        $this->loadingData = (bool) $loadingData;
     }
 }

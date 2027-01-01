@@ -13,21 +13,19 @@ class DetailPromosiProduk extends Component
 
     public function render()
     {
-        if ($this->promosiProdukId) {
-            $data['promosiProduk'] = PromosiProduk::where('id', $this->promosiProdukId)
-                ->first();
-        } else {
-            $data['promosiProduk'] = null;
-        }
+        $data['promosiProduk'] = $this->promosiProdukId
+            ? PromosiProduk::find($this->promosiProdukId)
+            : null;
 
         $this->dispatch('tampilkanData');
 
         return view('livewire.setting.detail-promosi-produk', $data);
     }
 
+    #[On('detailPromosiProduk')]
     #[On('dataPromosiProduk')]
-    public function dataPromosiProduk($id)
+    public function dataPromosiProduk($id = null, $promosiProdukId = null): void
     {
-        $this->promosiProdukId = $id;
+        $this->promosiProdukId = $id ?? $promosiProdukId;
     }
 }

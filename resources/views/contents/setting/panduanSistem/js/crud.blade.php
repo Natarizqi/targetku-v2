@@ -77,7 +77,7 @@
     }
 
     function detailPanduan(id) {
-        if (window.Livewire) Livewire.dispatch('dataPanduanSistem', { id: id });
+        if (window.Livewire) Livewire.dispatch('detailPanduanSistem', { id: id });
         App.openModal('modal_detail_panduan');
     }
 

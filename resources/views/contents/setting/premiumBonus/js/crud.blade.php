@@ -9,7 +9,7 @@
         document.getElementById('bonus_id').value = '';
         document.getElementById('bonus_folderFile').value = randomBonusKey();
         document.getElementById('bonus_folderLampiran').value = randomBonusKey();
-        App.setSelectValue('bonus_unggulan', 'tidak');
+        App.setSelectValue('#bonus_unggulan', 'tidak');
         document.getElementById('bonus_thumb_status').textContent = 'Format JPG/PNG/WEBP.';
         document.getElementById('bonus_lampiran_status').textContent = 'PDF/DOCX/XLSX/ZIP.';
         document.querySelector('#modal_bonus [data-modal-title]').textContent = 'Tambah Premium Bonus';
@@ -68,7 +68,7 @@
                     document.getElementById('bonus_id').value = id;
                     document.getElementById('bonus_judul').value = res.response.judulBonus || '';
                     document.getElementById('bonus_deskripsi').value = res.response.deskripsiBonus || '';
-                    App.setSelectValue('bonus_unggulan', res.response.unggulanType || 'tidak');
+                    App.setSelectValue('#bonus_unggulan', res.response.unggulanType || 'tidak');
                     document.querySelector('#modal_bonus [data-modal-title]').textContent = 'Edit Premium Bonus';
                     if (window.Livewire) {
                         Livewire.dispatch('dataPremiumBonus', { premiumBonusId: id, dataPremiumBonusId: id });
@@ -79,7 +79,7 @@
     }
 
     function detailBonus(id) {
-        if (window.Livewire) Livewire.dispatch('dataPremiumBonus', { id: id });
+        if (window.Livewire) Livewire.dispatch('detailPremiumBonus', { id: id });
         App.openModal('modal_detail_bonus');
     }
 

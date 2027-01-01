@@ -15,13 +15,9 @@ class PremiumBonusLampiranFile extends Component
 
     public function render()
     {
-        if ($this->dataPremiumBonusId) {
-            $data['dataLampiran'] = PremiumBonus::where('id', $this->dataPremiumBonusId)
-                ->with('lampiranFile')
-                ->first();
-        } else {
-            $data['dataLampiran'] = null;
-        }
+        $data['dataLampiran'] = $this->dataPremiumBonusId
+            ? PremiumBonus::with('lampiranFile')->find($this->dataPremiumBonusId)
+            : null;
 
         $data['loadingData'] = $this->loadingData;
 
@@ -29,15 +25,15 @@ class PremiumBonusLampiranFile extends Component
     }
 
     #[On('dataPremiumBonus')]
-    public function dataPremiumBonus($dataPremiumBonusId)
+    public function dataPremiumBonus($dataPremiumBonusId = null, $premiumBonusId = null, $id = null): void
     {
-        $this->dataPremiumBonusId = $dataPremiumBonusId;
+        $this->dataPremiumBonusId = $dataPremiumBonusId ?? $premiumBonusId ?? $id;
         $this->loadingData = false;
     }
 
     #[On('loadingData')]
-    public function loadingData($loadingData)
+    public function loadingData($loadingData = true): void
     {
-        $this->loadingData = true;
+        $this->loadingData = (bool) $loadingData;
     }
 }

@@ -13,22 +13,19 @@ class DetailPremiumBonus extends Component
 
     public function render()
     {
-        if ($this->premiumBonusId) {
-            $data['premiumBonus'] = PremiumBonus::where('id', $this->premiumBonusId)
-                ->with('lampiranFile')
-                ->first();
-        } else {
-            $data['premiumBonus'] = null;
-        }
+        $data['premiumBonus'] = $this->premiumBonusId
+            ? PremiumBonus::with('lampiranFile')->find($this->premiumBonusId)
+            : null;
 
         $this->dispatch('tampilkanData');
 
         return view('livewire.setting.detail-premium-bonus', $data);
     }
 
+    #[On('detailPremiumBonus')]
     #[On('dataPremiumBonus')]
-    public function dataPremiumBonus($id)
+    public function dataPremiumBonus($id = null, $premiumBonusId = null, $dataPremiumBonusId = null): void
     {
-        $this->premiumBonusId = $id;
+        $this->premiumBonusId = $id ?? $premiumBonusId ?? $dataPremiumBonusId;
     }
 }

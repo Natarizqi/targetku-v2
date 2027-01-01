@@ -15,12 +15,9 @@ class PromosiProdukThumbnail extends Component
 
     public function render()
     {
-        if ($this->promosiProdukId) {
-            $data['data'] = PromosiProduk::where('id', $this->promosiProdukId)
-                ->first();
-        } else {
-            $data['data'] = null;
-        }
+        $data['data'] = $this->promosiProdukId
+            ? PromosiProduk::find($this->promosiProdukId)
+            : null;
 
         $data['loadingData'] = $this->loadingData;
 
@@ -28,15 +25,15 @@ class PromosiProdukThumbnail extends Component
     }
 
     #[On('dataPromosiProduk')]
-    public function dataPromosiProduk($promosiProdukId)
+    public function dataPromosiProduk($promosiProdukId = null, $id = null): void
     {
-        $this->promosiProdukId = $promosiProdukId;
+        $this->promosiProdukId = $promosiProdukId ?? $id;
         $this->loadingData = false;
     }
 
     #[On('loadingData')]
-    public function loadingData($loadingData)
+    public function loadingData($loadingData = true): void
     {
-        $this->loadingData = true;
+        $this->loadingData = (bool) $loadingData;
     }
 }

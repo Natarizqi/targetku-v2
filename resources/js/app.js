@@ -248,7 +248,7 @@ const rebuildSelectOptionsIfStale = (el) => {
 
 const setSelectValue = (el, val) => {
     if (typeof el === 'string') {
-        el = document.querySelector(el);
+        el = document.querySelector(el) || document.getElementById(el);
     }
     if (!el) return;
     if (el.tomselect) {

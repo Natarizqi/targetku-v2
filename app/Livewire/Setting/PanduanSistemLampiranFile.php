@@ -15,13 +15,9 @@ class PanduanSistemLampiranFile extends Component
 
     public function render()
     {
-        if ($this->dataPanduanSistemId) {
-            $data['dataLampiran'] = PanduanSistem::where('id', $this->dataPanduanSistemId)
-                ->with('lampiranFile')
-                ->first();
-        } else {
-            $data['dataLampiran'] = null;
-        }
+        $data['dataLampiran'] = $this->dataPanduanSistemId
+            ? PanduanSistem::with('lampiranFile')->find($this->dataPanduanSistemId)
+            : null;
 
         $data['loadingData'] = $this->loadingData;
 
@@ -29,15 +25,15 @@ class PanduanSistemLampiranFile extends Component
     }
 
     #[On('dataPanduanSistem')]
-    public function dataPanduanSistem($dataPanduanSistemId)
+    public function dataPanduanSistem($dataPanduanSistemId = null, $panduanSistemId = null, $id = null): void
     {
-        $this->dataPanduanSistemId = $dataPanduanSistemId;
+        $this->dataPanduanSistemId = $dataPanduanSistemId ?? $panduanSistemId ?? $id;
         $this->loadingData = false;
     }
 
     #[On('loadingData')]
-    public function loadingData($loadingData)
+    public function loadingData($loadingData = true): void
     {
-        $this->loadingData = true;
+        $this->loadingData = (bool) $loadingData;
     }
 }
