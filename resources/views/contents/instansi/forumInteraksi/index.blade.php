@@ -23,16 +23,9 @@
                     <form id="form_send_komentar" class="flex flex-col gap-3" novalidate>
                         @csrf
                         <input type="hidden" name="forumId" value="{{ $forum->id }}" />
-                        <input type="hidden" id="komentar_parentId" name="parentId" value="" />
-
-                        <div id="reply_indicator" class="hidden items-center justify-between text-xs bg-muted/40 border border-border rounded-lg px-3 py-2">
-                            <span>Membalas komentar <strong id="reply_target_name"></strong></span>
-                            <button type="button" onclick="cancelReply()" class="text-destructive hover:underline">Batal</button>
-                        </div>
 
                         <div>
                             <textarea id="komentar_input" name="komentar" rows="3" class="kt-textarea w-full" placeholder="Tulis tanggapan atau komentar Anda..."></textarea>
-                            <p class="text-xs text-destructive mt-1 hidden" data-error="komentar"></p>
                         </div>
 
                         <div class="flex justify-end">
@@ -41,7 +34,7 @@
                     </form>
                 </x-card>
 
-                <x-card title="Komentar" :subtitle="($forum->komentar_count ?? 0) . ' tanggapan'">
+                <x-card id="card_forum_komentar" title="Komentar" :subtitle="($forum->komentar_count ?? 0) . ' tanggapan'">
                     @livewire('instansi.forum.forum-komentar', ['forumId' => $forum->id])
                 </x-card>
             </div>
@@ -59,13 +52,14 @@
                         </div>
                         <div class="pt-3 border-t border-border">
                             <span class="text-muted-foreground block mb-0.5">Total Komentar</span>
-                            <span class="font-medium text-foreground tabular-nums">{{ $forum->komentar_count ?? 0 }} komentar</span>
+                            <span class="font-medium text-foreground tabular-nums" data-forum-komentar-count data-suffix="komentar">{{ $forum->komentar_count ?? 0 }} komentar</span>
                         </div>
                     </div>
                 </x-card>
             </div>
         </div>
 
+        @include('contents.instansi.forumInteraksi.partials.replyForm')
         @include('contents.instansi.forumInteraksi.modals.editKomentar')
     @else
         <x-empty-state title="Bahasan forum tidak ditemukan" description="Topik yang Anda cari mungkin telah dihapus." />

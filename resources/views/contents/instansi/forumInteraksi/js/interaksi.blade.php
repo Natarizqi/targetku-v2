@@ -1,5 +1,6 @@
 <script>
     const FORUM_ID = {{ $forum->id ?? 0 }};
+    let activeReplySlotId = null;
 
     document.addEventListener('DOMContentLoaded', () => {
         const formSend = document.getElementById('form_send_komentar');
@@ -10,7 +11,6 @@
                 method: 'POST',
                 onSuccess: () => {
                     formSend.reset();
-                    cancelReply();
                     if (window.Livewire) window.Livewire.dispatch('refresh', { forumId: FORUM_ID });
                 },
             });
@@ -31,20 +31,90 @@
         });
     });
 
-    window.replyKomentar = (parentId, authorName) => {
-        document.getElementById('komentar_parentId').value = parentId;
-        document.getElementById('reply_target_name').textContent = authorName;
-        const box = document.getElementById('reply_indicator');
-        box.classList.remove('hidden');
-        box.classList.add('flex');
-        document.getElementById('komentar_input')?.focus();
-    };
+    window.addEventListener('forum-komentar-updated', (e) => {
+        const count = e.detail?.count;
+        if (typeof count !== 'number') return;
+
+        document.querySelectorAll('[data-forum-komentar-count]').forEach((el) => {
+            const suffix = el.dataset.suffix || '';
+            el.textContent = suffix ? `${count} ${suffix}` : String(count);
+        });
+
+        const subtitleEl = document.querySelector('#card_forum_komentar .kt-card-header .text-muted-foreground');
+        if (subtitleEl) {
+            subtitleEl.textContent = `${count} tanggapan`;
+        }
+    });
 
     window.cancelReply = () => {
-        document.getElementById('komentar_parentId').value = '';
-        const box = document.getElementById('reply_indicator');
-        box?.classList.add('hidden');
-        box?.classList.remove('flex');
+        if (activeReplySlotId !== null) {
+            const activeSlot = document.querySelector(`[data-reply-slot="${activeReplySlotId}"]`);
+            if (activeSlot) {
+                activeSlot.innerHTML = '';
+                activeSlot.classList.add('hidden');
+            }
+            activeReplySlotId = null;
+        }
+    };
+
+    window.replyKomentar = (triggerOrParentId, authorNameArg = '') => {
+        let slotId = triggerOrParentId;
+        let parentId = triggerOrParentId;
+        let authorName = authorNameArg;
+
+        if (triggerOrParentId instanceof HTMLElement) {
+            slotId = triggerOrParentId.dataset.slotId || triggerOrParentId.dataset.parentId;
+            parentId = triggerOrParentId.dataset.parentId;
+            authorName = triggerOrParentId.dataset.authorName || 'Pengguna';
+        }
+
+        const slot = document.querySelector(`[data-reply-slot="${slotId}"]`);
+        const template = document.getElementById('template_reply_komentar');
+        if (!slot || !template) return;
+
+        if (String(activeReplySlotId) === String(slotId) && slot.querySelector('[data-reply-form]')) {
+            const targetEl = slot.querySelector('[data-reply-target-name]');
+            if (targetEl) targetEl.textContent = authorName;
+            slot.querySelector('[data-reply-input]')?.focus({ preventScroll: true });
+            return;
+        }
+
+        cancelReply();
+
+        const fragment = template.content.cloneNode(true);
+        const parentInput = fragment.querySelector('[data-reply-parent-id]');
+        const targetEl = fragment.querySelector('[data-reply-target-name]');
+
+        if (parentInput) parentInput.value = parentId;
+        if (targetEl) targetEl.textContent = authorName;
+
+        slot.innerHTML = '';
+        slot.appendChild(fragment);
+        slot.classList.remove('hidden');
+        activeReplySlotId = slotId;
+
+        const mountedForm = slot.querySelector('[data-reply-form]');
+        const mountedTextarea = slot.querySelector('[data-reply-input]');
+
+        mountedForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await App.submitAjaxForm(mountedForm, {
+                url: '{{ route('forum-interaksi.send-komentar') }}',
+                method: 'POST',
+                onSuccess: () => {
+                    cancelReply();
+                    if (window.Livewire) window.Livewire.dispatch('refresh', { forumId: FORUM_ID });
+                },
+            });
+        });
+
+        requestAnimationFrame(() => {
+            mountedTextarea?.focus({ preventScroll: true });
+            const rect = slot.getBoundingClientRect();
+            if (rect.bottom > window.innerHeight - 16 || rect.top < 80) {
+                slot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
     };
 
     window.editKomentar = async (id) => {
@@ -65,6 +135,9 @@
         App.confirmDelete(`{{ url('forum-interaksi') }}/${id}/destroy`, {
             title: 'Hapus komentar ini?',
             onSuccess: () => {
+                if (String(activeReplySlotId) === String(id)) {
+                    activeReplySlotId = null;
+                }
                 if (window.Livewire) window.Livewire.dispatch('refresh', { forumId: FORUM_ID });
             },
         });

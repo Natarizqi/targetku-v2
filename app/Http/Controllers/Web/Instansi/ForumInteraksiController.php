@@ -23,7 +23,9 @@ class ForumInteraksiController extends Controller
 
     public function joinForum($id)
     {
-        $forum = Forum::where('id', $id)->with('penulis')->withCount('komentar')->first();
+        $forum = Forum::with('penulis')
+            ->withCount(['komentar' => fn ($query) => $query->where('status', 'tampil')])
+            ->find($id);
 
         if (! $forum) {
             abort(404);
@@ -54,7 +56,7 @@ class ForumInteraksiController extends Controller
                 return $this->helpers->retunJson(422, 'Komentar induk tidak valid');
             }
 
-            $data['parent_id'] = $parent->id;
+            $data['parent_id'] = $parent->parent_id ?? $parent->id;
         }
 
         $saveData = DB::transaction(fn () => ForumKomentar::create($data));

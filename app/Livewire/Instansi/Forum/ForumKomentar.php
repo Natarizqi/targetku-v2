@@ -40,5 +40,11 @@ class ForumKomentar extends Component
     public function refresh($forumId): void
     {
         $this->forumId = $forumId;
+
+        $totalKomentar = Komentar::where('forum_id', $this->forumId)
+            ->where('status', 'tampil')
+            ->count();
+
+        $this->dispatch('forum-komentar-updated', count: $totalKomentar);
     }
 }
