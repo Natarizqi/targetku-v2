@@ -20,7 +20,7 @@ class DataInstansiController extends Controller
 {
     public Helpers $helpers;
 
-    public string $pathUploadSuratPernyataan = 'public/instansi/surat-pernyataan/data/';
+    public string $pathUploadSuratPernyataan = RegistrasiController::PATH_SURAT;
 
     public function __construct(private readonly DataInstansiService $service)
     {
@@ -68,10 +68,15 @@ class DataInstansiController extends Controller
             abort(404, 'Surat pernyataan tidak ditemukan.');
         }
 
+        $storage = FileStorageLibrary::instance();
+        $directory = $storage->exists($this->pathUploadSuratPernyataan, $dataInstansi->surat_pernyataan)
+            ? $this->pathUploadSuratPernyataan
+            : RegistrasiController::LEGACY_PATH_SURAT;
+
         $extension = pathinfo($dataInstansi->surat_pernyataan, PATHINFO_EXTENSION);
 
-        return FileStorageLibrary::instance()->download(
-            $this->pathUploadSuratPernyataan,
+        return $storage->download(
+            $directory,
             $dataInstansi->surat_pernyataan,
             'Surat Pernyataan ' . $dataInstansi->nama_instansi . ($extension ? '.' . $extension : '')
         );

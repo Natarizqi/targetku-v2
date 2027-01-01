@@ -24,13 +24,25 @@ use App\Http\Controllers\Web\Instansi\MasterUnitKerjaController;
 |
 */
 
-Route::group(['prefix' => 'registrasi'], function () {
-    Route::get('form', [RegistrasiController::class, 'index'])->name('registrasi.form');
-    Route::post('store', [RegistrasiController::class, 'store'])->name('registrasi.store');
-    Route::post('upload', [RegistrasiController::class, 'upload'])->name('registrasi.upload');
-    Route::delete('delete', [RegistrasiController::class, 'delete'])->name('registrasi.delete');
-    Route::get('verifikasi', [RegistrasiController::class, 'verifikasi'])->name('registrasi.verifikasi');
-    Route::get('{id}/unduh', [RegistrasiController::class, 'unduh'])->name('registrasi.unduh');
+Route::group(['prefix' => 'registrasi', 'middleware' => ['guest']], function () {
+    Route::get('form', [RegistrasiController::class, 'index'])
+        ->middleware('throttle:30,1')
+        ->name('registrasi.form');
+    Route::get('captcha', [RegistrasiController::class, 'captcha'])
+        ->middleware('throttle:30,1')
+        ->name('registrasi.captcha');
+    Route::post('store', [RegistrasiController::class, 'store'])
+        ->middleware('throttle:5,10')
+        ->name('registrasi.store');
+    Route::post('upload', [RegistrasiController::class, 'upload'])
+        ->middleware('throttle:10,1')
+        ->name('registrasi.upload');
+    Route::delete('delete', [RegistrasiController::class, 'delete'])
+        ->middleware('throttle:20,1')
+        ->name('registrasi.delete');
+    Route::get('verifikasi', [RegistrasiController::class, 'verifikasi'])
+        ->middleware('throttle:30,1')
+        ->name('registrasi.verifikasi');
 });
 
 Route::group(['middleware' => ['auth', 'checkpermission', 'checkuserexpired']], function () {

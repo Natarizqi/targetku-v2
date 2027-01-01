@@ -24,11 +24,11 @@ class LocalCaptchaService
      * Generate a fresh single-use visual CAPTCHA challenge, store its digest in session,
      * and return a base64 SVG data URI ready for `<img src="...">`.
      */
-    public function generateDataUri(Request $request): string
+    public function generateDataUri(Request $request, string $scope = 'login'): string
     {
         $code = $this->randomCode();
 
-        $request->session()->put(self::SESSION_KEY, [
+        $request->session()->put($this->sessionKey($scope), [
             'hash' => $this->digest($code),
             'expires_at' => now()->addSeconds(self::TTL_SECONDS)->timestamp,
         ]);
@@ -39,9 +39,9 @@ class LocalCaptchaService
     /**
      * Verify user input in constant time and immediately consume the challenge (single-use).
      */
-    public function verify(Request $request, string $input): bool
+    public function verify(Request $request, string $input, string $scope = 'login'): bool
     {
-        $stored = $request->session()->pull(self::SESSION_KEY);
+        $stored = $request->session()->pull($this->sessionKey($scope));
 
         if (! is_array($stored) || empty($stored['hash']) || empty($stored['expires_at'])) {
             return false;
@@ -58,6 +58,11 @@ class LocalCaptchaService
         }
 
         return hash_equals((string) $stored['hash'], $this->digest($normalized));
+    }
+
+    private function sessionKey(string $scope): string
+    {
+        return $scope === 'login' ? self::SESSION_KEY : self::SESSION_KEY . '.' . $scope;
     }
 
     private function randomCode(): string
